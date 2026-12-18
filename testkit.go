@@ -10,13 +10,14 @@ import (
 )
 
 var (
-	createRegistrableTestkitOrderRequestFieldIdempotencyKey   = big.NewInt(1 << 0)
-	createRegistrableTestkitOrderRequestFieldIdempotencyError = big.NewInt(1 << 1)
-	createRegistrableTestkitOrderRequestFieldUserId           = big.NewInt(1 << 2)
-	createRegistrableTestkitOrderRequestFieldLabTestId        = big.NewInt(1 << 3)
-	createRegistrableTestkitOrderRequestFieldShippingDetails  = big.NewInt(1 << 4)
-	createRegistrableTestkitOrderRequestFieldPassthrough      = big.NewInt(1 << 5)
-	createRegistrableTestkitOrderRequestFieldLabAccountId     = big.NewInt(1 << 6)
+	createRegistrableTestkitOrderRequestFieldIdempotencyKey               = big.NewInt(1 << 0)
+	createRegistrableTestkitOrderRequestFieldIdempotencyError             = big.NewInt(1 << 1)
+	createRegistrableTestkitOrderRequestFieldUserId                       = big.NewInt(1 << 2)
+	createRegistrableTestkitOrderRequestFieldLabTestId                    = big.NewInt(1 << 3)
+	createRegistrableTestkitOrderRequestFieldShippingDetails              = big.NewInt(1 << 4)
+	createRegistrableTestkitOrderRequestFieldPassthrough                  = big.NewInt(1 << 5)
+	createRegistrableTestkitOrderRequestFieldLabAccountId                 = big.NewInt(1 << 6)
+	createRegistrableTestkitOrderRequestFieldPatientCommunicationOverride = big.NewInt(1 << 7)
 )
 
 type CreateRegistrableTestkitOrderRequest struct {
@@ -27,6 +28,8 @@ type CreateRegistrableTestkitOrderRequest struct {
 	ShippingDetails  *ShippingAddressWithValidation `json:"shipping_details" url:"-"`
 	Passthrough      *string                        `json:"passthrough,omitempty" url:"-"`
 	LabAccountId     *string                        `json:"lab_account_id,omitempty" url:"-"`
+	// Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+	PatientCommunicationOverride *PatientCommunicationOverride `json:"patient_communication_override,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -86,6 +89,13 @@ func (c *CreateRegistrableTestkitOrderRequest) SetPassthrough(passthrough *strin
 func (c *CreateRegistrableTestkitOrderRequest) SetLabAccountId(labAccountId *string) {
 	c.LabAccountId = labAccountId
 	c.require(createRegistrableTestkitOrderRequestFieldLabAccountId)
+}
+
+// SetPatientCommunicationOverride sets the PatientCommunicationOverride field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateRegistrableTestkitOrderRequest) SetPatientCommunicationOverride(patientCommunicationOverride *PatientCommunicationOverride) {
+	c.PatientCommunicationOverride = patientCommunicationOverride
+	c.require(createRegistrableTestkitOrderRequestFieldPatientCommunicationOverride)
 }
 
 func (c *CreateRegistrableTestkitOrderRequest) UnmarshalJSON(data []byte) error {
@@ -213,17 +223,17 @@ func (r *RegisterTestkitRequest) MarshalJSON() ([]byte, error) {
 var (
 	physicianCreateRequestBaseFieldFirstName      = big.NewInt(1 << 0)
 	physicianCreateRequestBaseFieldLastName       = big.NewInt(1 << 1)
-	physicianCreateRequestBaseFieldEmail          = big.NewInt(1 << 2)
-	physicianCreateRequestBaseFieldNpi            = big.NewInt(1 << 3)
-	physicianCreateRequestBaseFieldLicensedStates = big.NewInt(1 << 4)
+	physicianCreateRequestBaseFieldNpi            = big.NewInt(1 << 2)
+	physicianCreateRequestBaseFieldLicensedStates = big.NewInt(1 << 3)
+	physicianCreateRequestBaseFieldEmail          = big.NewInt(1 << 4)
 )
 
 type PhysicianCreateRequestBase struct {
 	FirstName      string   `json:"first_name" url:"first_name"`
 	LastName       string   `json:"last_name" url:"last_name"`
-	Email          *string  `json:"email,omitempty" url:"email,omitempty"`
 	Npi            string   `json:"npi" url:"npi"`
 	LicensedStates []string `json:"licensed_states,omitempty" url:"licensed_states,omitempty"`
+	Email          *string  `json:"email,omitempty" url:"email,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -246,13 +256,6 @@ func (p *PhysicianCreateRequestBase) GetLastName() string {
 	return p.LastName
 }
 
-func (p *PhysicianCreateRequestBase) GetEmail() *string {
-	if p == nil {
-		return nil
-	}
-	return p.Email
-}
-
 func (p *PhysicianCreateRequestBase) GetNpi() string {
 	if p == nil {
 		return ""
@@ -265,6 +268,13 @@ func (p *PhysicianCreateRequestBase) GetLicensedStates() []string {
 		return nil
 	}
 	return p.LicensedStates
+}
+
+func (p *PhysicianCreateRequestBase) GetEmail() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Email
 }
 
 func (p *PhysicianCreateRequestBase) GetExtraProperties() map[string]interface{} {
@@ -295,13 +305,6 @@ func (p *PhysicianCreateRequestBase) SetLastName(lastName string) {
 	p.require(physicianCreateRequestBaseFieldLastName)
 }
 
-// SetEmail sets the Email field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PhysicianCreateRequestBase) SetEmail(email *string) {
-	p.Email = email
-	p.require(physicianCreateRequestBaseFieldEmail)
-}
-
 // SetNpi sets the Npi field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PhysicianCreateRequestBase) SetNpi(npi string) {
@@ -314,6 +317,13 @@ func (p *PhysicianCreateRequestBase) SetNpi(npi string) {
 func (p *PhysicianCreateRequestBase) SetLicensedStates(licensedStates []string) {
 	p.LicensedStates = licensedStates
 	p.require(physicianCreateRequestBaseFieldLicensedStates)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PhysicianCreateRequestBase) SetEmail(email *string) {
+	p.Email = email
+	p.require(physicianCreateRequestBaseFieldEmail)
 }
 
 func (p *PhysicianCreateRequestBase) UnmarshalJSON(data []byte) error {
@@ -356,200 +366,4 @@ func (p *PhysicianCreateRequestBase) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
-}
-
-var (
-	shippingAddressWithValidationFieldReceiverName = big.NewInt(1 << 0)
-	shippingAddressWithValidationFieldFirstLine    = big.NewInt(1 << 1)
-	shippingAddressWithValidationFieldSecondLine   = big.NewInt(1 << 2)
-	shippingAddressWithValidationFieldCity         = big.NewInt(1 << 3)
-	shippingAddressWithValidationFieldState        = big.NewInt(1 << 4)
-	shippingAddressWithValidationFieldZip          = big.NewInt(1 << 5)
-	shippingAddressWithValidationFieldCountry      = big.NewInt(1 << 6)
-	shippingAddressWithValidationFieldPhoneNumber  = big.NewInt(1 << 7)
-)
-
-type ShippingAddressWithValidation struct {
-	ReceiverName string  `json:"receiver_name" url:"receiver_name"`
-	FirstLine    string  `json:"first_line" url:"first_line"`
-	SecondLine   *string `json:"second_line,omitempty" url:"second_line,omitempty"`
-	City         string  `json:"city" url:"city"`
-	State        string  `json:"state" url:"state"`
-	Zip          string  `json:"zip" url:"zip"`
-	Country      string  `json:"country" url:"country"`
-	PhoneNumber  string  `json:"phone_number" url:"phone_number"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *ShippingAddressWithValidation) GetReceiverName() string {
-	if s == nil {
-		return ""
-	}
-	return s.ReceiverName
-}
-
-func (s *ShippingAddressWithValidation) GetFirstLine() string {
-	if s == nil {
-		return ""
-	}
-	return s.FirstLine
-}
-
-func (s *ShippingAddressWithValidation) GetSecondLine() *string {
-	if s == nil {
-		return nil
-	}
-	return s.SecondLine
-}
-
-func (s *ShippingAddressWithValidation) GetCity() string {
-	if s == nil {
-		return ""
-	}
-	return s.City
-}
-
-func (s *ShippingAddressWithValidation) GetState() string {
-	if s == nil {
-		return ""
-	}
-	return s.State
-}
-
-func (s *ShippingAddressWithValidation) GetZip() string {
-	if s == nil {
-		return ""
-	}
-	return s.Zip
-}
-
-func (s *ShippingAddressWithValidation) GetCountry() string {
-	if s == nil {
-		return ""
-	}
-	return s.Country
-}
-
-func (s *ShippingAddressWithValidation) GetPhoneNumber() string {
-	if s == nil {
-		return ""
-	}
-	return s.PhoneNumber
-}
-
-func (s *ShippingAddressWithValidation) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *ShippingAddressWithValidation) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
-	}
-	s.explicitFields.Or(s.explicitFields, field)
-}
-
-// SetReceiverName sets the ReceiverName field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetReceiverName(receiverName string) {
-	s.ReceiverName = receiverName
-	s.require(shippingAddressWithValidationFieldReceiverName)
-}
-
-// SetFirstLine sets the FirstLine field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetFirstLine(firstLine string) {
-	s.FirstLine = firstLine
-	s.require(shippingAddressWithValidationFieldFirstLine)
-}
-
-// SetSecondLine sets the SecondLine field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetSecondLine(secondLine *string) {
-	s.SecondLine = secondLine
-	s.require(shippingAddressWithValidationFieldSecondLine)
-}
-
-// SetCity sets the City field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetCity(city string) {
-	s.City = city
-	s.require(shippingAddressWithValidationFieldCity)
-}
-
-// SetState sets the State field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetState(state string) {
-	s.State = state
-	s.require(shippingAddressWithValidationFieldState)
-}
-
-// SetZip sets the Zip field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetZip(zip string) {
-	s.Zip = zip
-	s.require(shippingAddressWithValidationFieldZip)
-}
-
-// SetCountry sets the Country field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetCountry(country string) {
-	s.Country = country
-	s.require(shippingAddressWithValidationFieldCountry)
-}
-
-// SetPhoneNumber sets the PhoneNumber field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *ShippingAddressWithValidation) SetPhoneNumber(phoneNumber string) {
-	s.PhoneNumber = phoneNumber
-	s.require(shippingAddressWithValidationFieldPhoneNumber)
-}
-
-func (s *ShippingAddressWithValidation) UnmarshalJSON(data []byte) error {
-	type unmarshaler ShippingAddressWithValidation
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*s = ShippingAddressWithValidation(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *ShippingAddressWithValidation) MarshalJSON() ([]byte, error) {
-	type embed ShippingAddressWithValidation
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*s),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *ShippingAddressWithValidation) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
 }

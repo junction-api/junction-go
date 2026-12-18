@@ -1,3 +1,7 @@
+## v2.0.1 - 2026-12-18
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## v2.0.0 - 2026-09-24
 
 ### Added

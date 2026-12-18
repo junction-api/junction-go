@@ -26,6 +26,14 @@ func TestSettersGetTeamLabAccountsLabAccountRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetLabSlug", func(t *testing.T) {
+		obj := &GetTeamLabAccountsLabAccountRequest{}
+		var fernTestValueLabSlug *Labs
+		obj.SetLabSlug(fernTestValueLabSlug)
+		assert.Equal(t, fernTestValueLabSlug, obj.LabSlug)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitGetTeamLabAccountsLabAccountRequest(t *testing.T) {
@@ -68,6 +76,37 @@ func TestSettersMarkExplicitGetTeamLabAccountsLabAccountRequest(t *testing.T) {
 
 		// Act
 		obj.SetStatus(fernTestValueStatus)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetLabSlug_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsLabAccountRequest{}
+		var fernTestValueLabSlug *Labs
+
+		// Act
+		obj.SetLabSlug(fernTestValueLabSlug)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -163,6 +202,14 @@ func TestSettersClientFacingLabAccount(t *testing.T) {
 		var fernTestValueBusinessUnits []string
 		obj.SetBusinessUnits(fernTestValueBusinessUnits)
 		assert.Equal(t, fernTestValueBusinessUnits, obj.BusinessUnits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetOwner", func(t *testing.T) {
+		obj := &ClientFacingLabAccount{}
+		var fernTestValueOwner LabAccountOwner
+		obj.SetOwner(fernTestValueOwner)
+		assert.Equal(t, fernTestValueOwner, obj.Owner)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -430,6 +477,29 @@ func TestGettersClientFacingLabAccount(t *testing.T) {
 			}
 		}()
 		_ = obj.GetBusinessUnits() // Should return zero value
+	})
+
+	t.Run("GetOwner", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClientFacingLabAccount{}
+		var expected LabAccountOwner
+		obj.Owner = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetOwner(), "getter should return the property value")
+	})
+
+	t.Run("GetOwner_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ClientFacingLabAccount
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetOwner() // Should return zero value
 	})
 
 	t.Run("GetAllowedBilling", func(t *testing.T) {
@@ -780,6 +850,37 @@ func TestSettersMarkExplicitClientFacingLabAccount(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetOwner_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClientFacingLabAccount{}
+		var fernTestValueOwner LabAccountOwner
+
+		// Act
+		obj.SetOwner(fernTestValueOwner)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetAllowedBilling_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -853,6 +954,30 @@ func TestSettersGetTeamLabAccountsResponse(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetCustomerAccounts", func(t *testing.T) {
+		obj := &GetTeamLabAccountsResponse{}
+		var fernTestValueCustomerAccounts []*ClientFacingLabAccount
+		obj.SetCustomerAccounts(fernTestValueCustomerAccounts)
+		assert.Equal(t, fernTestValueCustomerAccounts, obj.CustomerAccounts)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSelectionState", func(t *testing.T) {
+		obj := &GetTeamLabAccountsResponse{}
+		var fernTestValueSelectionState LabAccountSelectionState
+		obj.SetSelectionState(fernTestValueSelectionState)
+		assert.Equal(t, fernTestValueSelectionState, obj.SelectionState)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSelectedAccountId", func(t *testing.T) {
+		obj := &GetTeamLabAccountsResponse{}
+		var fernTestValueSelectedAccountId *string
+		obj.SetSelectedAccountId(fernTestValueSelectedAccountId)
+		assert.Equal(t, fernTestValueSelectedAccountId, obj.SelectedAccountId)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersGetTeamLabAccountsResponse(t *testing.T) {
@@ -889,6 +1014,95 @@ func TestGettersGetTeamLabAccountsResponse(t *testing.T) {
 		_ = obj.GetData() // Should return zero value
 	})
 
+	t.Run("GetCustomerAccounts", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		var expected []*ClientFacingLabAccount
+		obj.CustomerAccounts = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCustomerAccounts(), "getter should return the property value")
+	})
+
+	t.Run("GetCustomerAccounts_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		obj.CustomerAccounts = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCustomerAccounts(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCustomerAccounts_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *GetTeamLabAccountsResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCustomerAccounts() // Should return zero value
+	})
+
+	t.Run("GetSelectionState", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		var expected LabAccountSelectionState
+		obj.SelectionState = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSelectionState(), "getter should return the property value")
+	})
+
+	t.Run("GetSelectionState_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *GetTeamLabAccountsResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSelectionState() // Should return zero value
+	})
+
+	t.Run("GetSelectedAccountId", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		var expected *string
+		obj.SelectedAccountId = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSelectedAccountId(), "getter should return the property value")
+	})
+
+	t.Run("GetSelectedAccountId_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		obj.SelectedAccountId = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSelectedAccountId(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSelectedAccountId_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *GetTeamLabAccountsResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSelectedAccountId() // Should return zero value
+	})
+
 }
 
 func TestSettersMarkExplicitGetTeamLabAccountsResponse(t *testing.T) {
@@ -900,6 +1114,99 @@ func TestSettersMarkExplicitGetTeamLabAccountsResponse(t *testing.T) {
 
 		// Act
 		obj.SetData(fernTestValueData)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCustomerAccounts_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		var fernTestValueCustomerAccounts []*ClientFacingLabAccount
+
+		// Act
+		obj.SetCustomerAccounts(fernTestValueCustomerAccounts)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSelectionState_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		var fernTestValueSelectionState LabAccountSelectionState
+
+		// Act
+		obj.SetSelectionState(fernTestValueSelectionState)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSelectedAccountId_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetTeamLabAccountsResponse{}
+		var fernTestValueSelectedAccountId *string
+
+		// Act
+		obj.SetSelectedAccountId(fernTestValueSelectedAccountId)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -1059,6 +1366,71 @@ func TestEnumLabAccountDelegatedFlow(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewLabAccountDelegatedFlowFromString("order_delegated")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumLabAccountOwner(t *testing.T) {
+	t.Run("NewFromString_platform", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLabAccountOwnerFromString("platform")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LabAccountOwner("platform"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_customer", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLabAccountOwnerFromString("customer")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LabAccountOwner("customer"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewLabAccountOwnerFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewLabAccountOwnerFromString("platform")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumLabAccountSelectionState(t *testing.T) {
+	t.Run("NewFromString_fallback", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLabAccountSelectionStateFromString("fallback")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LabAccountSelectionState("fallback"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_implicit", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLabAccountSelectionStateFromString("implicit")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LabAccountSelectionState("implicit"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_required", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLabAccountSelectionStateFromString("required")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LabAccountSelectionState("required"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewLabAccountSelectionStateFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewLabAccountSelectionStateFromString("fallback")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)

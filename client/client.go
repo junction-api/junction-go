@@ -30,39 +30,41 @@ import (
 	sleepcycle "github.com/junction-api/junction-go/v2/sleepcycle"
 	team "github.com/junction-api/junction-go/v2/team"
 	testkit "github.com/junction-api/junction-go/v2/testkit"
+	testkitfulfillment "github.com/junction-api/junction-go/v2/testkitfulfillment"
 	user "github.com/junction-api/junction-go/v2/user"
 	vitals "github.com/junction-api/junction-go/v2/vitals"
 	workouts "github.com/junction-api/junction-go/v2/workouts"
 )
 
 type Client struct {
-	Link              *link.Client
-	Electrocardiogram *electrocardiogram.Client
-	SleepCycle        *sleepcycle.Client
-	Profile           *profile.Client
-	Devices           *devices.Client
-	Activity          *activity.Client
-	Workouts          *workouts.Client
-	Sleep             *sleep.Client
-	Body              *body.Client
-	Meal              *meal.Client
-	MenstrualCycle    *menstrualcycle.Client
-	Vitals            *vitals.Client
-	User              *user.Client
-	Team              *team.Client
-	Providers         *providers.Client
-	Introspect        *introspect.Client
-	LabTests          *labtests.Client
-	Compendium        *compendium.Client
-	LabAccount        *labaccount.Client
-	OrderTransaction  *ordertransaction.Client
-	Testkit           *testkit.Client
-	Order             *order.Client
-	Insurance         *insurance.Client
-	Payor             *payor.Client
-	LabReport         *labreport.Client
-	Checkout          *checkout.Client
-	Aggregate         *aggregate.Client
+	Link               *link.Client
+	Electrocardiogram  *electrocardiogram.Client
+	SleepCycle         *sleepcycle.Client
+	Profile            *profile.Client
+	Devices            *devices.Client
+	Activity           *activity.Client
+	Workouts           *workouts.Client
+	Sleep              *sleep.Client
+	Body               *body.Client
+	Meal               *meal.Client
+	MenstrualCycle     *menstrualcycle.Client
+	Vitals             *vitals.Client
+	User               *user.Client
+	Team               *team.Client
+	Providers          *providers.Client
+	Introspect         *introspect.Client
+	LabTests           *labtests.Client
+	TestkitFulfillment *testkitfulfillment.Client
+	Compendium         *compendium.Client
+	LabAccount         *labaccount.Client
+	OrderTransaction   *ordertransaction.Client
+	Testkit            *testkit.Client
+	Order              *order.Client
+	Insurance          *insurance.Client
+	Payor              *payor.Client
+	LabReport          *labreport.Client
+	Checkout           *checkout.Client
+	Aggregate          *aggregate.Client
 
 	options *core.RequestOptions
 	baseURL string
@@ -72,35 +74,36 @@ type Client struct {
 func NewClient(opts ...option.RequestOption) *Client {
 	options := core.NewRequestOptions(opts...)
 	return &Client{
-		Link:              link.NewClient(options),
-		Electrocardiogram: electrocardiogram.NewClient(options),
-		SleepCycle:        sleepcycle.NewClient(options),
-		Profile:           profile.NewClient(options),
-		Devices:           devices.NewClient(options),
-		Activity:          activity.NewClient(options),
-		Workouts:          workouts.NewClient(options),
-		Sleep:             sleep.NewClient(options),
-		Body:              body.NewClient(options),
-		Meal:              meal.NewClient(options),
-		MenstrualCycle:    menstrualcycle.NewClient(options),
-		Vitals:            vitals.NewClient(options),
-		User:              user.NewClient(options),
-		Team:              team.NewClient(options),
-		Providers:         providers.NewClient(options),
-		Introspect:        introspect.NewClient(options),
-		LabTests:          labtests.NewClient(options),
-		Compendium:        compendium.NewClient(options),
-		LabAccount:        labaccount.NewClient(options),
-		OrderTransaction:  ordertransaction.NewClient(options),
-		Testkit:           testkit.NewClient(options),
-		Order:             order.NewClient(options),
-		Insurance:         insurance.NewClient(options),
-		Payor:             payor.NewClient(options),
-		LabReport:         labreport.NewClient(options),
-		Checkout:          checkout.NewClient(options),
-		Aggregate:         aggregate.NewClient(options),
-		options:           options,
-		baseURL:           options.BaseURL,
+		Link:               link.NewClient(options),
+		Electrocardiogram:  electrocardiogram.NewClient(options),
+		SleepCycle:         sleepcycle.NewClient(options),
+		Profile:            profile.NewClient(options),
+		Devices:            devices.NewClient(options),
+		Activity:           activity.NewClient(options),
+		Workouts:           workouts.NewClient(options),
+		Sleep:              sleep.NewClient(options),
+		Body:               body.NewClient(options),
+		Meal:               meal.NewClient(options),
+		MenstrualCycle:     menstrualcycle.NewClient(options),
+		Vitals:             vitals.NewClient(options),
+		User:               user.NewClient(options),
+		Team:               team.NewClient(options),
+		Providers:          providers.NewClient(options),
+		Introspect:         introspect.NewClient(options),
+		LabTests:           labtests.NewClient(options),
+		TestkitFulfillment: testkitfulfillment.NewClient(options),
+		Compendium:         compendium.NewClient(options),
+		LabAccount:         labaccount.NewClient(options),
+		OrderTransaction:   ordertransaction.NewClient(options),
+		Testkit:            testkit.NewClient(options),
+		Order:              order.NewClient(options),
+		Insurance:          insurance.NewClient(options),
+		Payor:              payor.NewClient(options),
+		LabReport:          labreport.NewClient(options),
+		Checkout:           checkout.NewClient(options),
+		Aggregate:          aggregate.NewClient(options),
+		options:            options,
+		baseURL:            options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
 				Client:         options.HTTPClient,

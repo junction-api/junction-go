@@ -51,7 +51,7 @@ func (c *Client) GetAll(
 	return response.Body, nil
 }
 
-// POST Create a Vital user given a client_user_id and returns the user_id.
+// POST Create a Junction user given a client_user_id and returns the user_id.
 func (c *Client) Create(
 	ctx context.Context,
 	request *junctiongo.UserCreateBody,

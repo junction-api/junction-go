@@ -183,6 +183,55 @@ func (c *Client) GetLabs(
 	return response.Body, nil
 }
 
+// List immutable marker-set versions under the established lab-tests resource.
+func (c *Client) GetVersionHistory(
+	ctx context.Context,
+	request *junctiongo.GetVersionHistoryLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.GetLabTestVersionHistoryResponse, error) {
+	response, err := c.WithRawResponse.GetVersionHistory(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) ListPromotions(
+	ctx context.Context,
+	request *junctiongo.ListPromotionsLabTestsRequest,
+	opts ...option.RequestOption,
+) ([]*junctiongo.LabTestPromotion, error) {
+	response, err := c.WithRawResponse.ListPromotions(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) ResolveOrgTemplateLabTest(
+	ctx context.Context,
+	request *junctiongo.ResolveOrgTemplateLabTestLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.ResolveLabTestTemplateResponse, error) {
+	response, err := c.WithRawResponse.ResolveOrgTemplateLabTest(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 func (c *Client) EstimateOrderSetPricing(
 	ctx context.Context,
 	request *junctiongo.EstimateOrderSetPricingBody,
@@ -216,12 +265,66 @@ func (c *Client) GetPaginated(
 	return response.Body, nil
 }
 
+// Get the tube count for an at-home phlebotomy lab test.
+//
+// Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+// account. Other labs may also generate and store a collection-instructions PDF.
+func (c *Client) GetLabTestCollectionInstructions(
+	ctx context.Context,
+	request *junctiongo.GetLabTestCollectionInstructionsLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.GetLabTestCollectionInstructionsResponse, error) {
+	response, err := c.WithRawResponse.GetLabTestCollectionInstructions(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
 func (c *Client) GetLabTestCollectionInstructionPdf(
 	ctx context.Context,
 	request *junctiongo.GetLabTestCollectionInstructionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetLabTestCollectionInstructionPdf(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Create a short-lived download URL for a lab test's collection instructions PDF.
+func (c *Client) CreateLabTestCollectionInstructionUrl(
+	ctx context.Context,
+	request *junctiongo.CreateLabTestCollectionInstructionUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateLabTestCollectionInstructionUrl(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) GetPromotionSource(
+	ctx context.Context,
+	request *junctiongo.GetPromotionSourceLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.LabTestPromotionSource, error) {
+	response, err := c.WithRawResponse.GetPromotionSource(
 		ctx,
 		request,
 		opts...,
@@ -335,13 +438,32 @@ func (c *Client) CancelPhlebotomyAppointment(
 	return response.Body, nil
 }
 
-// Get the list of reasons for cancelling an at-home phlebotomy appointment.
+// Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+//
+// Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 func (c *Client) GetPhlebotomyAppointmentCancellationReason(
 	ctx context.Context,
 	opts ...option.RequestOption,
 ) ([]*junctiongo.ClientFacingAppointmentCancellationReason, error) {
 	response, err := c.WithRawResponse.GetPhlebotomyAppointmentCancellationReason(
 		ctx,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+func (c *Client) GetPhlebotomyCancellationReasons(
+	ctx context.Context,
+	request *junctiongo.GetPhlebotomyCancellationReasonsLabTestsRequest,
+	opts ...option.RequestOption,
+) (junctiongo.GetOrderPhlebotomyAppointmentCancellationReasonsResponse, error) {
+	response, err := c.WithRawResponse.GetPhlebotomyCancellationReasons(
+		ctx,
+		request,
 		opts...,
 	)
 	if err != nil {
@@ -420,13 +542,30 @@ func (c *Client) GetOrderPscInfo(
 	return response.Body, nil
 }
 
-// This endpoint returns the lab results for the order.
+// This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 func (c *Client) GetResultPdf(
 	ctx context.Context,
 	request *junctiongo.GetResultPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetResultPdf(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Create a short-lived download URL for the order's result PDF.
+func (c *Client) CreateResultUrl(
+	ctx context.Context,
+	request *junctiongo.CreateResultUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateResultUrl(
 		ctx,
 		request,
 		opts...,
@@ -472,13 +611,50 @@ func (c *Client) GetResultRaw(
 	return response.Body, nil
 }
 
-// This endpoint returns the printed labels for the order.
+// Return the current released Labcorp clinical report, including preliminary reports.
+//
+// The saved report preserves the lab's specimen, test, observation, and note
+// structure. Lab times retain their source precision and have no inferred timezone.
+func (c *Client) GetClinicalReport(
+	ctx context.Context,
+	request *junctiongo.GetClinicalReportLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.GetOrderClinicalReportResponse, error) {
+	response, err := c.WithRawResponse.GetClinicalReport(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 func (c *Client) GetLabelsPdf(
 	ctx context.Context,
 	request *junctiongo.GetLabelsPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetLabelsPdf(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Create a short-lived download URL for the order's printed labels PDF.
+func (c *Client) CreateOrderLabelsUrl(
+	ctx context.Context,
+	request *junctiongo.CreateOrderLabelsUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateOrderLabelsUrl(
 		ctx,
 		request,
 		opts...,
@@ -601,7 +777,24 @@ func (c *Client) GetOrderTracking(
 	return response.Body, nil
 }
 
-// GET collection instructions for an order
+// List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+func (c *Client) GetOrderCommunications(
+	ctx context.Context,
+	request *junctiongo.GetOrderCommunicationsLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.GetOrderCommunicationsResponse, error) {
+	response, err := c.WithRawResponse.GetOrderCommunications(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 func (c *Client) GetOrderCollectionInstructionPdf(
 	ctx context.Context,
 	request *junctiongo.GetOrderCollectionInstructionPdfLabTestsRequest,
@@ -618,7 +811,24 @@ func (c *Client) GetOrderCollectionInstructionPdf(
 	return response.Body, nil
 }
 
-// GET requisition pdf for an order
+// Create a short-lived download URL for an order's collection instructions PDF.
+func (c *Client) CreateOrderCollectionInstructionUrl(
+	ctx context.Context,
+	request *junctiongo.CreateOrderCollectionInstructionUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateOrderCollectionInstructionUrl(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 func (c *Client) GetOrderRequistionPdf(
 	ctx context.Context,
 	request *junctiongo.GetOrderRequistionPdfLabTestsRequest,
@@ -635,13 +845,47 @@ func (c *Client) GetOrderRequistionPdf(
 	return response.Body, nil
 }
 
-// GET ABN pdf for an order
+// Create a short-lived download URL for an order's requisition PDF.
+func (c *Client) CreateOrderRequisitionUrl(
+	ctx context.Context,
+	request *junctiongo.CreateOrderRequisitionUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateOrderRequisitionUrl(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 func (c *Client) GetOrderAbnPdf(
 	ctx context.Context,
 	request *junctiongo.GetOrderAbnPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetOrderAbnPdf(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Create a short-lived download URL for an order's ABN PDF.
+func (c *Client) CreateOrderAbnUrl(
+	ctx context.Context,
+	request *junctiongo.CreateOrderAbnUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateOrderAbnUrl(
 		ctx,
 		request,
 		opts...,
@@ -779,6 +1023,22 @@ func (c *Client) UpdateOnSiteCollectionOrderDrawCompleted(
 	return response.Body, nil
 }
 
+func (c *Client) ListUnmatchedResultPhysicians(
+	ctx context.Context,
+	request *junctiongo.ListUnmatchedResultPhysiciansLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.ListUnmatchedResultPhysiciansResponse, error) {
+	response, err := c.WithRawResponse.ListUnmatchedResultPhysicians(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 func (c *Client) ListUnmatchedResultTestCases(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -845,7 +1105,7 @@ func (c *Client) GetUnmatchedResult(
 	ctx context.Context,
 	request *junctiongo.GetUnmatchedResultLabTestsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GetUnmatchedResultResponse, error) {
+) (*junctiongo.UnmatchedResult, error) {
 	response, err := c.WithRawResponse.GetUnmatchedResult(
 		ctx,
 		request,
@@ -879,6 +1139,38 @@ func (c *Client) ResolveUnmatchedResult(
 	opts ...option.RequestOption,
 ) (*junctiongo.UnmatchedResult, error) {
 	response, err := c.WithRawResponse.ResolveUnmatchedResult(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) ListUnmatchedResultUpdates(
+	ctx context.Context,
+	request *junctiongo.ListUnmatchedResultUpdatesLabTestsRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.ListUnmatchedResultUpdatesResponse, error) {
+	response, err := c.WithRawResponse.ListUnmatchedResultUpdates(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) CreateUnmatchedResultUpdate(
+	ctx context.Context,
+	request *junctiongo.CreateUnmatchedResultUpdateBody,
+	opts ...option.RequestOption,
+) (*junctiongo.UnmatchedResult, error) {
+	response, err := c.WithRawResponse.CreateUnmatchedResultUpdate(
 		ctx,
 		request,
 		opts...,

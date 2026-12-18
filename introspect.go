@@ -166,6 +166,7 @@ const (
 	HistoricalPullNonRetriableErrorDetailsNonRetriableError   HistoricalPullNonRetriableErrorDetails = "non_retriable_error"
 	HistoricalPullNonRetriableErrorDetailsUnexpectedError     HistoricalPullNonRetriableErrorDetails = "unexpected_error"
 	HistoricalPullNonRetriableErrorDetailsRetryQuotaExhausted HistoricalPullNonRetriableErrorDetails = "retry_quota_exhausted"
+	HistoricalPullNonRetriableErrorDetailsSdkWindowSkipped    HistoricalPullNonRetriableErrorDetails = "sdk_window_skipped"
 )
 
 func NewHistoricalPullNonRetriableErrorDetailsFromString(s string) (HistoricalPullNonRetriableErrorDetails, error) {
@@ -176,6 +177,8 @@ func NewHistoricalPullNonRetriableErrorDetailsFromString(s string) (HistoricalPu
 		return HistoricalPullNonRetriableErrorDetailsUnexpectedError, nil
 	case "retry_quota_exhausted":
 		return HistoricalPullNonRetriableErrorDetailsRetryQuotaExhausted, nil
+	case "sdk_window_skipped":
+		return HistoricalPullNonRetriableErrorDetailsSdkWindowSkipped, nil
 	}
 	var t HistoricalPullNonRetriableErrorDetails
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -488,17 +491,21 @@ func (l *LastAttempt) String() string {
 }
 
 var (
-	singleHistoricalPullStatisticsFieldStatus       = big.NewInt(1 << 0)
-	singleHistoricalPullStatisticsFieldRangeStart   = big.NewInt(1 << 1)
-	singleHistoricalPullStatisticsFieldRangeEnd     = big.NewInt(1 << 2)
-	singleHistoricalPullStatisticsFieldTimeline     = big.NewInt(1 << 3)
-	singleHistoricalPullStatisticsFieldDaysWithData = big.NewInt(1 << 4)
-	singleHistoricalPullStatisticsFieldRelease      = big.NewInt(1 << 5)
-	singleHistoricalPullStatisticsFieldTraceId      = big.NewInt(1 << 6)
-	singleHistoricalPullStatisticsFieldErrorDetails = big.NewInt(1 << 7)
+	singleHistoricalPullStatisticsFieldCompletedRangeStart = big.NewInt(1 << 0)
+	singleHistoricalPullStatisticsFieldCompletedRangeEnd   = big.NewInt(1 << 1)
+	singleHistoricalPullStatisticsFieldStatus              = big.NewInt(1 << 2)
+	singleHistoricalPullStatisticsFieldRangeStart          = big.NewInt(1 << 3)
+	singleHistoricalPullStatisticsFieldRangeEnd            = big.NewInt(1 << 4)
+	singleHistoricalPullStatisticsFieldTimeline            = big.NewInt(1 << 5)
+	singleHistoricalPullStatisticsFieldDaysWithData        = big.NewInt(1 << 6)
+	singleHistoricalPullStatisticsFieldRelease             = big.NewInt(1 << 7)
+	singleHistoricalPullStatisticsFieldTraceId             = big.NewInt(1 << 8)
+	singleHistoricalPullStatisticsFieldErrorDetails        = big.NewInt(1 << 9)
 )
 
 type SingleHistoricalPullStatistics struct {
+	CompletedRangeStart *string `json:"completed_range_start,omitempty" url:"completed_range_start,omitempty"`
+	CompletedRangeEnd   *string `json:"completed_range_end,omitempty" url:"completed_range_end,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
 	Status       HistoricalPullStatus    `json:"status" url:"status"`
 	RangeStart   *time.Time              `json:"range_start,omitempty" url:"range_start,omitempty"`
@@ -515,6 +522,20 @@ type SingleHistoricalPullStatistics struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (s *SingleHistoricalPullStatistics) GetCompletedRangeStart() *string {
+	if s == nil {
+		return nil
+	}
+	return s.CompletedRangeStart
+}
+
+func (s *SingleHistoricalPullStatistics) GetCompletedRangeEnd() *string {
+	if s == nil {
+		return nil
+	}
+	return s.CompletedRangeEnd
 }
 
 func (s *SingleHistoricalPullStatistics) GetStatus() HistoricalPullStatus {
@@ -585,6 +606,20 @@ func (s *SingleHistoricalPullStatistics) require(field *big.Int) {
 		s.explicitFields = big.NewInt(0)
 	}
 	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetCompletedRangeStart sets the CompletedRangeStart field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SingleHistoricalPullStatistics) SetCompletedRangeStart(completedRangeStart *string) {
+	s.CompletedRangeStart = completedRangeStart
+	s.require(singleHistoricalPullStatisticsFieldCompletedRangeStart)
+}
+
+// SetCompletedRangeEnd sets the CompletedRangeEnd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SingleHistoricalPullStatistics) SetCompletedRangeEnd(completedRangeEnd *string) {
+	s.CompletedRangeEnd = completedRangeEnd
+	s.require(singleHistoricalPullStatisticsFieldCompletedRangeEnd)
 }
 
 // SetStatus sets the Status field and marks it as non-optional;

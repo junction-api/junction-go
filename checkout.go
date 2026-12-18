@@ -11,6 +11,31 @@ import (
 )
 
 var (
+	archiveAddendumCheckoutRequestFieldAddendumId = big.NewInt(1 << 0)
+)
+
+type ArchiveAddendumCheckoutRequest struct {
+	AddendumId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *ArchiveAddendumCheckoutRequest) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetAddendumId sets the AddendumId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ArchiveAddendumCheckoutRequest) SetAddendumId(addendumId string) {
+	a.AddendumId = addendumId
+	a.require(archiveAddendumCheckoutRequestFieldAddendumId)
+}
+
+var (
 	confirmCheckoutSessionCheckoutRequestFieldCheckoutSessionId = big.NewInt(1 << 0)
 )
 
@@ -36,12 +61,76 @@ func (c *ConfirmCheckoutSessionCheckoutRequest) SetCheckoutSessionId(checkoutSes
 }
 
 var (
+	createCheckoutAddendumBodyFieldDescription = big.NewInt(1 << 0)
+	createCheckoutAddendumBodyFieldLineItems   = big.NewInt(1 << 1)
+)
+
+type CreateCheckoutAddendumBody struct {
+	Description string                      `json:"description" url:"-"`
+	LineItems   []*CheckoutAddendumLineItem `json:"line_items" url:"-"`
+	currency    string
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateCheckoutAddendumBody) Currency() string {
+	return c.currency
+}
+
+func (c *CreateCheckoutAddendumBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCheckoutAddendumBody) SetDescription(description string) {
+	c.Description = description
+	c.require(createCheckoutAddendumBodyFieldDescription)
+}
+
+// SetLineItems sets the LineItems field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCheckoutAddendumBody) SetLineItems(lineItems []*CheckoutAddendumLineItem) {
+	c.LineItems = lineItems
+	c.require(createCheckoutAddendumBodyFieldLineItems)
+}
+
+func (c *CreateCheckoutAddendumBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateCheckoutAddendumBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateCheckoutAddendumBody(body)
+	c.currency = "USD"
+	return nil
+}
+
+func (c *CreateCheckoutAddendumBody) MarshalJSON() ([]byte, error) {
+	type embed CreateCheckoutAddendumBody
+	var marshaler = struct {
+		embed
+		Currency string `json:"currency"`
+	}{
+		embed:    embed(*c),
+		Currency: "USD",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	createCheckoutSessionBodyFieldIdempotencyKey = big.NewInt(1 << 0)
 	createCheckoutSessionBodyFieldQuoteId        = big.NewInt(1 << 1)
 	createCheckoutSessionBodyFieldUserId         = big.NewInt(1 << 2)
 	createCheckoutSessionBodyFieldPayment        = big.NewInt(1 << 3)
 	createCheckoutSessionBodyFieldPatientDetails = big.NewInt(1 << 4)
 	createCheckoutSessionBodyFieldPatientAddress = big.NewInt(1 << 5)
+	createCheckoutSessionBodyFieldAppointment    = big.NewInt(1 << 6)
 )
 
 type CreateCheckoutSessionBody struct {
@@ -51,6 +140,7 @@ type CreateCheckoutSessionBody struct {
 	Payment        *CheckoutSessionPayment       `json:"payment" url:"-"`
 	PatientDetails *PatientDetailsWithValidation `json:"patient_details" url:"-"`
 	PatientAddress *PatientAddressWithValidation `json:"patient_address" url:"-"`
+	Appointment    *CheckoutSessionAppointment   `json:"appointment,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -105,6 +195,13 @@ func (c *CreateCheckoutSessionBody) SetPatientAddress(patientAddress *PatientAdd
 	c.require(createCheckoutSessionBodyFieldPatientAddress)
 }
 
+// SetAppointment sets the Appointment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCheckoutSessionBody) SetAppointment(appointment *CheckoutSessionAppointment) {
+	c.Appointment = appointment
+	c.require(createCheckoutSessionBodyFieldAppointment)
+}
+
 func (c *CreateCheckoutSessionBody) UnmarshalJSON(data []byte) error {
 	type unmarshaler CreateCheckoutSessionBody
 	var body unmarshaler
@@ -127,18 +224,48 @@ func (c *CreateCheckoutSessionBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	createCheckoutQuoteBodyFieldOrderSet = big.NewInt(1 << 0)
-	createCheckoutQuoteBodyFieldModality = big.NewInt(1 << 1)
-	createCheckoutQuoteBodyFieldPriority = big.NewInt(1 << 2)
-	createCheckoutQuoteBodyFieldUsState  = big.NewInt(1 << 3)
+	createCheckoutSessionReceiptUrlCheckoutRequestFieldCheckoutSessionId = big.NewInt(1 << 0)
+)
+
+type CreateCheckoutSessionReceiptUrlCheckoutRequest struct {
+	CheckoutSessionId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateCheckoutSessionReceiptUrlCheckoutRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCheckoutSessionId sets the CheckoutSessionId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCheckoutSessionReceiptUrlCheckoutRequest) SetCheckoutSessionId(checkoutSessionId string) {
+	c.CheckoutSessionId = checkoutSessionId
+	c.require(createCheckoutSessionReceiptUrlCheckoutRequestFieldCheckoutSessionId)
+}
+
+var (
+	createCheckoutQuoteBodyFieldOrderSet                 = big.NewInt(1 << 0)
+	createCheckoutQuoteBodyFieldModality                 = big.NewInt(1 << 1)
+	createCheckoutQuoteBodyFieldPriority                 = big.NewInt(1 << 2)
+	createCheckoutQuoteBodyFieldUsState                  = big.NewInt(1 << 3)
+	createCheckoutQuoteBodyFieldCheckoutAddendumId       = big.NewInt(1 << 4)
+	createCheckoutQuoteBodyFieldWalkInCollectionNetworks = big.NewInt(1 << 5)
 )
 
 type CreateCheckoutQuoteBody struct {
 	OrderSet *OrderSetRequest `json:"order_set" url:"-"`
 	// ℹ️ This enum is non-exhaustive.
-	Modality LabTestCollectionMethod `json:"modality" url:"-"`
-	Priority bool                    `json:"priority" url:"-"`
-	UsState  string                  `json:"us_state" url:"-"`
+	Modality           LabTestCollectionMethod `json:"modality" url:"-"`
+	Priority           bool                    `json:"priority" url:"-"`
+	UsState            string                  `json:"us_state" url:"-"`
+	CheckoutAddendumId *string                 `json:"checkout_addendum_id,omitempty" url:"-"`
+	// The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
+	WalkInCollectionNetworks []WalkInCollectionNetworkSlug `json:"walk_in_collection_networks,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -179,6 +306,20 @@ func (c *CreateCheckoutQuoteBody) SetUsState(usState string) {
 	c.require(createCheckoutQuoteBodyFieldUsState)
 }
 
+// SetCheckoutAddendumId sets the CheckoutAddendumId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCheckoutQuoteBody) SetCheckoutAddendumId(checkoutAddendumId *string) {
+	c.CheckoutAddendumId = checkoutAddendumId
+	c.require(createCheckoutQuoteBodyFieldCheckoutAddendumId)
+}
+
+// SetWalkInCollectionNetworks sets the WalkInCollectionNetworks field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCheckoutQuoteBody) SetWalkInCollectionNetworks(walkInCollectionNetworks []WalkInCollectionNetworkSlug) {
+	c.WalkInCollectionNetworks = walkInCollectionNetworks
+	c.require(createCheckoutQuoteBodyFieldWalkInCollectionNetworks)
+}
+
 func (c *CreateCheckoutQuoteBody) UnmarshalJSON(data []byte) error {
 	type unmarshaler CreateCheckoutQuoteBody
 	var body unmarshaler
@@ -201,11 +342,38 @@ func (c *CreateCheckoutQuoteBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	getAddendumCheckoutRequestFieldAddendumId = big.NewInt(1 << 0)
+)
+
+type GetAddendumCheckoutRequest struct {
+	AddendumId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetAddendumCheckoutRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetAddendumId sets the AddendumId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetAddendumCheckoutRequest) SetAddendumId(addendumId string) {
+	g.AddendumId = addendumId
+	g.require(getAddendumCheckoutRequestFieldAddendumId)
+}
+
+var (
 	getCheckoutSessionCheckoutRequestFieldCheckoutSessionId = big.NewInt(1 << 0)
+	getCheckoutSessionCheckoutRequestFieldIncludePayment    = big.NewInt(1 << 1)
 )
 
 type GetCheckoutSessionCheckoutRequest struct {
 	CheckoutSessionId string `json:"-" url:"-"`
+	IncludePayment    *bool  `json:"-" url:"include_payment,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -223,6 +391,13 @@ func (g *GetCheckoutSessionCheckoutRequest) require(field *big.Int) {
 func (g *GetCheckoutSessionCheckoutRequest) SetCheckoutSessionId(checkoutSessionId string) {
 	g.CheckoutSessionId = checkoutSessionId
 	g.require(getCheckoutSessionCheckoutRequestFieldCheckoutSessionId)
+}
+
+// SetIncludePayment sets the IncludePayment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCheckoutSessionCheckoutRequest) SetIncludePayment(includePayment *bool) {
+	g.IncludePayment = includePayment
+	g.require(getCheckoutSessionCheckoutRequestFieldIncludePayment)
 }
 
 var (
@@ -251,13 +426,51 @@ func (g *GetQuoteCheckoutRequest) SetQuoteId(quoteId string) {
 }
 
 var (
-	refineCheckoutQuoteBodyFieldQuoteId  = big.NewInt(1 << 0)
-	refineCheckoutQuoteBodyFieldPriority = big.NewInt(1 << 1)
+	listAddendaCheckoutRequestFieldNextCursor = big.NewInt(1 << 0)
+	listAddendaCheckoutRequestFieldLimit      = big.NewInt(1 << 1)
+)
+
+type ListAddendaCheckoutRequest struct {
+	// The cursor for fetching the next page, or `null` to fetch the first page.
+	NextCursor *string `json:"-" url:"next_cursor,omitempty"`
+	Limit      *int    `json:"-" url:"limit,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListAddendaCheckoutRequest) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListAddendaCheckoutRequest) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listAddendaCheckoutRequestFieldNextCursor)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListAddendaCheckoutRequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listAddendaCheckoutRequestFieldLimit)
+}
+
+var (
+	refineCheckoutQuoteBodyFieldQuoteId                  = big.NewInt(1 << 0)
+	refineCheckoutQuoteBodyFieldPriority                 = big.NewInt(1 << 1)
+	refineCheckoutQuoteBodyFieldWalkInCollectionNetworks = big.NewInt(1 << 2)
 )
 
 type RefineCheckoutQuoteBody struct {
 	QuoteId  string `json:"-" url:"-"`
 	Priority *bool  `json:"priority,omitempty" url:"-"`
+	// Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
+	WalkInCollectionNetworks []WalkInCollectionNetworkSlug `json:"walk_in_collection_networks,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -284,6 +497,13 @@ func (r *RefineCheckoutQuoteBody) SetPriority(priority *bool) {
 	r.require(refineCheckoutQuoteBodyFieldPriority)
 }
 
+// SetWalkInCollectionNetworks sets the WalkInCollectionNetworks field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RefineCheckoutQuoteBody) SetWalkInCollectionNetworks(walkInCollectionNetworks []WalkInCollectionNetworkSlug) {
+	r.WalkInCollectionNetworks = walkInCollectionNetworks
+	r.require(refineCheckoutQuoteBodyFieldWalkInCollectionNetworks)
+}
+
 func (r *RefineCheckoutQuoteBody) UnmarshalJSON(data []byte) error {
 	type unmarshaler RefineCheckoutQuoteBody
 	var body unmarshaler
@@ -303,6 +523,507 @@ func (r *RefineCheckoutQuoteBody) MarshalJSON() ([]byte, error) {
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
 	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	submitAddendumCheckoutRequestFieldAddendumId = big.NewInt(1 << 0)
+)
+
+type SubmitAddendumCheckoutRequest struct {
+	AddendumId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SubmitAddendumCheckoutRequest) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetAddendumId sets the AddendumId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SubmitAddendumCheckoutRequest) SetAddendumId(addendumId string) {
+	s.AddendumId = addendumId
+	s.require(submitAddendumCheckoutRequestFieldAddendumId)
+}
+
+var (
+	checkoutAddendumFieldId          = big.NewInt(1 << 0)
+	checkoutAddendumFieldDescription = big.NewInt(1 << 1)
+	checkoutAddendumFieldStatus      = big.NewInt(1 << 2)
+	checkoutAddendumFieldCreatedAt   = big.NewInt(1 << 3)
+	checkoutAddendumFieldUpdatedAt   = big.NewInt(1 << 4)
+	checkoutAddendumFieldApprovedAt  = big.NewInt(1 << 5)
+	checkoutAddendumFieldLineItems   = big.NewInt(1 << 6)
+)
+
+type CheckoutAddendum struct {
+	Id          string `json:"id" url:"id"`
+	Description string `json:"description" url:"description"`
+	// ℹ️ This enum is non-exhaustive.
+	Status     CheckoutAddendumStatus      `json:"status" url:"status"`
+	CreatedAt  time.Time                   `json:"created_at" url:"created_at"`
+	UpdatedAt  time.Time                   `json:"updated_at" url:"updated_at"`
+	ApprovedAt *time.Time                  `json:"approved_at,omitempty" url:"approved_at,omitempty"`
+	LineItems  []*CheckoutAddendumLineItem `json:"line_items" url:"line_items"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	currency       string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutAddendum) GetId() string {
+	if c == nil {
+		return ""
+	}
+	return c.Id
+}
+
+func (c *CheckoutAddendum) GetDescription() string {
+	if c == nil {
+		return ""
+	}
+	return c.Description
+}
+
+func (c *CheckoutAddendum) GetStatus() CheckoutAddendumStatus {
+	if c == nil {
+		return ""
+	}
+	return c.Status
+}
+
+func (c *CheckoutAddendum) GetCreatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.CreatedAt
+}
+
+func (c *CheckoutAddendum) GetUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.UpdatedAt
+}
+
+func (c *CheckoutAddendum) GetApprovedAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.ApprovedAt
+}
+
+func (c *CheckoutAddendum) GetLineItems() []*CheckoutAddendumLineItem {
+	if c == nil {
+		return nil
+	}
+	return c.LineItems
+}
+
+func (c *CheckoutAddendum) Currency() string {
+	return c.currency
+}
+
+func (c *CheckoutAddendum) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutAddendum) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetId(id string) {
+	c.Id = id
+	c.require(checkoutAddendumFieldId)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetDescription(description string) {
+	c.Description = description
+	c.require(checkoutAddendumFieldDescription)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetStatus(status CheckoutAddendumStatus) {
+	c.Status = status
+	c.require(checkoutAddendumFieldStatus)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetCreatedAt(createdAt time.Time) {
+	c.CreatedAt = createdAt
+	c.require(checkoutAddendumFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetUpdatedAt(updatedAt time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(checkoutAddendumFieldUpdatedAt)
+}
+
+// SetApprovedAt sets the ApprovedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetApprovedAt(approvedAt *time.Time) {
+	c.ApprovedAt = approvedAt
+	c.require(checkoutAddendumFieldApprovedAt)
+}
+
+// SetLineItems sets the LineItems field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendum) SetLineItems(lineItems []*CheckoutAddendumLineItem) {
+	c.LineItems = lineItems
+	c.require(checkoutAddendumFieldLineItems)
+}
+
+func (c *CheckoutAddendum) UnmarshalJSON(data []byte) error {
+	type embed CheckoutAddendum
+	var unmarshaler = struct {
+		embed
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+		ApprovedAt *internal.DateTime `json:"approved_at,omitempty"`
+		Currency   string             `json:"currency"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CheckoutAddendum(unmarshaler.embed)
+	c.CreatedAt = unmarshaler.CreatedAt.Time()
+	c.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	c.ApprovedAt = unmarshaler.ApprovedAt.TimePtr()
+	if unmarshaler.Currency != "USD" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "USD", unmarshaler.Currency)
+	}
+	c.currency = unmarshaler.Currency
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "currency")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutAddendum) MarshalJSON() ([]byte, error) {
+	type embed CheckoutAddendum
+	var marshaler = struct {
+		embed
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+		ApprovedAt *internal.DateTime `json:"approved_at,omitempty"`
+		Currency   string             `json:"currency"`
+	}{
+		embed:      embed(*c),
+		CreatedAt:  internal.NewDateTime(c.CreatedAt),
+		UpdatedAt:  internal.NewDateTime(c.UpdatedAt),
+		ApprovedAt: internal.NewOptionalDateTime(c.ApprovedAt),
+		Currency:   "USD",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutAddendum) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type CheckoutAddendumCalculationType string
+
+const (
+	CheckoutAddendumCalculationTypeFixed      CheckoutAddendumCalculationType = "fixed"
+	CheckoutAddendumCalculationTypePercentage CheckoutAddendumCalculationType = "percentage"
+)
+
+func NewCheckoutAddendumCalculationTypeFromString(s string) (CheckoutAddendumCalculationType, error) {
+	switch s {
+	case "fixed":
+		return CheckoutAddendumCalculationTypeFixed, nil
+	case "percentage":
+		return CheckoutAddendumCalculationTypePercentage, nil
+	}
+	var t CheckoutAddendumCalculationType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CheckoutAddendumCalculationType) Ptr() *CheckoutAddendumCalculationType {
+	return &c
+}
+
+var (
+	checkoutAddendumLineItemFieldPublicLineItemCode = big.NewInt(1 << 0)
+	checkoutAddendumLineItemFieldCode               = big.NewInt(1 << 1)
+	checkoutAddendumLineItemFieldDescription        = big.NewInt(1 << 2)
+	checkoutAddendumLineItemFieldCalculationType    = big.NewInt(1 << 3)
+	checkoutAddendumLineItemFieldAmountMinor        = big.NewInt(1 << 4)
+	checkoutAddendumLineItemFieldPercentageBps      = big.NewInt(1 << 5)
+	checkoutAddendumLineItemFieldPercentageBasis    = big.NewInt(1 << 6)
+	checkoutAddendumLineItemFieldTaxCategory        = big.NewInt(1 << 7)
+)
+
+type CheckoutAddendumLineItem struct {
+	// ℹ️ This enum is non-exhaustive.
+	PublicLineItemCode CheckoutAddendumLineItemPublicLineItemCode `json:"public_line_item_code" url:"public_line_item_code"`
+	Code               string                                     `json:"code" url:"code"`
+	Description        string                                     `json:"description" url:"description"`
+	// ℹ️ This enum is non-exhaustive.
+	CalculationType CheckoutAddendumCalculationType `json:"calculation_type" url:"calculation_type"`
+	AmountMinor     *int                            `json:"amount_minor,omitempty" url:"amount_minor,omitempty"`
+	PercentageBps   *int                            `json:"percentage_bps,omitempty" url:"percentage_bps,omitempty"`
+	PercentageBasis *string                         `json:"percentage_basis,omitempty" url:"percentage_basis,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	TaxCategory TaxLineCategory `json:"tax_category" url:"tax_category"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutAddendumLineItem) GetPublicLineItemCode() CheckoutAddendumLineItemPublicLineItemCode {
+	if c == nil {
+		return ""
+	}
+	return c.PublicLineItemCode
+}
+
+func (c *CheckoutAddendumLineItem) GetCode() string {
+	if c == nil {
+		return ""
+	}
+	return c.Code
+}
+
+func (c *CheckoutAddendumLineItem) GetDescription() string {
+	if c == nil {
+		return ""
+	}
+	return c.Description
+}
+
+func (c *CheckoutAddendumLineItem) GetCalculationType() CheckoutAddendumCalculationType {
+	if c == nil {
+		return ""
+	}
+	return c.CalculationType
+}
+
+func (c *CheckoutAddendumLineItem) GetAmountMinor() *int {
+	if c == nil {
+		return nil
+	}
+	return c.AmountMinor
+}
+
+func (c *CheckoutAddendumLineItem) GetPercentageBps() *int {
+	if c == nil {
+		return nil
+	}
+	return c.PercentageBps
+}
+
+func (c *CheckoutAddendumLineItem) GetTaxCategory() TaxLineCategory {
+	if c == nil {
+		return ""
+	}
+	return c.TaxCategory
+}
+
+func (c *CheckoutAddendumLineItem) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutAddendumLineItem) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetPublicLineItemCode sets the PublicLineItemCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetPublicLineItemCode(publicLineItemCode CheckoutAddendumLineItemPublicLineItemCode) {
+	c.PublicLineItemCode = publicLineItemCode
+	c.require(checkoutAddendumLineItemFieldPublicLineItemCode)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetCode(code string) {
+	c.Code = code
+	c.require(checkoutAddendumLineItemFieldCode)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetDescription(description string) {
+	c.Description = description
+	c.require(checkoutAddendumLineItemFieldDescription)
+}
+
+// SetCalculationType sets the CalculationType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetCalculationType(calculationType CheckoutAddendumCalculationType) {
+	c.CalculationType = calculationType
+	c.require(checkoutAddendumLineItemFieldCalculationType)
+}
+
+// SetAmountMinor sets the AmountMinor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetAmountMinor(amountMinor *int) {
+	c.AmountMinor = amountMinor
+	c.require(checkoutAddendumLineItemFieldAmountMinor)
+}
+
+// SetPercentageBps sets the PercentageBps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetPercentageBps(percentageBps *int) {
+	c.PercentageBps = percentageBps
+	c.require(checkoutAddendumLineItemFieldPercentageBps)
+}
+
+// SetPercentageBasis sets the PercentageBasis field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetPercentageBasis(percentageBasis *string) {
+	c.PercentageBasis = percentageBasis
+	c.require(checkoutAddendumLineItemFieldPercentageBasis)
+}
+
+// SetTaxCategory sets the TaxCategory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutAddendumLineItem) SetTaxCategory(taxCategory TaxLineCategory) {
+	c.TaxCategory = taxCategory
+	c.require(checkoutAddendumLineItemFieldTaxCategory)
+}
+
+func (c *CheckoutAddendumLineItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler CheckoutAddendumLineItem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CheckoutAddendumLineItem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutAddendumLineItem) MarshalJSON() ([]byte, error) {
+	type embed CheckoutAddendumLineItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutAddendumLineItem) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type CheckoutAddendumLineItemPublicLineItemCode string
+
+const (
+	CheckoutAddendumLineItemPublicLineItemCodeOrder     CheckoutAddendumLineItemPublicLineItemCode = "order"
+	CheckoutAddendumLineItemPublicLineItemCodePhysician CheckoutAddendumLineItemPublicLineItemCode = "physician"
+)
+
+func NewCheckoutAddendumLineItemPublicLineItemCodeFromString(s string) (CheckoutAddendumLineItemPublicLineItemCode, error) {
+	switch s {
+	case "order":
+		return CheckoutAddendumLineItemPublicLineItemCodeOrder, nil
+	case "physician":
+		return CheckoutAddendumLineItemPublicLineItemCodePhysician, nil
+	}
+	var t CheckoutAddendumLineItemPublicLineItemCode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CheckoutAddendumLineItemPublicLineItemCode) Ptr() *CheckoutAddendumLineItemPublicLineItemCode {
+	return &c
+}
+
+// ℹ️ This enum is non-exhaustive.
+type CheckoutAddendumStatus string
+
+const (
+	CheckoutAddendumStatusDraft           CheckoutAddendumStatus = "draft"
+	CheckoutAddendumStatusPendingApproval CheckoutAddendumStatus = "pending_approval"
+	CheckoutAddendumStatusApproved        CheckoutAddendumStatus = "approved"
+	CheckoutAddendumStatusArchived        CheckoutAddendumStatus = "archived"
+)
+
+func NewCheckoutAddendumStatusFromString(s string) (CheckoutAddendumStatus, error) {
+	switch s {
+	case "draft":
+		return CheckoutAddendumStatusDraft, nil
+	case "pending_approval":
+		return CheckoutAddendumStatusPendingApproval, nil
+	case "approved":
+		return CheckoutAddendumStatusApproved, nil
+	case "archived":
+		return CheckoutAddendumStatusArchived, nil
+	}
+	var t CheckoutAddendumStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CheckoutAddendumStatus) Ptr() *CheckoutAddendumStatus {
+	return &c
 }
 
 // Public view of the checkout's PSC appointment hold. `None` on the
@@ -335,31 +1056,28 @@ func (c CheckoutAppointmentHoldStatus) Ptr() *CheckoutAppointmentHoldStatus {
 	return &c
 }
 
+// ℹ️ This enum is non-exhaustive.
+type CheckoutPatientExperience = string
+
 var (
-	checkoutQuoteFieldId                       = big.NewInt(1 << 0)
-	checkoutQuoteFieldParentId                 = big.NewInt(1 << 1)
-	checkoutQuoteFieldCreatedAt                = big.NewInt(1 << 2)
-	checkoutQuoteFieldExpiresAt                = big.NewInt(1 << 3)
-	checkoutQuoteFieldModality                 = big.NewInt(1 << 4)
-	checkoutQuoteFieldPriority                 = big.NewInt(1 << 5)
-	checkoutQuoteFieldUsState                  = big.NewInt(1 << 6)
-	checkoutQuoteFieldOrderSet                 = big.NewInt(1 << 7)
-	checkoutQuoteFieldWalkInCollectionNetworks = big.NewInt(1 << 8)
-	checkoutQuoteFieldLineItems                = big.NewInt(1 << 9)
+	checkoutQuoteFieldId         = big.NewInt(1 << 0)
+	checkoutQuoteFieldParentId   = big.NewInt(1 << 1)
+	checkoutQuoteFieldCreatedAt  = big.NewInt(1 << 2)
+	checkoutQuoteFieldExpiresAt  = big.NewInt(1 << 3)
+	checkoutQuoteFieldOrderSet   = big.NewInt(1 << 4)
+	checkoutQuoteFieldVariants   = big.NewInt(1 << 5)
+	checkoutQuoteFieldPayoutTier = big.NewInt(1 << 6)
 )
 
 type CheckoutQuote struct {
-	Id        string    `json:"id" url:"id"`
-	ParentId  *string   `json:"parent_id,omitempty" url:"parent_id,omitempty"`
-	CreatedAt time.Time `json:"created_at" url:"created_at"`
-	ExpiresAt time.Time `json:"expires_at" url:"expires_at"`
+	Id        string                  `json:"id" url:"id"`
+	ParentId  *string                 `json:"parent_id,omitempty" url:"parent_id,omitempty"`
+	CreatedAt time.Time               `json:"created_at" url:"created_at"`
+	ExpiresAt time.Time               `json:"expires_at" url:"expires_at"`
+	OrderSet  *OrderSetRequest        `json:"order_set" url:"order_set"`
+	Variants  []*CheckoutQuoteVariant `json:"variants" url:"variants"`
 	// ℹ️ This enum is non-exhaustive.
-	Modality                 LabTestCollectionMethod       `json:"modality" url:"modality"`
-	Priority                 bool                          `json:"priority" url:"priority"`
-	UsState                  string                        `json:"us_state" url:"us_state"`
-	OrderSet                 *OrderSetRequest              `json:"order_set" url:"order_set"`
-	WalkInCollectionNetworks []WalkInCollectionNetworkSlug `json:"walk_in_collection_networks" url:"walk_in_collection_networks"`
-	LineItems                []*CheckoutQuoteLineItem      `json:"line_items" url:"line_items"`
+	PayoutTier *PayoutTier `json:"payout_tier,omitempty" url:"payout_tier,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -396,27 +1114,6 @@ func (c *CheckoutQuote) GetExpiresAt() time.Time {
 	return c.ExpiresAt
 }
 
-func (c *CheckoutQuote) GetModality() LabTestCollectionMethod {
-	if c == nil {
-		return ""
-	}
-	return c.Modality
-}
-
-func (c *CheckoutQuote) GetPriority() bool {
-	if c == nil {
-		return false
-	}
-	return c.Priority
-}
-
-func (c *CheckoutQuote) GetUsState() string {
-	if c == nil {
-		return ""
-	}
-	return c.UsState
-}
-
 func (c *CheckoutQuote) GetOrderSet() *OrderSetRequest {
 	if c == nil {
 		return nil
@@ -424,18 +1121,18 @@ func (c *CheckoutQuote) GetOrderSet() *OrderSetRequest {
 	return c.OrderSet
 }
 
-func (c *CheckoutQuote) GetWalkInCollectionNetworks() []WalkInCollectionNetworkSlug {
+func (c *CheckoutQuote) GetVariants() []*CheckoutQuoteVariant {
 	if c == nil {
 		return nil
 	}
-	return c.WalkInCollectionNetworks
+	return c.Variants
 }
 
-func (c *CheckoutQuote) GetLineItems() []*CheckoutQuoteLineItem {
+func (c *CheckoutQuote) GetPayoutTier() *PayoutTier {
 	if c == nil {
 		return nil
 	}
-	return c.LineItems
+	return c.PayoutTier
 }
 
 func (c *CheckoutQuote) GetExtraProperties() map[string]interface{} {
@@ -480,27 +1177,6 @@ func (c *CheckoutQuote) SetExpiresAt(expiresAt time.Time) {
 	c.require(checkoutQuoteFieldExpiresAt)
 }
 
-// SetModality sets the Modality field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutQuote) SetModality(modality LabTestCollectionMethod) {
-	c.Modality = modality
-	c.require(checkoutQuoteFieldModality)
-}
-
-// SetPriority sets the Priority field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutQuote) SetPriority(priority bool) {
-	c.Priority = priority
-	c.require(checkoutQuoteFieldPriority)
-}
-
-// SetUsState sets the UsState field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutQuote) SetUsState(usState string) {
-	c.UsState = usState
-	c.require(checkoutQuoteFieldUsState)
-}
-
 // SetOrderSet sets the OrderSet field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CheckoutQuote) SetOrderSet(orderSet *OrderSetRequest) {
@@ -508,18 +1184,18 @@ func (c *CheckoutQuote) SetOrderSet(orderSet *OrderSetRequest) {
 	c.require(checkoutQuoteFieldOrderSet)
 }
 
-// SetWalkInCollectionNetworks sets the WalkInCollectionNetworks field and marks it as non-optional;
+// SetVariants sets the Variants field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutQuote) SetWalkInCollectionNetworks(walkInCollectionNetworks []WalkInCollectionNetworkSlug) {
-	c.WalkInCollectionNetworks = walkInCollectionNetworks
-	c.require(checkoutQuoteFieldWalkInCollectionNetworks)
+func (c *CheckoutQuote) SetVariants(variants []*CheckoutQuoteVariant) {
+	c.Variants = variants
+	c.require(checkoutQuoteFieldVariants)
 }
 
-// SetLineItems sets the LineItems field and marks it as non-optional;
+// SetPayoutTier sets the PayoutTier field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutQuote) SetLineItems(lineItems []*CheckoutQuoteLineItem) {
-	c.LineItems = lineItems
-	c.require(checkoutQuoteFieldLineItems)
+func (c *CheckoutQuote) SetPayoutTier(payoutTier *PayoutTier) {
+	c.PayoutTier = payoutTier
+	c.require(checkoutQuoteFieldPayoutTier)
 }
 
 func (c *CheckoutQuote) UnmarshalJSON(data []byte) error {
@@ -576,15 +1252,40 @@ func (c *CheckoutQuote) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// ℹ️ This enum is non-exhaustive.
+type CheckoutQuoteLabServiceTier string
+
+const (
+	CheckoutQuoteLabServiceTierStandard CheckoutQuoteLabServiceTier = "standard"
+	CheckoutQuoteLabServiceTierPriority CheckoutQuoteLabServiceTier = "priority"
+)
+
+func NewCheckoutQuoteLabServiceTierFromString(s string) (CheckoutQuoteLabServiceTier, error) {
+	switch s {
+	case "standard":
+		return CheckoutQuoteLabServiceTierStandard, nil
+	case "priority":
+		return CheckoutQuoteLabServiceTierPriority, nil
+	}
+	var t CheckoutQuoteLabServiceTier
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CheckoutQuoteLabServiceTier) Ptr() *CheckoutQuoteLabServiceTier {
+	return &c
+}
+
 var (
 	checkoutQuoteLineItemFieldCode        = big.NewInt(1 << 0)
 	checkoutQuoteLineItemFieldAmountMinor = big.NewInt(1 << 1)
+	checkoutQuoteLineItemFieldPayee       = big.NewInt(1 << 2)
 )
 
 type CheckoutQuoteLineItem struct {
 	// ℹ️ This enum is non-exhaustive.
 	Code        CheckoutQuoteLineItemCode `json:"code" url:"code"`
 	AmountMinor int                       `json:"amount_minor" url:"amount_minor"`
+	Payee       *CheckoutQuoteLinePayee   `json:"payee,omitempty" url:"payee,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -606,6 +1307,13 @@ func (c *CheckoutQuoteLineItem) GetAmountMinor() int {
 		return 0
 	}
 	return c.AmountMinor
+}
+
+func (c *CheckoutQuoteLineItem) GetPayee() *CheckoutQuoteLinePayee {
+	if c == nil {
+		return nil
+	}
+	return c.Payee
 }
 
 func (c *CheckoutQuoteLineItem) Currency() string {
@@ -638,6 +1346,13 @@ func (c *CheckoutQuoteLineItem) SetCode(code CheckoutQuoteLineItemCode) {
 func (c *CheckoutQuoteLineItem) SetAmountMinor(amountMinor int) {
 	c.AmountMinor = amountMinor
 	c.require(checkoutQuoteLineItemFieldAmountMinor)
+}
+
+// SetPayee sets the Payee field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteLineItem) SetPayee(payee *CheckoutQuoteLinePayee) {
+	c.Payee = payee
+	c.require(checkoutQuoteLineItemFieldPayee)
 }
 
 func (c *CheckoutQuoteLineItem) UnmarshalJSON(data []byte) error {
@@ -697,16 +1412,25 @@ func (c *CheckoutQuoteLineItem) String() string {
 type CheckoutQuoteLineItemCode string
 
 const (
-	CheckoutQuoteLineItemCodeLabTestFee CheckoutQuoteLineItemCode = "lab_test_fee"
-	CheckoutQuoteLineItemCodeDrawFee    CheckoutQuoteLineItemCode = "draw_fee"
+	CheckoutQuoteLineItemCodeOrder      CheckoutQuoteLineItemCode = "order"
+	CheckoutQuoteLineItemCodeLab        CheckoutQuoteLineItemCode = "lab"
+	CheckoutQuoteLineItemCodePhlebotomy CheckoutQuoteLineItemCode = "phlebotomy"
+	CheckoutQuoteLineItemCodePriority   CheckoutQuoteLineItemCode = "priority"
+	CheckoutQuoteLineItemCodePhysician  CheckoutQuoteLineItemCode = "physician"
 )
 
 func NewCheckoutQuoteLineItemCodeFromString(s string) (CheckoutQuoteLineItemCode, error) {
 	switch s {
-	case "lab_test_fee":
-		return CheckoutQuoteLineItemCodeLabTestFee, nil
-	case "draw_fee":
-		return CheckoutQuoteLineItemCodeDrawFee, nil
+	case "order":
+		return CheckoutQuoteLineItemCodeOrder, nil
+	case "lab":
+		return CheckoutQuoteLineItemCodeLab, nil
+	case "phlebotomy":
+		return CheckoutQuoteLineItemCodePhlebotomy, nil
+	case "priority":
+		return CheckoutQuoteLineItemCodePriority, nil
+	case "physician":
+		return CheckoutQuoteLineItemCodePhysician, nil
 	}
 	var t CheckoutQuoteLineItemCode
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -716,31 +1440,444 @@ func (c CheckoutQuoteLineItemCode) Ptr() *CheckoutQuoteLineItemCode {
 	return &c
 }
 
-// The checkout session snapshot. One schema is shared by the REST
-// endpoints and the `checkout.session.*` webhook bodies.
-//
-// Invariant on `payment_resource_url` / `payment_resource_client_secret`:
-// they are populated only on responses served from live workflow state over
-// the authenticated API while the session is unpaid, and are always `None`
-// everywhere else. In particular they are never populated in a webhook body
-// — the todo row, the logbook and the delivery pipeline all retain what they
-// are handed, so payment material must not enter any of them. Two things
-// hold that: `from_row` never sets the pair, and
-// `PublishCheckoutSessionEventTodoContext` strips it on validation, before
-// the event is persisted or recorded. Once the session leaves `unpaid`
-// they are `None` on every response, because the material is no longer
-// actionable.
 var (
-	checkoutSessionFieldCheckoutSessionId           = big.NewInt(1 << 0)
-	checkoutSessionFieldStatus                      = big.NewInt(1 << 1)
-	checkoutSessionFieldPayBefore                   = big.NewInt(1 << 2)
-	checkoutSessionFieldPaymentResourceId           = big.NewInt(1 << 3)
-	checkoutSessionFieldOrderId                     = big.NewInt(1 << 4)
-	checkoutSessionFieldOrderTransactionId          = big.NewInt(1 << 5)
-	checkoutSessionFieldAppointmentHoldStatus       = big.NewInt(1 << 6)
-	checkoutSessionFieldAppointmentId               = big.NewInt(1 << 7)
-	checkoutSessionFieldPaymentResourceUrl          = big.NewInt(1 << 8)
-	checkoutSessionFieldPaymentResourceClientSecret = big.NewInt(1 << 9)
+	checkoutQuoteLinePayeeFieldType = big.NewInt(1 << 0)
+	checkoutQuoteLinePayeeFieldName = big.NewInt(1 << 1)
+)
+
+type CheckoutQuoteLinePayee struct {
+	// ℹ️ This enum is non-exhaustive.
+	Type CheckoutQuotePayeeType `json:"type" url:"type"`
+	Name string                 `json:"name" url:"name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutQuoteLinePayee) GetType() CheckoutQuotePayeeType {
+	if c == nil {
+		return ""
+	}
+	return c.Type
+}
+
+func (c *CheckoutQuoteLinePayee) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CheckoutQuoteLinePayee) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutQuoteLinePayee) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteLinePayee) SetType(type_ CheckoutQuotePayeeType) {
+	c.Type = type_
+	c.require(checkoutQuoteLinePayeeFieldType)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteLinePayee) SetName(name string) {
+	c.Name = name
+	c.require(checkoutQuoteLinePayeeFieldName)
+}
+
+func (c *CheckoutQuoteLinePayee) UnmarshalJSON(data []byte) error {
+	type unmarshaler CheckoutQuoteLinePayee
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CheckoutQuoteLinePayee(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutQuoteLinePayee) MarshalJSON() ([]byte, error) {
+	type embed CheckoutQuoteLinePayee
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutQuoteLinePayee) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Who is paid a quote line's amount. ℹ️ This enum is non-exhaustive.
+type CheckoutQuotePayeeType string
+
+const (
+	CheckoutQuotePayeeTypeJunction CheckoutQuotePayeeType = "junction"
+	CheckoutQuotePayeeTypeCustomer CheckoutQuotePayeeType = "customer"
+	CheckoutQuotePayeeTypeLab      CheckoutQuotePayeeType = "lab"
+)
+
+func NewCheckoutQuotePayeeTypeFromString(s string) (CheckoutQuotePayeeType, error) {
+	switch s {
+	case "junction":
+		return CheckoutQuotePayeeTypeJunction, nil
+	case "customer":
+		return CheckoutQuotePayeeTypeCustomer, nil
+	case "lab":
+		return CheckoutQuotePayeeTypeLab, nil
+	}
+	var t CheckoutQuotePayeeType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CheckoutQuotePayeeType) Ptr() *CheckoutQuotePayeeType {
+	return &c
+}
+
+var (
+	checkoutQuoteVariantFieldConditions = big.NewInt(1 << 0)
+	checkoutQuoteVariantFieldLineItems  = big.NewInt(1 << 1)
+)
+
+type CheckoutQuoteVariant struct {
+	Conditions *CheckoutQuoteVariantConditions `json:"conditions" url:"conditions"`
+	LineItems  []*CheckoutQuoteLineItem        `json:"line_items" url:"line_items"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutQuoteVariant) GetConditions() *CheckoutQuoteVariantConditions {
+	if c == nil {
+		return nil
+	}
+	return c.Conditions
+}
+
+func (c *CheckoutQuoteVariant) GetLineItems() []*CheckoutQuoteLineItem {
+	if c == nil {
+		return nil
+	}
+	return c.LineItems
+}
+
+func (c *CheckoutQuoteVariant) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutQuoteVariant) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetConditions sets the Conditions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteVariant) SetConditions(conditions *CheckoutQuoteVariantConditions) {
+	c.Conditions = conditions
+	c.require(checkoutQuoteVariantFieldConditions)
+}
+
+// SetLineItems sets the LineItems field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteVariant) SetLineItems(lineItems []*CheckoutQuoteLineItem) {
+	c.LineItems = lineItems
+	c.require(checkoutQuoteVariantFieldLineItems)
+}
+
+func (c *CheckoutQuoteVariant) UnmarshalJSON(data []byte) error {
+	type unmarshaler CheckoutQuoteVariant
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CheckoutQuoteVariant(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutQuoteVariant) MarshalJSON() ([]byte, error) {
+	type embed CheckoutQuoteVariant
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutQuoteVariant) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	checkoutQuoteVariantConditionsFieldCollectionMethod  = big.NewInt(1 << 0)
+	checkoutQuoteVariantConditionsFieldUsStates          = big.NewInt(1 << 1)
+	checkoutQuoteVariantConditionsFieldCollectionNetwork = big.NewInt(1 << 2)
+	checkoutQuoteVariantConditionsFieldLabServiceTier    = big.NewInt(1 << 3)
+)
+
+type CheckoutQuoteVariantConditions struct {
+	// ℹ️ This enum is non-exhaustive.
+	CollectionMethod LabTestCollectionMethod `json:"collection_method" url:"collection_method"`
+	UsStates         []string                `json:"us_states" url:"us_states"`
+	// ℹ️ This enum is non-exhaustive.
+	CollectionNetwork *CheckoutQuoteVariantConditionsCollectionNetwork `json:"collection_network,omitempty" url:"collection_network,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	LabServiceTier CheckoutQuoteLabServiceTier `json:"lab_service_tier" url:"lab_service_tier"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutQuoteVariantConditions) GetCollectionMethod() LabTestCollectionMethod {
+	if c == nil {
+		return ""
+	}
+	return c.CollectionMethod
+}
+
+func (c *CheckoutQuoteVariantConditions) GetUsStates() []string {
+	if c == nil {
+		return nil
+	}
+	return c.UsStates
+}
+
+func (c *CheckoutQuoteVariantConditions) GetCollectionNetwork() *CheckoutQuoteVariantConditionsCollectionNetwork {
+	if c == nil {
+		return nil
+	}
+	return c.CollectionNetwork
+}
+
+func (c *CheckoutQuoteVariantConditions) GetLabServiceTier() CheckoutQuoteLabServiceTier {
+	if c == nil {
+		return ""
+	}
+	return c.LabServiceTier
+}
+
+func (c *CheckoutQuoteVariantConditions) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutQuoteVariantConditions) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCollectionMethod sets the CollectionMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteVariantConditions) SetCollectionMethod(collectionMethod LabTestCollectionMethod) {
+	c.CollectionMethod = collectionMethod
+	c.require(checkoutQuoteVariantConditionsFieldCollectionMethod)
+}
+
+// SetUsStates sets the UsStates field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteVariantConditions) SetUsStates(usStates []string) {
+	c.UsStates = usStates
+	c.require(checkoutQuoteVariantConditionsFieldUsStates)
+}
+
+// SetCollectionNetwork sets the CollectionNetwork field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteVariantConditions) SetCollectionNetwork(collectionNetwork *CheckoutQuoteVariantConditionsCollectionNetwork) {
+	c.CollectionNetwork = collectionNetwork
+	c.require(checkoutQuoteVariantConditionsFieldCollectionNetwork)
+}
+
+// SetLabServiceTier sets the LabServiceTier field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutQuoteVariantConditions) SetLabServiceTier(labServiceTier CheckoutQuoteLabServiceTier) {
+	c.LabServiceTier = labServiceTier
+	c.require(checkoutQuoteVariantConditionsFieldLabServiceTier)
+}
+
+func (c *CheckoutQuoteVariantConditions) UnmarshalJSON(data []byte) error {
+	type unmarshaler CheckoutQuoteVariantConditions
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CheckoutQuoteVariantConditions(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutQuoteVariantConditions) MarshalJSON() ([]byte, error) {
+	type embed CheckoutQuoteVariantConditions
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutQuoteVariantConditions) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type CheckoutQuoteVariantConditionsCollectionNetwork struct {
+	WalkInCollectionNetworkSlug WalkInCollectionNetworkSlug
+	AppointmentProvider         AppointmentProvider
+
+	typ string
+}
+
+func (c *CheckoutQuoteVariantConditionsCollectionNetwork) GetWalkInCollectionNetworkSlug() WalkInCollectionNetworkSlug {
+	if c == nil {
+		return ""
+	}
+	return c.WalkInCollectionNetworkSlug
+}
+
+func (c *CheckoutQuoteVariantConditionsCollectionNetwork) GetAppointmentProvider() AppointmentProvider {
+	if c == nil {
+		return ""
+	}
+	return c.AppointmentProvider
+}
+
+func (c *CheckoutQuoteVariantConditionsCollectionNetwork) UnmarshalJSON(data []byte) error {
+	var valueWalkInCollectionNetworkSlug WalkInCollectionNetworkSlug
+	if err := json.Unmarshal(data, &valueWalkInCollectionNetworkSlug); err == nil {
+		c.typ = "WalkInCollectionNetworkSlug"
+		c.WalkInCollectionNetworkSlug = valueWalkInCollectionNetworkSlug
+		return nil
+	}
+	var valueAppointmentProvider AppointmentProvider
+	if err := json.Unmarshal(data, &valueAppointmentProvider); err == nil {
+		c.typ = "AppointmentProvider"
+		c.AppointmentProvider = valueAppointmentProvider
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, c)
+}
+
+func (c CheckoutQuoteVariantConditionsCollectionNetwork) MarshalJSON() ([]byte, error) {
+	if c.typ == "WalkInCollectionNetworkSlug" || c.WalkInCollectionNetworkSlug != "" {
+		return json.Marshal(c.WalkInCollectionNetworkSlug)
+	}
+	if c.typ == "AppointmentProvider" || c.AppointmentProvider != "" {
+		return json.Marshal(c.AppointmentProvider)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+type CheckoutQuoteVariantConditionsCollectionNetworkVisitor interface {
+	VisitWalkInCollectionNetworkSlug(WalkInCollectionNetworkSlug) error
+	VisitAppointmentProvider(AppointmentProvider) error
+}
+
+func (c *CheckoutQuoteVariantConditionsCollectionNetwork) Accept(visitor CheckoutQuoteVariantConditionsCollectionNetworkVisitor) error {
+	if c.typ == "WalkInCollectionNetworkSlug" || c.WalkInCollectionNetworkSlug != "" {
+		return visitor.VisitWalkInCollectionNetworkSlug(c.WalkInCollectionNetworkSlug)
+	}
+	if c.typ == "AppointmentProvider" || c.AppointmentProvider != "" {
+		return visitor.VisitAppointmentProvider(c.AppointmentProvider)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+// A checkout session collects payment authorization for a quote.
+// Capture and order fulfillment are separate operations. The endpoints return this object, and
+// `checkout.session.*` webhooks carry it as `data`.
+var (
+	checkoutSessionFieldCheckoutSessionId     = big.NewInt(1 << 0)
+	checkoutSessionFieldStatus                = big.NewInt(1 << 1)
+	checkoutSessionFieldPayBefore             = big.NewInt(1 << 2)
+	checkoutSessionFieldOrderId               = big.NewInt(1 << 3)
+	checkoutSessionFieldOrderTransactionId    = big.NewInt(1 << 4)
+	checkoutSessionFieldAppointmentHoldStatus = big.NewInt(1 << 5)
+	checkoutSessionFieldAppointmentId         = big.NewInt(1 << 6)
+	checkoutSessionFieldSptRedemption         = big.NewInt(1 << 7)
+	checkoutSessionFieldPayment               = big.NewInt(1 << 8)
 )
 
 type CheckoutSession struct {
@@ -748,14 +1885,14 @@ type CheckoutSession struct {
 	// ℹ️ This enum is non-exhaustive.
 	Status             CheckoutSessionStatus `json:"status" url:"status"`
 	PayBefore          time.Time             `json:"pay_before" url:"pay_before"`
-	PaymentResourceId  *string               `json:"payment_resource_id,omitempty" url:"payment_resource_id,omitempty"`
 	OrderId            *string               `json:"order_id,omitempty" url:"order_id,omitempty"`
 	OrderTransactionId *string               `json:"order_transaction_id,omitempty" url:"order_transaction_id,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
-	AppointmentHoldStatus       *CheckoutAppointmentHoldStatus `json:"appointment_hold_status,omitempty" url:"appointment_hold_status,omitempty"`
-	AppointmentId               *string                        `json:"appointment_id,omitempty" url:"appointment_id,omitempty"`
-	PaymentResourceUrl          *string                        `json:"payment_resource_url,omitempty" url:"payment_resource_url,omitempty"`
-	PaymentResourceClientSecret *string                        `json:"payment_resource_client_secret,omitempty" url:"payment_resource_client_secret,omitempty"`
+	AppointmentHoldStatus *CheckoutAppointmentHoldStatus `json:"appointment_hold_status,omitempty" url:"appointment_hold_status,omitempty"`
+	AppointmentId         *string                        `json:"appointment_id,omitempty" url:"appointment_id,omitempty"`
+	SptRedemption         *CheckoutSptRedemption         `json:"spt_redemption,omitempty" url:"spt_redemption,omitempty"`
+	// Payment handoff returned by authenticated endpoints only while unpaid. Null in row snapshots and webhooks.
+	Payment *CheckoutSessionPaymentHandoff `json:"payment,omitempty" url:"payment,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -783,13 +1920,6 @@ func (c *CheckoutSession) GetPayBefore() time.Time {
 		return time.Time{}
 	}
 	return c.PayBefore
-}
-
-func (c *CheckoutSession) GetPaymentResourceId() *string {
-	if c == nil {
-		return nil
-	}
-	return c.PaymentResourceId
 }
 
 func (c *CheckoutSession) GetOrderId() *string {
@@ -820,18 +1950,18 @@ func (c *CheckoutSession) GetAppointmentId() *string {
 	return c.AppointmentId
 }
 
-func (c *CheckoutSession) GetPaymentResourceUrl() *string {
+func (c *CheckoutSession) GetSptRedemption() *CheckoutSptRedemption {
 	if c == nil {
 		return nil
 	}
-	return c.PaymentResourceUrl
+	return c.SptRedemption
 }
 
-func (c *CheckoutSession) GetPaymentResourceClientSecret() *string {
+func (c *CheckoutSession) GetPayment() *CheckoutSessionPaymentHandoff {
 	if c == nil {
 		return nil
 	}
-	return c.PaymentResourceClientSecret
+	return c.Payment
 }
 
 func (c *CheckoutSession) GetExtraProperties() map[string]interface{} {
@@ -869,13 +1999,6 @@ func (c *CheckoutSession) SetPayBefore(payBefore time.Time) {
 	c.require(checkoutSessionFieldPayBefore)
 }
 
-// SetPaymentResourceId sets the PaymentResourceId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutSession) SetPaymentResourceId(paymentResourceId *string) {
-	c.PaymentResourceId = paymentResourceId
-	c.require(checkoutSessionFieldPaymentResourceId)
-}
-
 // SetOrderId sets the OrderId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CheckoutSession) SetOrderId(orderId *string) {
@@ -904,18 +2027,18 @@ func (c *CheckoutSession) SetAppointmentId(appointmentId *string) {
 	c.require(checkoutSessionFieldAppointmentId)
 }
 
-// SetPaymentResourceUrl sets the PaymentResourceUrl field and marks it as non-optional;
+// SetSptRedemption sets the SptRedemption field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutSession) SetPaymentResourceUrl(paymentResourceUrl *string) {
-	c.PaymentResourceUrl = paymentResourceUrl
-	c.require(checkoutSessionFieldPaymentResourceUrl)
+func (c *CheckoutSession) SetSptRedemption(sptRedemption *CheckoutSptRedemption) {
+	c.SptRedemption = sptRedemption
+	c.require(checkoutSessionFieldSptRedemption)
 }
 
-// SetPaymentResourceClientSecret sets the PaymentResourceClientSecret field and marks it as non-optional;
+// SetPayment sets the Payment field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutSession) SetPaymentResourceClientSecret(paymentResourceClientSecret *string) {
-	c.PaymentResourceClientSecret = paymentResourceClientSecret
-	c.require(checkoutSessionFieldPaymentResourceClientSecret)
+func (c *CheckoutSession) SetPayment(payment *CheckoutSessionPaymentHandoff) {
+	c.Payment = payment
+	c.require(checkoutSessionFieldPayment)
 }
 
 func (c *CheckoutSession) UnmarshalJSON(data []byte) error {
@@ -968,18 +2091,145 @@ func (c *CheckoutSession) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// A PSC slot held with the collection network while the patient pays; it
+// becomes the order's appointment once payment creates the order.
 var (
-	checkoutSessionPaymentFieldMethod     = big.NewInt(1 << 0)
-	checkoutSessionPaymentFieldSuccessUrl = big.NewInt(1 << 1)
-	checkoutSessionPaymentFieldCancelUrl  = big.NewInt(1 << 2)
+	checkoutSessionAppointmentFieldBookingKey                          = big.NewInt(1 << 0)
+	checkoutSessionAppointmentFieldAppointmentNotes                    = big.NewInt(1 << 1)
+	checkoutSessionAppointmentFieldAsyncConfirmationTimeoutMillisecond = big.NewInt(1 << 2)
+)
+
+type CheckoutSessionAppointment struct {
+	// Slot token from the PSC appointment availability endpoint. The slot must start after the session's payment deadline and, when the quote lists collection networks, belong to one of them.
+	BookingKey string `json:"booking_key" url:"booking_key"`
+	// Notes stored on the appointment once it is attached to the order.
+	AppointmentNotes string `json:"appointment_notes" url:"appointment_notes"`
+	// How long the hold keeps retrying with the collection network before it is reported as failed.
+	AsyncConfirmationTimeoutMillisecond *int `json:"async_confirmation_timeout_millisecond,omitempty" url:"async_confirmation_timeout_millisecond,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutSessionAppointment) GetBookingKey() string {
+	if c == nil {
+		return ""
+	}
+	return c.BookingKey
+}
+
+func (c *CheckoutSessionAppointment) GetAppointmentNotes() string {
+	if c == nil {
+		return ""
+	}
+	return c.AppointmentNotes
+}
+
+func (c *CheckoutSessionAppointment) GetAsyncConfirmationTimeoutMillisecond() *int {
+	if c == nil {
+		return nil
+	}
+	return c.AsyncConfirmationTimeoutMillisecond
+}
+
+func (c *CheckoutSessionAppointment) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutSessionAppointment) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetBookingKey sets the BookingKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSessionAppointment) SetBookingKey(bookingKey string) {
+	c.BookingKey = bookingKey
+	c.require(checkoutSessionAppointmentFieldBookingKey)
+}
+
+// SetAppointmentNotes sets the AppointmentNotes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSessionAppointment) SetAppointmentNotes(appointmentNotes string) {
+	c.AppointmentNotes = appointmentNotes
+	c.require(checkoutSessionAppointmentFieldAppointmentNotes)
+}
+
+// SetAsyncConfirmationTimeoutMillisecond sets the AsyncConfirmationTimeoutMillisecond field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSessionAppointment) SetAsyncConfirmationTimeoutMillisecond(asyncConfirmationTimeoutMillisecond *int) {
+	c.AsyncConfirmationTimeoutMillisecond = asyncConfirmationTimeoutMillisecond
+	c.require(checkoutSessionAppointmentFieldAsyncConfirmationTimeoutMillisecond)
+}
+
+func (c *CheckoutSessionAppointment) UnmarshalJSON(data []byte) error {
+	type unmarshaler CheckoutSessionAppointment
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CheckoutSessionAppointment(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutSessionAppointment) MarshalJSON() ([]byte, error) {
+	type embed CheckoutSessionAppointment
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutSessionAppointment) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	checkoutSessionPaymentFieldFlow              = big.NewInt(1 << 0)
+	checkoutSessionPaymentFieldAllowSpt          = big.NewInt(1 << 1)
+	checkoutSessionPaymentFieldPatientExperience = big.NewInt(1 << 2)
+	checkoutSessionPaymentFieldSuccessUrl        = big.NewInt(1 << 3)
+	checkoutSessionPaymentFieldCancelUrl         = big.NewInt(1 << 4)
 )
 
 type CheckoutSessionPayment struct {
 	// ℹ️ This enum is non-exhaustive.
-	Method CheckoutSessionPaymentMethod `json:"method" url:"method"`
-	// Where the hosted checkout page redirects after a successful payment. Required for `checkout_session`, rejected for `payment_intent`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder still resolves to the Stripe session ID.
+	Flow CheckoutSessionPaymentFlow `json:"flow" url:"flow"`
+	// Allow Stripe Shared Payment Token (SPT) submission for this PaymentIntent session. Defaults to false and is fixed at creation. SPT is Stripe's credential type: https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.
+	AllowSpt *bool `json:"allow_spt,omitempty" url:"allow_spt,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	PatientExperience *CheckoutPatientExperience `json:"patient_experience,omitempty" url:"patient_experience,omitempty"`
+	// Where the hosted checkout page redirects after a successful payment. Optional for `hosted_checkout`; omitted URLs keep the patient in Junction. Rejected for native payment flows. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder resolves to the Stripe resource ID.
 	SuccessUrl *string `json:"success_url,omitempty" url:"success_url,omitempty"`
-	// Where the hosted checkout page redirects when the patient cancels. Only accepted for `checkout_session`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder still resolves to the Stripe session ID.
+	// Where the hosted checkout page redirects when the patient cancels. Only accepted for `hosted_checkout`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder resolves to the Stripe resource ID.
 	CancelUrl *string `json:"cancel_url,omitempty" url:"cancel_url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -990,11 +2240,18 @@ type CheckoutSessionPayment struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *CheckoutSessionPayment) GetMethod() CheckoutSessionPaymentMethod {
+func (c *CheckoutSessionPayment) GetFlow() CheckoutSessionPaymentFlow {
 	if c == nil {
 		return ""
 	}
-	return c.Method
+	return c.Flow
+}
+
+func (c *CheckoutSessionPayment) GetAllowSpt() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.AllowSpt
 }
 
 func (c *CheckoutSessionPayment) GetSuccessUrl() *string {
@@ -1029,11 +2286,25 @@ func (c *CheckoutSessionPayment) require(field *big.Int) {
 	c.explicitFields.Or(c.explicitFields, field)
 }
 
-// SetMethod sets the Method field and marks it as non-optional;
+// SetFlow sets the Flow field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CheckoutSessionPayment) SetMethod(method CheckoutSessionPaymentMethod) {
-	c.Method = method
-	c.require(checkoutSessionPaymentFieldMethod)
+func (c *CheckoutSessionPayment) SetFlow(flow CheckoutSessionPaymentFlow) {
+	c.Flow = flow
+	c.require(checkoutSessionPaymentFieldFlow)
+}
+
+// SetAllowSpt sets the AllowSpt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSessionPayment) SetAllowSpt(allowSpt *bool) {
+	c.AllowSpt = allowSpt
+	c.require(checkoutSessionPaymentFieldAllowSpt)
+}
+
+// SetPatientExperience sets the PatientExperience field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSessionPayment) SetPatientExperience(patientExperience *CheckoutPatientExperience) {
+	c.PatientExperience = patientExperience
+	c.require(checkoutSessionPaymentFieldPatientExperience)
 }
 
 // SetSuccessUrl sets the SuccessUrl field and marks it as non-optional;
@@ -1104,44 +2375,161 @@ func (c *CheckoutSessionPayment) String() string {
 }
 
 // ℹ️ This enum is non-exhaustive.
-type CheckoutSessionPaymentMethod string
+type CheckoutSessionPaymentFlow string
 
 const (
-	CheckoutSessionPaymentMethodCheckoutSession CheckoutSessionPaymentMethod = "checkout_session"
-	CheckoutSessionPaymentMethodPaymentIntent   CheckoutSessionPaymentMethod = "payment_intent"
+	CheckoutSessionPaymentFlowHostedCheckout      CheckoutSessionPaymentFlow = "hosted_checkout"
+	CheckoutSessionPaymentFlowStripePaymentIntent CheckoutSessionPaymentFlow = "stripe_payment_intent"
 )
 
-func NewCheckoutSessionPaymentMethodFromString(s string) (CheckoutSessionPaymentMethod, error) {
+func NewCheckoutSessionPaymentFlowFromString(s string) (CheckoutSessionPaymentFlow, error) {
 	switch s {
-	case "checkout_session":
-		return CheckoutSessionPaymentMethodCheckoutSession, nil
-	case "payment_intent":
-		return CheckoutSessionPaymentMethodPaymentIntent, nil
+	case "hosted_checkout":
+		return CheckoutSessionPaymentFlowHostedCheckout, nil
+	case "stripe_payment_intent":
+		return CheckoutSessionPaymentFlowStripePaymentIntent, nil
 	}
-	var t CheckoutSessionPaymentMethod
+	var t CheckoutSessionPaymentFlow
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
 }
 
-func (c CheckoutSessionPaymentMethod) Ptr() *CheckoutSessionPaymentMethod {
+func (c CheckoutSessionPaymentFlow) Ptr() *CheckoutSessionPaymentFlow {
 	return &c
+}
+
+type CheckoutSessionPaymentHandoff struct {
+	Flow                string
+	HostedCheckout      *HostedCheckoutPayment
+	StripePaymentIntent *StripePaymentIntentPayment
+}
+
+func (c *CheckoutSessionPaymentHandoff) GetFlow() string {
+	if c == nil {
+		return ""
+	}
+	return c.Flow
+}
+
+func (c *CheckoutSessionPaymentHandoff) GetHostedCheckout() *HostedCheckoutPayment {
+	if c == nil {
+		return nil
+	}
+	return c.HostedCheckout
+}
+
+func (c *CheckoutSessionPaymentHandoff) GetStripePaymentIntent() *StripePaymentIntentPayment {
+	if c == nil {
+		return nil
+	}
+	return c.StripePaymentIntent
+}
+
+func (c *CheckoutSessionPaymentHandoff) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Flow string `json:"flow"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	c.Flow = unmarshaler.Flow
+	if unmarshaler.Flow == "" {
+		return fmt.Errorf("%T did not include discriminant flow", c)
+	}
+	switch unmarshaler.Flow {
+	case "hosted_checkout":
+		value := new(HostedCheckoutPayment)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.HostedCheckout = value
+	case "stripe_payment_intent":
+		value := new(StripePaymentIntentPayment)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.StripePaymentIntent = value
+	}
+	return nil
+}
+
+func (c CheckoutSessionPaymentHandoff) MarshalJSON() ([]byte, error) {
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if c.HostedCheckout != nil {
+		return internal.MarshalJSONWithExtraProperty(c.HostedCheckout, "flow", "hosted_checkout")
+	}
+	if c.StripePaymentIntent != nil {
+		return internal.MarshalJSONWithExtraProperty(c.StripePaymentIntent, "flow", "stripe_payment_intent")
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+type CheckoutSessionPaymentHandoffVisitor interface {
+	VisitHostedCheckout(*HostedCheckoutPayment) error
+	VisitStripePaymentIntent(*StripePaymentIntentPayment) error
+}
+
+func (c *CheckoutSessionPaymentHandoff) Accept(visitor CheckoutSessionPaymentHandoffVisitor) error {
+	if c.HostedCheckout != nil {
+		return visitor.VisitHostedCheckout(c.HostedCheckout)
+	}
+	if c.StripePaymentIntent != nil {
+		return visitor.VisitStripePaymentIntent(c.StripePaymentIntent)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+func (c *CheckoutSessionPaymentHandoff) validate() error {
+	if c == nil {
+		return fmt.Errorf("type %T is nil", c)
+	}
+	var fields []string
+	if c.HostedCheckout != nil {
+		fields = append(fields, "hosted_checkout")
+	}
+	if c.StripePaymentIntent != nil {
+		fields = append(fields, "stripe_payment_intent")
+	}
+	if len(fields) == 0 {
+		if c.Flow != "" {
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", c, c.Flow)
+		}
+		return fmt.Errorf("type %T is empty", c)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", c, fields)
+	}
+	if c.Flow != "" {
+		field := fields[0]
+		if c.Flow != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				c,
+				c.Flow,
+				c,
+			)
+		}
+	}
+	return nil
 }
 
 // ℹ️ This enum is non-exhaustive.
 type CheckoutSessionStatus string
 
 const (
-	CheckoutSessionStatusUnpaid    CheckoutSessionStatus = "unpaid"
-	CheckoutSessionStatusPaid      CheckoutSessionStatus = "paid"
-	CheckoutSessionStatusExpired   CheckoutSessionStatus = "expired"
-	CheckoutSessionStatusCancelled CheckoutSessionStatus = "cancelled"
+	CheckoutSessionStatusUnpaid     CheckoutSessionStatus = "unpaid"
+	CheckoutSessionStatusAuthorized CheckoutSessionStatus = "authorized"
+	CheckoutSessionStatusExpired    CheckoutSessionStatus = "expired"
+	CheckoutSessionStatusCancelled  CheckoutSessionStatus = "cancelled"
 )
 
 func NewCheckoutSessionStatusFromString(s string) (CheckoutSessionStatus, error) {
 	switch s {
 	case "unpaid":
 		return CheckoutSessionStatusUnpaid, nil
-	case "paid":
-		return CheckoutSessionStatusPaid, nil
+	case "authorized":
+		return CheckoutSessionStatusAuthorized, nil
 	case "expired":
 		return CheckoutSessionStatusExpired, nil
 	case "cancelled":
@@ -1155,6 +2543,486 @@ func (c CheckoutSessionStatus) Ptr() *CheckoutSessionStatus {
 	return &c
 }
 
+// Redemption of a Stripe Shared Payment Token (SPT), a caller-supplied credential.
+//
+// Stripe defines this credential at
+// https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.
+var (
+	checkoutSptRedemptionFieldStatus   = big.NewInt(1 << 0)
+	checkoutSptRedemptionFieldEligible = big.NewInt(1 << 1)
+)
+
+type CheckoutSptRedemption struct {
+	// ℹ️ This enum is non-exhaustive.
+	Status   CheckoutSptRedemptionStatus `json:"status" url:"status"`
+	Eligible bool                        `json:"eligible" url:"eligible"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CheckoutSptRedemption) GetStatus() CheckoutSptRedemptionStatus {
+	if c == nil {
+		return ""
+	}
+	return c.Status
+}
+
+func (c *CheckoutSptRedemption) GetEligible() bool {
+	if c == nil {
+		return false
+	}
+	return c.Eligible
+}
+
+func (c *CheckoutSptRedemption) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CheckoutSptRedemption) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSptRedemption) SetStatus(status CheckoutSptRedemptionStatus) {
+	c.Status = status
+	c.require(checkoutSptRedemptionFieldStatus)
+}
+
+// SetEligible sets the Eligible field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSptRedemption) SetEligible(eligible bool) {
+	c.Eligible = eligible
+	c.require(checkoutSptRedemptionFieldEligible)
+}
+
+func (c *CheckoutSptRedemption) UnmarshalJSON(data []byte) error {
+	type unmarshaler CheckoutSptRedemption
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CheckoutSptRedemption(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CheckoutSptRedemption) MarshalJSON() ([]byte, error) {
+	type embed CheckoutSptRedemption
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CheckoutSptRedemption) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type CheckoutSptRedemptionStatus string
+
+const (
+	CheckoutSptRedemptionStatusUnsubmitted    CheckoutSptRedemptionStatus = "unsubmitted"
+	CheckoutSptRedemptionStatusSubmitting     CheckoutSptRedemptionStatus = "submitting"
+	CheckoutSptRedemptionStatusProcessing     CheckoutSptRedemptionStatus = "processing"
+	CheckoutSptRedemptionStatusRequiresAction CheckoutSptRedemptionStatus = "requires_action"
+	CheckoutSptRedemptionStatusRejected       CheckoutSptRedemptionStatus = "rejected"
+	CheckoutSptRedemptionStatusAuthorized     CheckoutSptRedemptionStatus = "authorized"
+)
+
+func NewCheckoutSptRedemptionStatusFromString(s string) (CheckoutSptRedemptionStatus, error) {
+	switch s {
+	case "unsubmitted":
+		return CheckoutSptRedemptionStatusUnsubmitted, nil
+	case "submitting":
+		return CheckoutSptRedemptionStatusSubmitting, nil
+	case "processing":
+		return CheckoutSptRedemptionStatusProcessing, nil
+	case "requires_action":
+		return CheckoutSptRedemptionStatusRequiresAction, nil
+	case "rejected":
+		return CheckoutSptRedemptionStatusRejected, nil
+	case "authorized":
+		return CheckoutSptRedemptionStatusAuthorized, nil
+	}
+	var t CheckoutSptRedemptionStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CheckoutSptRedemptionStatus) Ptr() *CheckoutSptRedemptionStatus {
+	return &c
+}
+
+var (
+	hostedCheckoutPaymentFieldCheckoutUrl = big.NewInt(1 << 0)
+)
+
+type HostedCheckoutPayment struct {
+	CheckoutUrl string `json:"checkout_url" url:"checkout_url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (h *HostedCheckoutPayment) GetCheckoutUrl() string {
+	if h == nil {
+		return ""
+	}
+	return h.CheckoutUrl
+}
+
+func (h *HostedCheckoutPayment) GetExtraProperties() map[string]interface{} {
+	if h == nil {
+		return nil
+	}
+	return h.extraProperties
+}
+
+func (h *HostedCheckoutPayment) require(field *big.Int) {
+	if h.explicitFields == nil {
+		h.explicitFields = big.NewInt(0)
+	}
+	h.explicitFields.Or(h.explicitFields, field)
+}
+
+// SetCheckoutUrl sets the CheckoutUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HostedCheckoutPayment) SetCheckoutUrl(checkoutUrl string) {
+	h.CheckoutUrl = checkoutUrl
+	h.require(hostedCheckoutPaymentFieldCheckoutUrl)
+}
+
+func (h *HostedCheckoutPayment) UnmarshalJSON(data []byte) error {
+	type unmarshaler HostedCheckoutPayment
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*h = HostedCheckoutPayment(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *h)
+	if err != nil {
+		return err
+	}
+	h.extraProperties = extraProperties
+	h.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (h *HostedCheckoutPayment) MarshalJSON() ([]byte, error) {
+	type embed HostedCheckoutPayment
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*h),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, h.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (h *HostedCheckoutPayment) String() string {
+	if h == nil {
+		return "<nil>"
+	}
+	if len(h.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(h.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(h); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", h)
+}
+
+var (
+	listCheckoutAddendaResponseFieldData       = big.NewInt(1 << 0)
+	listCheckoutAddendaResponseFieldNextCursor = big.NewInt(1 << 1)
+)
+
+type ListCheckoutAddendaResponse struct {
+	Data       []*CheckoutAddendum `json:"data" url:"data"`
+	NextCursor *string             `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListCheckoutAddendaResponse) GetData() []*CheckoutAddendum {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListCheckoutAddendaResponse) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListCheckoutAddendaResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListCheckoutAddendaResponse) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCheckoutAddendaResponse) SetData(data []*CheckoutAddendum) {
+	l.Data = data
+	l.require(listCheckoutAddendaResponseFieldData)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCheckoutAddendaResponse) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listCheckoutAddendaResponseFieldNextCursor)
+}
+
+func (l *ListCheckoutAddendaResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListCheckoutAddendaResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListCheckoutAddendaResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListCheckoutAddendaResponse) MarshalJSON() ([]byte, error) {
+	type embed ListCheckoutAddendaResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListCheckoutAddendaResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+// How Junction's daily job pays the account out; checkout prices each
+// tier's Stripe payout cost into the customer's payout line. ℹ️ This enum is non-exhaustive.
+type PayoutTier string
+
+const (
+	PayoutTierInstant  PayoutTier = "instant"
+	PayoutTierStandard PayoutTier = "standard"
+)
+
+func NewPayoutTierFromString(s string) (PayoutTier, error) {
+	switch s {
+	case "instant":
+		return PayoutTierInstant, nil
+	case "standard":
+		return PayoutTierStandard, nil
+	}
+	var t PayoutTier
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PayoutTier) Ptr() *PayoutTier {
+	return &p
+}
+
+var (
+	stripePaymentIntentPaymentFieldClientSecret   = big.NewInt(1 << 0)
+	stripePaymentIntentPaymentFieldPublishableKey = big.NewInt(1 << 1)
+)
+
+type StripePaymentIntentPayment struct {
+	ClientSecret   string `json:"client_secret" url:"client_secret"`
+	PublishableKey string `json:"publishable_key" url:"publishable_key"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *StripePaymentIntentPayment) GetClientSecret() string {
+	if s == nil {
+		return ""
+	}
+	return s.ClientSecret
+}
+
+func (s *StripePaymentIntentPayment) GetPublishableKey() string {
+	if s == nil {
+		return ""
+	}
+	return s.PublishableKey
+}
+
+func (s *StripePaymentIntentPayment) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *StripePaymentIntentPayment) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetClientSecret sets the ClientSecret field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *StripePaymentIntentPayment) SetClientSecret(clientSecret string) {
+	s.ClientSecret = clientSecret
+	s.require(stripePaymentIntentPaymentFieldClientSecret)
+}
+
+// SetPublishableKey sets the PublishableKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *StripePaymentIntentPayment) SetPublishableKey(publishableKey string) {
+	s.PublishableKey = publishableKey
+	s.require(stripePaymentIntentPaymentFieldPublishableKey)
+}
+
+func (s *StripePaymentIntentPayment) UnmarshalJSON(data []byte) error {
+	type unmarshaler StripePaymentIntentPayment
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = StripePaymentIntentPayment(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *StripePaymentIntentPayment) MarshalJSON() ([]byte, error) {
+	type embed StripePaymentIntentPayment
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *StripePaymentIntentPayment) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type TaxLineCategory string
+
+const (
+	TaxLineCategoryLab        TaxLineCategory = "lab"
+	TaxLineCategoryPhlebotomy TaxLineCategory = "phlebotomy"
+	TaxLineCategoryPayment    TaxLineCategory = "payment"
+	TaxLineCategoryProcessing TaxLineCategory = "processing"
+	TaxLineCategoryPhysician  TaxLineCategory = "physician"
+)
+
+func NewTaxLineCategoryFromString(s string) (TaxLineCategory, error) {
+	switch s {
+	case "lab":
+		return TaxLineCategoryLab, nil
+	case "phlebotomy":
+		return TaxLineCategoryPhlebotomy, nil
+	case "payment":
+		return TaxLineCategoryPayment, nil
+	case "processing":
+		return TaxLineCategoryProcessing, nil
+	case "physician":
+		return TaxLineCategoryPhysician, nil
+	}
+	var t TaxLineCategory
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (t TaxLineCategory) Ptr() *TaxLineCategory {
+	return &t
+}
+
 // ℹ️ This enum is non-exhaustive.
 type WalkInCollectionNetworkSlug string
 
@@ -1163,6 +3031,7 @@ const (
 	WalkInCollectionNetworkSlugSonoraQuest  WalkInCollectionNetworkSlug = "sonora_quest"
 	WalkInCollectionNetworkSlugLabcorp      WalkInCollectionNetworkSlug = "labcorp"
 	WalkInCollectionNetworkSlugBioreference WalkInCollectionNetworkSlug = "bioreference"
+	WalkInCollectionNetworkSlugMoms         WalkInCollectionNetworkSlug = "moms"
 )
 
 func NewWalkInCollectionNetworkSlugFromString(s string) (WalkInCollectionNetworkSlug, error) {
@@ -1175,6 +3044,8 @@ func NewWalkInCollectionNetworkSlugFromString(s string) (WalkInCollectionNetwork
 		return WalkInCollectionNetworkSlugLabcorp, nil
 	case "bioreference":
 		return WalkInCollectionNetworkSlugBioreference, nil
+	case "moms":
+		return WalkInCollectionNetworkSlugMoms, nil
 	}
 	var t WalkInCollectionNetworkSlug
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -1182,4 +3053,77 @@ func NewWalkInCollectionNetworkSlugFromString(s string) (WalkInCollectionNetwork
 
 func (w WalkInCollectionNetworkSlug) Ptr() *WalkInCollectionNetworkSlug {
 	return &w
+}
+
+var (
+	updateCheckoutAddendumBodyFieldAddendumId  = big.NewInt(1 << 0)
+	updateCheckoutAddendumBodyFieldDescription = big.NewInt(1 << 1)
+	updateCheckoutAddendumBodyFieldCurrency    = big.NewInt(1 << 2)
+	updateCheckoutAddendumBodyFieldLineItems   = big.NewInt(1 << 3)
+)
+
+type UpdateCheckoutAddendumBody struct {
+	AddendumId  string                      `json:"-" url:"-"`
+	Description *string                     `json:"description,omitempty" url:"-"`
+	Currency    *string                     `json:"currency,omitempty" url:"-"`
+	LineItems   []*CheckoutAddendumLineItem `json:"line_items,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateCheckoutAddendumBody) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetAddendumId sets the AddendumId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCheckoutAddendumBody) SetAddendumId(addendumId string) {
+	u.AddendumId = addendumId
+	u.require(updateCheckoutAddendumBodyFieldAddendumId)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCheckoutAddendumBody) SetDescription(description *string) {
+	u.Description = description
+	u.require(updateCheckoutAddendumBodyFieldDescription)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCheckoutAddendumBody) SetCurrency(currency *string) {
+	u.Currency = currency
+	u.require(updateCheckoutAddendumBodyFieldCurrency)
+}
+
+// SetLineItems sets the LineItems field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCheckoutAddendumBody) SetLineItems(lineItems []*CheckoutAddendumLineItem) {
+	u.LineItems = lineItems
+	u.require(updateCheckoutAddendumBodyFieldLineItems)
+}
+
+func (u *UpdateCheckoutAddendumBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateCheckoutAddendumBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateCheckoutAddendumBody(body)
+	return nil
+}
+
+func (u *UpdateCheckoutAddendumBody) MarshalJSON() ([]byte, error) {
+	type embed UpdateCheckoutAddendumBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

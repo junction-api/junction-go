@@ -6015,11 +6015,11 @@ func TestEnumDemoProviders(t *testing.T) {
 		assert.Equal(t, DemoProviders("apple_health_kit"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_fitbit", func(t *testing.T) {
+	t.Run("NewFromString_whoop_v2", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewDemoProvidersFromString("fitbit")
+		val, err := NewDemoProvidersFromString("whoop_v2")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, DemoProviders("fitbit"), val, "enum value should match expected wire value")
+		assert.Equal(t, DemoProviders("whoop_v2"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_freestyle_libre", func(t *testing.T) {
@@ -6154,6 +6154,13 @@ func TestEnumOAuthProviders(t *testing.T) {
 		val, err := NewOAuthProvidersFromString("ultrahuman")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, OAuthProviders("ultrahuman"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_map_my_fitness", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewOAuthProvidersFromString("map_my_fitness")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, OAuthProviders("map_my_fitness"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_runkeeper", func(t *testing.T) {
@@ -6324,6 +6331,13 @@ func TestEnumProviderLinkResponseErrorType(t *testing.T) {
 		val, err := NewProviderLinkResponseErrorTypeFromString("provider_password_expired")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, ProviderLinkResponseErrorType("provider_password_expired"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_provider_subscription_required", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewProviderLinkResponseErrorTypeFromString("provider_subscription_required")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ProviderLinkResponseErrorType("provider_subscription_required"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_provider_api_error", func(t *testing.T) {
