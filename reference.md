@@ -128,7 +128,7 @@ Whether or not the endpoint should wait for the Bulk Op to complete before respo
 When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
 Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
     
 </dd>
 </dl>
@@ -202,7 +202,7 @@ Whether or not the endpoint should wait for the Bulk Op to complete before respo
 When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
 Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
     
 </dd>
 </dl>
@@ -347,9 +347,9 @@ client.Link.BulkPause(
 <dl>
 <dd>
 
-Endpoint to generate a user link token, to be used throughout the vital
-link process. The vital link token is a one time use token, that
-expires after 10 minutes. If you would like vital-link widget to launch
+Endpoint to generate a user link token, to be used throughout the Junction
+link process. The Junction link token is a one time use token, that
+expires after 10 minutes. If you would like Junction Link widget to launch
 with a specific provider, pass in a provider in the body. If you would
 like to redirect to a custom url after successful or error connection,
 pass in your own custom redirect_url parameter.
@@ -389,7 +389,7 @@ client.Link.Token(
 <dl>
 <dd>
 
-**userId:** `string` — User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+**userId:** `string` — User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
     
 </dd>
 </dl>
@@ -415,10 +415,10 @@ client.Link.Token(
 
 **filterOnProviders:** `[]*junctiongo.Providers` 
 
-An allowlist of providers dictating what Vital Link Widget should show to the end user.
+An allowlist of providers dictating what Junction Link Widget should show to the end user.
 If unspecified, all linkable providers are shown.
 
-This has no effect on programmatic Vital Link API usage.
+This has no effect on programmatic Junction Link API usage.
     
 </dd>
 </dl>
@@ -428,13 +428,13 @@ This has no effect on programmatic Vital Link API usage.
 
 **onError:** `*string` 
 
-By default, Vital Link Widget input forms for password and email providers have in-built error handling.
+By default, Junction Link Widget input forms for password and email providers have in-built error handling.
 
-Specifying `on_error=redirect` disables this Vital Link Widget UI behaviour — it would
+Specifying `on_error=redirect` disables this Junction Link Widget UI behaviour — it would
 instead redirect to your `redirect_url`, with Link Error parameters injected.
 
 This has no effect on OAuth providers — they always redirect to your `redirect_url`. This also has
-no effect on programmatic Vital Link API usage.
+no effect on programmatic Junction Link API usage.
     
 </dd>
 </dl>
@@ -444,12 +444,12 @@ no effect on programmatic Vital Link API usage.
 
 **onClose:** `*string` 
 
-By default, Vital Link Widget closes the window or tab when the user taps the Close button.
+By default, Junction Link Widget closes the window or tab when the user taps the Close button.
 
 Specifying `on_close=redirect` would change the Close button behaviour to redirect to your `redirect_url`
 with the `user_cancelled` error specified.
 
-This has no effect on programmatic Vital Link API usage.
+This has no effect on programmatic Junction Link API usage.
     
 </dd>
 </dl>
@@ -473,7 +473,7 @@ This has no effect on programmatic Vital Link API usage.
 <dl>
 <dd>
 
-Generate a token to invite a user of Vital mobile app to your team
+Generate a token to invite a user of Junction mobile app to your team
 </dd>
 </dl>
 </dd>
@@ -944,7 +944,7 @@ client.Link.GetAllProviders(
 <dl>
 <dd>
 
-POST Connect the given Vital user to a demo provider.
+POST Connect the given Junction user to a demo provider.
 </dd>
 </dl>
 </dd>
@@ -982,7 +982,7 @@ client.Link.ConnectDemoProvider(
 <dl>
 <dd>
 
-**userId:** `string` — Vital user ID
+**userId:** `string` — Junction user ID
     
 </dd>
 </dl>
@@ -990,7 +990,7 @@ client.Link.ConnectDemoProvider(
 <dl>
 <dd>
 
-**provider:** `*junctiongo.DemoProviders` — Demo provider. For more information, please check out our docs (https://docs.tryvital.io/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.DemoProviders` — Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -1811,7 +1811,7 @@ client.Workouts.GetByWorkoutId(
 <dl>
 <dd>
 
-**workoutId:** `string` — The Vital ID for the workout
+**workoutId:** `string` — The Junction ID for the workout
     
 </dd>
 </dl>
@@ -2057,7 +2057,7 @@ client.Sleep.GetStreamBySleepId(
 <dl>
 <dd>
 
-**sleepId:** `string` — The Vital Sleep ID
+**sleepId:** `string` — The Junction Sleep ID
     
 </dd>
 </dl>
@@ -7514,7 +7514,7 @@ client.User.GetAll(
 <dl>
 <dd>
 
-POST Create a Vital user given a client_user_id and returns the user_id.
+POST Create a Junction user given a client_user_id and returns the user_id.
 </dd>
 </dl>
 </dd>
@@ -7580,7 +7580,7 @@ client.User.Create(
 <dl>
 <dd>
 
-**ingestionStart:** `*string` — Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestionStart:** `*string` — Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     
 </dd>
 </dl>
@@ -7588,7 +7588,15 @@ client.User.Create(
 <dl>
 <dd>
 
-**ingestionEnd:** `*string` — Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestionEnd:** `*string` — Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferredLanguage:** `*junctiongo.PreferredLanguage` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -8360,7 +8368,7 @@ client.User.Patch(
 <dl>
 <dd>
 
-**ingestionStart:** `*string` — Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestionStart:** `*string` — Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     
 </dd>
 </dl>
@@ -8368,7 +8376,7 @@ client.User.Patch(
 <dl>
 <dd>
 
-**ingestionEnd:** `*string` — Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestionEnd:** `*string` — Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     
 </dd>
 </dl>
@@ -8377,6 +8385,14 @@ client.User.Patch(
 <dd>
 
 **clientUserId:** `*string` — A unique ID representing the end user. Typically this will be a user ID from your application. Personally identifiable information, such as an email address or phone number, should not be used in the client_user_id.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferredLanguage:** `*junctiongo.PreferredLanguage` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -9362,7 +9378,7 @@ client.LabTests.Get(
 <dl>
 <dd>
 
-**generationMethod:** `*junctiongo.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+**generationMethod:** `*junctiongo.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
     
 </dd>
 </dl>
@@ -9572,6 +9588,9 @@ GET all the lab tests the team has access to.
 ```go
 request := &junctiongo.GetByIdLabTestsRequest{
         LabTestId: "lab_test_id",
+        Version: junctiongo.Int(
+            1,
+        ),
         LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
@@ -9596,6 +9615,14 @@ client.LabTests.GetById(
 <dd>
 
 **labTestId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**version:** `*int` — Immutable marker-set version. Omit to read the latest version.
     
 </dd>
 </dl>
@@ -9667,6 +9694,30 @@ client.LabTests.UpdateLabTest(
 <dd>
 
 **active:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labAccountId:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**markerIds:** `[]int` — Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**providerIds:** `[]string` — Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
     
 </dd>
 </dl>
@@ -9752,7 +9803,7 @@ client.LabTests.GetMarkers(
 <dl>
 <dd>
 
-**labId:** `*int` — The identifier Vital assigned to a lab partner.
+**labId:** `*int` — The identifier Junction assigned to a lab partner.
     
 </dd>
 </dl>
@@ -9785,6 +9836,14 @@ client.LabTests.GetMarkers(
 <dd>
 
 **includePricing:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pricing:** `*string` 
     
 </dd>
 </dl>
@@ -9918,6 +9977,9 @@ List all markers for a given Lab Test, as well as any associated reflex markers.
 ```go
 request := &junctiongo.GetMarkersForLabTestLabTestsRequest{
         LabTestId: "lab_test_id",
+        Version: junctiongo.Int(
+            1,
+        ),
         LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
@@ -9948,6 +10010,14 @@ client.LabTests.GetMarkersForLabTest(
 <dd>
 
 **labTestId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**version:** `*int` — Immutable marker-set version. Omit to read the latest version.
     
 </dd>
 </dl>
@@ -10106,6 +10176,187 @@ client.LabTests.GetLabs(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.GetVersionHistory(LabTestId) -> *junctiongo.GetLabTestVersionHistoryResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List immutable marker-set versions under the established lab-tests resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetVersionHistoryLabTestsRequest{
+        LabTestId: "lab_test_id",
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+        Size: junctiongo.Int(
+            1,
+        ),
+    }
+client.LabTests.GetVersionHistory(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**labTestId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `*int` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.ListPromotions() -> []*junctiongo.LabTestPromotion</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.ListPromotionsLabTestsRequest{
+        SourceSandboxLabTestIds: []*string{
+            junctiongo.String(
+                "source_sandbox_lab_test_ids",
+            ),
+        },
+    }
+client.LabTests.ListPromotions(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**sourceSandboxLabTestIds:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.ResolveOrgTemplateLabTest(TemplateId) -> *junctiongo.ResolveLabTestTemplateResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.ResolveOrgTemplateLabTestLabTestsRequest{
+        TemplateId: "template_id",
+    }
+client.LabTests.ResolveOrgTemplateLabTest(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**templateId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.EstimateOrderSetPricing(request) -> *junctiongo.EstimateOrderSetPricingResponse</code></summary>
 <dl>
 <dd>
@@ -10221,6 +10472,7 @@ request := &junctiongo.GetPaginatedLabTestsRequest{
         LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
+        Visibility: junctiongo.GetPaginatedLabTestsRequestVisibilityTeam.Ptr(),
         GenerationMethod: junctiongo.LabTestGenerationMethodFilterAuto.Ptr(),
         LabSlug: junctiongo.String(
             "lab_slug",
@@ -10286,6 +10538,14 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
+**pricing:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **labAccountId:** `*string` — The lab account ID. This lab account is used to determine the availability of markers and lab tests.
     
 </dd>
@@ -10294,7 +10554,15 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**generationMethod:** `*junctiongo.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+**visibility:** `*junctiongo.GetPaginatedLabTestsRequestVisibility` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**generationMethod:** `*junctiongo.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
     
 </dd>
 </dl>
@@ -10370,9 +10638,87 @@ client.LabTests.GetPaginated(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.GetLabTestCollectionInstructions(LabTestId) -> *junctiongo.GetLabTestCollectionInstructionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the tube count for an at-home phlebotomy lab test.
+
+Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+account. Other labs may also generate and store a collection-instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetLabTestCollectionInstructionsLabTestsRequest{
+        LabTestId: "lab_test_id",
+    }
+client.LabTests.GetLabTestCollectionInstructions(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**labTestId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.GetLabTestCollectionInstructionPdf(LabTestId) -> string</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -10387,6 +10733,114 @@ request := &junctiongo.GetLabTestCollectionInstructionPdfLabTestsRequest{
         LabTestId: "lab_test_id",
     }
 client.LabTests.GetLabTestCollectionInstructionPdf(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**labTestId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.CreateLabTestCollectionInstructionUrl(LabTestId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for a lab test's collection instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateLabTestCollectionInstructionUrlLabTestsRequest{
+        LabTestId: "lab_test_id",
+    }
+client.LabTests.CreateLabTestCollectionInstructionUrl(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**labTestId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.GetPromotionSource(LabTestId) -> *junctiongo.LabTestPromotionSource</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetPromotionSourceLabTestsRequest{
+        LabTestId: "lab_test_id",
+    }
+client.LabTests.GetPromotionSource(
         context.TODO(),
         request,
     )
@@ -10495,6 +10949,19 @@ request := &junctiongo.GetOrdersLabTestsRequest{
         OrderIds: []*string{
             junctiongo.String(
                 "order_ids",
+            ),
+        },
+        LabIds: []*int{
+            junctiongo.Int(
+                1,
+            ),
+        },
+        LabAccountId: junctiongo.String(
+            "lab_account_id",
+        ),
+        LabTestIds: []*string{
+            junctiongo.String(
+                "lab_test_ids",
             ),
         },
         OrderTransactionId: junctiongo.String(
@@ -10647,6 +11114,30 @@ client.LabTests.GetOrders(
 <dd>
 
 **orderIds:** `*string` — Filter by order ids.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labIds:** `*int` — Filter by lab partner IDs.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labAccountId:** `*string` — Filter by lab account ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labTestIds:** `*string` — Filter by lab test IDs.
     
 </dd>
 </dl>
@@ -11025,7 +11516,6 @@ Cancel a previously booked at-home phlebotomy appointment.
 ```go
 request := &junctiongo.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest{
         OrderId: "order_id",
-        CancellationReasonId: "cancellation_reason_id",
     }
 client.LabTests.CancelPhlebotomyAppointment(
         context.TODO(),
@@ -11054,7 +11544,15 @@ client.LabTests.CancelPhlebotomyAppointment(
 <dl>
 <dd>
 
-**cancellationReasonId:** `string` 
+**cancellationReason:** `*junctiongo.PhlebotomyAppointmentCancellationReasonCode` — Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cancellationReasonId:** `*string` — Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
     
 </dd>
 </dl>
@@ -11086,7 +11584,9 @@ client.LabTests.CancelPhlebotomyAppointment(
 <dl>
 <dd>
 
-Get the list of reasons for cancelling an at-home phlebotomy appointment.
+Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 </dd>
 </dl>
 </dd>
@@ -11106,6 +11606,67 @@ client.LabTests.GetPhlebotomyAppointmentCancellationReason(
     )
 }
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.GetPhlebotomyCancellationReasons(OrderId) -> junctiongo.GetOrderPhlebotomyAppointmentCancellationReasonsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetPhlebotomyCancellationReasonsLabTestsRequest{
+        OrderId: "order_id",
+    }
+client.LabTests.GetPhlebotomyCancellationReasons(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` — Your Order ID.
+    
 </dd>
 </dl>
 </dd>
@@ -11448,7 +12009,7 @@ client.LabTests.GetOrderPscInfo(
 <dl>
 <dd>
 
-This endpoint returns the lab results for the order.
+This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 </dd>
 </dl>
 </dd>
@@ -11467,6 +12028,67 @@ request := &junctiongo.GetResultPdfLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetResultPdf(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.CreateResultUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the order's result PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateResultUrlLabTestsRequest{
+        OrderId: "order_id",
+    }
+client.LabTests.CreateResultUrl(
         context.TODO(),
         request,
     )
@@ -11620,6 +12242,70 @@ client.LabTests.GetResultRaw(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.GetClinicalReport(OrderId) -> *junctiongo.GetOrderClinicalReportResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return the current released Labcorp clinical report, including preliminary reports.
+
+The saved report preserves the lab's specimen, test, observation, and note
+structure. Lab times retain their source precision and have no inferred timezone.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetClinicalReportLabTestsRequest{
+        OrderId: "order_id",
+    }
+client.LabTests.GetClinicalReport(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.GetLabelsPdf(OrderId) -> string</code></summary>
 <dl>
 <dd>
@@ -11632,7 +12318,7 @@ client.LabTests.GetResultRaw(
 <dl>
 <dd>
 
-This endpoint returns the printed labels for the order.
+This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 </dd>
 </dl>
 </dd>
@@ -11654,6 +12340,89 @@ request := &junctiongo.GetLabelsPdfLabTestsRequest{
         ),
     }
 client.LabTests.GetLabelsPdf(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**numberOfLabels:** `*int` — Number of labels to generate
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**collectionDate:** `time.Time` — Collection date
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.CreateOrderLabelsUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the order's printed labels PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateOrderLabelsUrlLabTestsRequest{
+        OrderId: "order_id",
+        NumberOfLabels: junctiongo.Int(
+            1,
+        ),
+        CollectionDate: junctiongo.MustParseDateTime(
+            "2024-01-15T09:30:00Z",
+        ),
+    }
+client.LabTests.CreateOrderLabelsUrl(
         context.TODO(),
         request,
     )
@@ -11730,6 +12499,9 @@ request := &junctiongo.GetPscAppointmentAvailabilityLabTestsRequest{
         AllowStale: junctiongo.Bool(
             true,
         ),
+        OrderId: junctiongo.String(
+            "order_id",
+        ),
     }
 client.LabTests.GetPscAppointmentAvailability(
         context.TODO(),
@@ -11790,7 +12562,15 @@ client.LabTests.GetPscAppointmentAvailability(
 <dl>
 <dd>
 
-**allowStale:** `*bool` — If true, allows cached availability data to be returned.
+**allowStale:** `*bool` — Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**orderId:** `*string` — Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
     
 </dd>
 </dl>
@@ -11848,7 +12628,7 @@ client.LabTests.BookPscAppointment(
 <dl>
 <dd>
 
-**idempotencyKey:** `*string` — [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+**idempotencyKey:** `*string` — Idempotency key for booking a PSC appointment.
     
 </dd>
 </dl>
@@ -12148,6 +12928,98 @@ client.LabTests.GetOrderTracking(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.GetOrderCommunications(OrderId) -> *junctiongo.GetOrderCommunicationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetOrderCommunicationsLabTestsRequest{
+        OrderId: "order_id",
+        Channel: junctiongo.OrderCommunicationTypeSms.Ptr(),
+        Limit: junctiongo.Int(
+            1,
+        ),
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+    }
+client.LabTests.GetOrderCommunications(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` — Your Order ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**channel:** `*junctiongo.OrderCommunicationType` — Return only messages on this channel.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` — The maximum number of messages to return.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.GetOrderCollectionInstructionPdf(OrderId) -> string</code></summary>
 <dl>
 <dd>
@@ -12160,7 +13032,7 @@ client.LabTests.GetOrderTracking(
 <dl>
 <dd>
 
-GET collection instructions for an order
+GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 </dd>
 </dl>
 </dd>
@@ -12209,6 +13081,67 @@ client.LabTests.GetOrderCollectionInstructionPdf(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.CreateOrderCollectionInstructionUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's collection instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateOrderCollectionInstructionUrlLabTestsRequest{
+        OrderId: "order_id",
+    }
+client.LabTests.CreateOrderCollectionInstructionUrl(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` — Your Order ID.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.GetOrderRequistionPdf(OrderId) -> string</code></summary>
 <dl>
 <dd>
@@ -12221,7 +13154,7 @@ client.LabTests.GetOrderCollectionInstructionPdf(
 <dl>
 <dd>
 
-GET requisition pdf for an order
+GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 </dd>
 </dl>
 </dd>
@@ -12270,6 +13203,67 @@ client.LabTests.GetOrderRequistionPdf(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.CreateOrderRequisitionUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's requisition PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateOrderRequisitionUrlLabTestsRequest{
+        OrderId: "order_id",
+    }
+client.LabTests.CreateOrderRequisitionUrl(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` — Your Order ID.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.GetOrderAbnPdf(OrderId) -> string</code></summary>
 <dl>
 <dd>
@@ -12282,7 +13276,7 @@ client.LabTests.GetOrderRequistionPdf(
 <dl>
 <dd>
 
-GET ABN pdf for an order
+GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 </dd>
 </dl>
 </dd>
@@ -12301,6 +13295,67 @@ request := &junctiongo.GetOrderAbnPdfLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetOrderAbnPdf(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `string` — Your Order ID.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.CreateOrderAbnUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's ABN PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateOrderAbnUrlLabTestsRequest{
+        OrderId: "order_id",
+    }
+client.LabTests.CreateOrderAbnUrl(
         context.TODO(),
         request,
     )
@@ -12649,6 +13704,14 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
+**patientCommunicationOverride:** `*junctiongo.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **labAccountId:** `*string` 
     
 </dd>
@@ -12805,6 +13868,14 @@ client.LabTests.ImportOrder(
 <dd>
 
 **labAccountId:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**patientCommunicationOverride:** `*junctiongo.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -13017,6 +14088,66 @@ client.LabTests.UpdateOnSiteCollectionOrderDrawCompleted(
 <dd>
 
 **orderId:** `string` — Your Order ID.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.ListUnmatchedResultPhysicians() -> *junctiongo.ListUnmatchedResultPhysiciansResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.ListUnmatchedResultPhysiciansLabTestsRequest{
+        Limit: junctiongo.Int(
+            1,
+        ),
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+    }
+client.LabTests.ListUnmatchedResultPhysicians(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` — The cursor for fetching the next page, or `null` to fetch the first page.
     
 </dd>
 </dl>
@@ -13242,6 +14373,25 @@ request := &junctiongo.ListUnmatchedResultsLabTestsRequest{
         SearchInput: junctiongo.String(
             "search_input",
         ),
+        CriticalOnly: junctiongo.Bool(
+            true,
+        ),
+        PhysicianNpi: junctiongo.String(
+            "physician_npi",
+        ),
+        PhysicianNpis: []*string{
+            junctiongo.String(
+                "physician_npis",
+            ),
+        },
+        ExcludePhysicianNpis: []*string{
+            junctiongo.String(
+                "exclude_physician_npis",
+            ),
+        },
+        LabAccountId: junctiongo.String(
+            "lab_account_id",
+        ),
     }
 client.LabTests.ListUnmatchedResults(
         context.TODO(),
@@ -13294,7 +14444,7 @@ client.LabTests.ListUnmatchedResults(
 <dl>
 <dd>
 
-**status:** `*junctiongo.MatchReviewStatusFilter` — Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+**status:** `*junctiongo.MatchReviewStatusFilter` — Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
     
 </dd>
 </dl>
@@ -13318,7 +14468,47 @@ client.LabTests.ListUnmatchedResults(
 <dl>
 <dd>
 
-**searchInput:** `*string` — Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+**searchInput:** `*string` — Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**criticalOnly:** `*bool` — Return only critical unmatched results.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**physicianNpi:** `*string` — Filter by the NPI of the ordering physician reported by the lab on the result.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**physicianNpis:** `*string` — Filter by several lab-reported ordering physician NPIs; a result matches any of them. Repeat the parameter for each NPI.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**excludePhysicianNpis:** `*string` — Exclude results whose lab-reported ordering physician NPI is listed. Repeat the parameter for each NPI. Results without a reported physician are kept.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labAccountId:** `*string` — Filter by the lab account reported on the result.
     
 </dd>
 </dl>
@@ -13330,7 +14520,7 @@ client.LabTests.ListUnmatchedResults(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetUnmatchedResult(RawResultId) -> *junctiongo.GetUnmatchedResultResponse</code></summary>
+<details><summary><code>client.LabTests.GetUnmatchedResult(RawResultId) -> *junctiongo.UnmatchedResult</code></summary>
 <dl>
 <dd>
 
@@ -13440,6 +14630,14 @@ client.LabTests.AcceptUnmatchedResult(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**useResultDemographics:** `*bool` 
+    
+</dd>
+</dl>
 </dd>
 </dl>
 
@@ -13512,6 +14710,138 @@ client.LabTests.ResolveUnmatchedResult(
 </dl>
 </details>
 
+<details><summary><code>client.LabTests.ListUnmatchedResultUpdates(RawResultId) -> *junctiongo.ListUnmatchedResultUpdatesResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.ListUnmatchedResultUpdatesLabTestsRequest{
+        RawResultId: "raw_result_id",
+        Limit: junctiongo.Int(
+            1,
+        ),
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+    }
+client.LabTests.ListUnmatchedResultUpdates(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**rawResultId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.LabTests.CreateUnmatchedResultUpdate(RawResultId, request) -> *junctiongo.UnmatchedResult</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateUnmatchedResultUpdateBody{
+        RawResultId: "raw_result_id",
+    }
+client.LabTests.CreateUnmatchedResultUpdate(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**rawResultId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**status:** `*junctiongo.UnmatchedResultUpdateStatus` — ℹ️ This enum is non-exhaustive.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.LabTests.ValidateIcdCodes(request) -> *junctiongo.ValidateIcdCodesResponse</code></summary>
 <dl>
 <dd>
@@ -13550,6 +14880,315 @@ client.LabTests.ValidateIcdCodes(
 <dd>
 
 **codes:** `[]string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## TestkitFulfillment
+<details><summary><code>client.TestkitFulfillment.Cancel(TestkitFulfillmentId) -> *junctiongo.ClientFacingTestkitFulfillment</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CancelTestkitFulfillmentRequest{
+        TestkitFulfillmentId: "testkit_fulfillment_id",
+    }
+client.TestkitFulfillment.Cancel(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**testkitFulfillmentId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.TestkitFulfillment.GetMany() -> *junctiongo.ListTestkitFulfillmentsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetManyTestkitFulfillmentRequest{
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+        Limit: junctiongo.Int(
+            1,
+        ),
+    }
+client.TestkitFulfillment.GetMany(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.TestkitFulfillment.Create(request) -> *junctiongo.CreateTestkitFulfillmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateTestkitFulfillmentBody{
+        ShippingDetails: &junctiongo.CreateTestkitFulfillmentShippingDetails{
+            ReceiverName: "receiver_name",
+            FirstLine: "first_line",
+            City: "city",
+            State: "state",
+            Zip: "zip",
+            Country: "country",
+            PhoneNumber: "phone_number",
+        },
+        Items: []*junctiongo.CreateTestkitFulfillmentItemBody{
+            &junctiongo.CreateTestkitFulfillmentItemBody{
+                LabTestId: "lab_test_id",
+                Quantity: 1,
+            },
+        },
+    }
+client.TestkitFulfillment.Create(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idempotencyKey:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotencyError:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**shippingDetails:** `*junctiongo.CreateTestkitFulfillmentShippingDetails` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**items:** `[]*junctiongo.CreateTestkitFulfillmentItemBody` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.TestkitFulfillment.GetOrders(TestkitFulfillmentId) -> *junctiongo.ListTestkitFulfillmentOrdersResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetOrdersTestkitFulfillmentRequest{
+        TestkitFulfillmentId: "testkit_fulfillment_id",
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+        Limit: junctiongo.Int(
+            1,
+        ),
+    }
+client.TestkitFulfillment.GetOrders(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**testkitFulfillmentId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.TestkitFulfillment.Get(TestkitFulfillmentId) -> *junctiongo.ClientFacingTestkitFulfillment</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetTestkitFulfillmentRequest{
+        TestkitFulfillmentId: "testkit_fulfillment_id",
+    }
+client.TestkitFulfillment.Get(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**testkitFulfillmentId:** `string` 
     
 </dd>
 </dl>
@@ -13786,6 +15425,14 @@ client.Compendium.SearchOrderableTests(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**labAccountId:** `*string` 
+    
+</dd>
+</dl>
 </dd>
 </dl>
 
@@ -13813,6 +15460,7 @@ request := &junctiongo.GetTeamLabAccountsLabAccountRequest{
             "lab_account_id",
         ),
         Status: junctiongo.LabAccountStatusActive.Ptr(),
+        LabSlug: junctiongo.LabsAyumetrix.Ptr(),
     }
 client.LabAccount.GetTeamLabAccounts(
         context.TODO(),
@@ -13842,6 +15490,14 @@ client.LabAccount.GetTeamLabAccounts(
 <dd>
 
 **status:** `*junctiongo.LabAccountStatus` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labSlug:** `*junctiongo.Labs` 
     
 </dd>
 </dl>
@@ -13952,6 +15608,20 @@ client.OrderTransaction.GetTransactionResult(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -13965,6 +15635,67 @@ request := &junctiongo.GetTransactionResultPdfOrderTransactionRequest{
         TransactionId: "transaction_id",
     }
 client.OrderTransaction.GetTransactionResultPdf(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**transactionId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.OrderTransaction.CreateTransactionResultUrl(TransactionId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the transaction's merged result PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateTransactionResultUrlOrderTransactionRequest{
+        TransactionId: "transaction_id",
+    }
+client.OrderTransaction.CreateTransactionResultUrl(
         context.TODO(),
         request,
     )
@@ -14214,6 +15945,14 @@ client.Testkit.CreateOrder(
 <dd>
 
 **labAccountId:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**patientCommunicationOverride:** `*junctiongo.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -14707,7 +16446,7 @@ request := &junctiongo.CreateCheckoutSessionBody{
         QuoteId: "quote_id",
         UserId: "user_id",
         Payment: &junctiongo.CheckoutSessionPayment{
-            Method: junctiongo.CheckoutSessionPaymentMethodCheckoutSession,
+            Flow: junctiongo.CheckoutSessionPaymentFlowHostedCheckout,
         },
         PatientDetails: &junctiongo.PatientDetailsWithValidation{
             FirstName: "first_name",
@@ -14788,6 +16527,14 @@ client.Checkout.CreateCheckoutSession(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**appointment:** `*junctiongo.CheckoutSessionAppointment` 
+    
+</dd>
+</dl>
 </dd>
 </dl>
 
@@ -14829,8 +16576,86 @@ creation can 404 until the workflow's first persistence write commits.
 ```go
 request := &junctiongo.GetCheckoutSessionCheckoutRequest{
         CheckoutSessionId: "checkout_session_id",
+        IncludePayment: junctiongo.Bool(
+            true,
+        ),
     }
 client.Checkout.GetCheckoutSession(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**checkoutSessionId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includePayment:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Checkout.CreateCheckoutSessionReceiptUrl(CheckoutSessionId) -> *junctiongo.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the checkout session's receipt PDF.
+
+The receipt is available once the card payment is captured. Until then the card is only authorized and this
+returns 404. It shows the tests ordered and the lab performing them, then the quote's lines, with those paid directly
+to the lab grouped under its name, with their subtotal when there is more than one. Then the subtotal, sales tax,
+the total and who to contact with questions. A receipt keeps the layout it was first created with, so older receipts
+can differ.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateCheckoutSessionReceiptUrlCheckoutRequest{
+        CheckoutSessionId: "checkout_session_id",
+    }
+client.Checkout.CreateCheckoutSessionReceiptUrl(
         context.TODO(),
         request,
     )
@@ -14925,6 +16750,350 @@ client.Checkout.ConfirmCheckoutSession(
 </dl>
 </details>
 
+<details><summary><code>client.Checkout.ListAddenda() -> *junctiongo.ListCheckoutAddendaResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.ListAddendaCheckoutRequest{
+        NextCursor: junctiongo.String(
+            "next_cursor",
+        ),
+        Limit: junctiongo.Int(
+            1,
+        ),
+    }
+client.Checkout.ListAddenda(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**nextCursor:** `*string` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Checkout.CreateAddendum(request) -> *junctiongo.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.CreateCheckoutAddendumBody{
+        Description: "description",
+        LineItems: []*junctiongo.CheckoutAddendumLineItem{
+            &junctiongo.CheckoutAddendumLineItem{
+                PublicLineItemCode: junctiongo.CheckoutAddendumLineItemPublicLineItemCodeOrder,
+                Code: "code",
+                Description: "description",
+                CalculationType: junctiongo.CheckoutAddendumCalculationTypeFixed,
+                TaxCategory: junctiongo.TaxLineCategoryLab,
+            },
+        },
+    }
+client.Checkout.CreateAddendum(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**description:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lineItems:** `[]*junctiongo.CheckoutAddendumLineItem` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Checkout.GetAddendum(AddendumId) -> *junctiongo.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.GetAddendumCheckoutRequest{
+        AddendumId: "addendum_id",
+    }
+client.Checkout.GetAddendum(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendumId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Checkout.UpdateAddendum(AddendumId, request) -> *junctiongo.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.UpdateCheckoutAddendumBody{
+        AddendumId: "addendum_id",
+    }
+client.Checkout.UpdateAddendum(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendumId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**description:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lineItems:** `[]*junctiongo.CheckoutAddendumLineItem` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Checkout.SubmitAddendum(AddendumId) -> *junctiongo.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.SubmitAddendumCheckoutRequest{
+        AddendumId: "addendum_id",
+    }
+client.Checkout.SubmitAddendum(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendumId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Checkout.ArchiveAddendum(AddendumId) -> *junctiongo.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &junctiongo.ArchiveAddendumCheckoutRequest{
+        AddendumId: "addendum_id",
+    }
+client.Checkout.ArchiveAddendum(
+        context.TODO(),
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendumId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Checkout.CreateQuote(request) -> *junctiongo.CheckoutQuote</code></summary>
 <dl>
 <dd>
@@ -14991,6 +17160,22 @@ client.Checkout.CreateQuote(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**checkoutAddendumId:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**walkInCollectionNetworks:** `[]*junctiongo.WalkInCollectionNetworkSlug` — The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
+    
+</dd>
+</dl>
 </dd>
 </dl>
 
@@ -15043,6 +17228,14 @@ client.Checkout.RefineQuote(
 <dd>
 
 **priority:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**walkInCollectionNetworks:** `[]*junctiongo.WalkInCollectionNetworkSlug` — Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
     
 </dd>
 </dl>

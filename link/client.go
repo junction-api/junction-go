@@ -114,9 +114,9 @@ func (c *Client) BulkPause(
 	return response.Body, nil
 }
 
-// Endpoint to generate a user link token, to be used throughout the vital
-// link process. The vital link token is a one time use token, that
-// expires after 10 minutes. If you would like vital-link widget to launch
+// Endpoint to generate a user link token, to be used throughout the Junction
+// link process. The Junction link token is a one time use token, that
+// expires after 10 minutes. If you would like Junction Link widget to launch
 // with a specific provider, pass in a provider in the body. If you would
 // like to redirect to a custom url after successful or error connection,
 // pass in your own custom redirect_url parameter.
@@ -136,7 +136,7 @@ func (c *Client) Token(
 	return response.Body, nil
 }
 
-// Generate a token to invite a user of Vital mobile app to your team
+// Generate a token to invite a user of Junction mobile app to your team
 func (c *Client) CodeCreate(
 	ctx context.Context,
 	request *junctiongo.CodeCreateLinkRequest,
@@ -238,7 +238,7 @@ func (c *Client) GetAllProviders(
 	return response.Body, nil
 }
 
-// POST Connect the given Vital user to a demo provider.
+// POST Connect the given Junction user to a demo provider.
 func (c *Client) ConnectDemoProvider(
 	ctx context.Context,
 	request *junctiongo.DemoConnectionCreationPayload,

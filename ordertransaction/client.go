@@ -67,12 +67,30 @@ func (c *Client) GetTransactionResult(
 	return response.Body, nil
 }
 
+// Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
 func (c *Client) GetTransactionResultPdf(
 	ctx context.Context,
 	request *junctiongo.GetTransactionResultPdfOrderTransactionRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetTransactionResultPdf(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Create a short-lived download URL for the transaction's merged result PDF.
+func (c *Client) CreateTransactionResultUrl(
+	ctx context.Context,
+	request *junctiongo.CreateTransactionResultUrlOrderTransactionRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateTransactionResultUrl(
 		ctx,
 		request,
 		opts...,

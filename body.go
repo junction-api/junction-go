@@ -225,7 +225,7 @@ var (
 
 type ClientFacingBody struct {
 	Id string `json:"id" url:"id"`
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+	// User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 	UserId string `json:"user_id" url:"user_id"`
 	// Date of the specified record, formatted as ISO8601 datetime string in UTC 00:00. Deprecated in favour of calendar_date.
 	Date time.Time `json:"date" url:"date"`

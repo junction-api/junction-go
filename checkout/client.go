@@ -77,6 +77,29 @@ func (c *Client) GetCheckoutSession(
 	return response.Body, nil
 }
 
+// Create a short-lived download URL for the checkout session's receipt PDF.
+//
+// The receipt is available once the card payment is captured. Until then the card is only authorized and this
+// returns 404. It shows the tests ordered and the lab performing them, then the quote's lines, with those paid directly
+// to the lab grouped under its name, with their subtotal when there is more than one. Then the subtotal, sales tax,
+// the total and who to contact with questions. A receipt keeps the layout it was first created with, so older receipts
+// can differ.
+func (c *Client) CreateCheckoutSessionReceiptUrl(
+	ctx context.Context,
+	request *junctiongo.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CreateFileUrlResponse, error) {
+	response, err := c.WithRawResponse.CreateCheckoutSessionReceiptUrl(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 // Confirm the checkout session after completing payment.
 //
 // In-flight sessions verify payment against the channel (Stripe) and report
@@ -87,6 +110,102 @@ func (c *Client) ConfirmCheckoutSession(
 	opts ...option.RequestOption,
 ) (*junctiongo.CheckoutSession, error) {
 	response, err := c.WithRawResponse.ConfirmCheckoutSession(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) ListAddenda(
+	ctx context.Context,
+	request *junctiongo.ListAddendaCheckoutRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.ListCheckoutAddendaResponse, error) {
+	response, err := c.WithRawResponse.ListAddenda(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) CreateAddendum(
+	ctx context.Context,
+	request *junctiongo.CreateCheckoutAddendumBody,
+	opts ...option.RequestOption,
+) (*junctiongo.CheckoutAddendum, error) {
+	response, err := c.WithRawResponse.CreateAddendum(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) GetAddendum(
+	ctx context.Context,
+	request *junctiongo.GetAddendumCheckoutRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CheckoutAddendum, error) {
+	response, err := c.WithRawResponse.GetAddendum(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) UpdateAddendum(
+	ctx context.Context,
+	request *junctiongo.UpdateCheckoutAddendumBody,
+	opts ...option.RequestOption,
+) (*junctiongo.CheckoutAddendum, error) {
+	response, err := c.WithRawResponse.UpdateAddendum(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) SubmitAddendum(
+	ctx context.Context,
+	request *junctiongo.SubmitAddendumCheckoutRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CheckoutAddendum, error) {
+	response, err := c.WithRawResponse.SubmitAddendum(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+func (c *Client) ArchiveAddendum(
+	ctx context.Context,
+	request *junctiongo.ArchiveAddendumCheckoutRequest,
+	opts ...option.RequestOption,
+) (*junctiongo.CheckoutAddendum, error) {
+	response, err := c.WithRawResponse.ArchiveAddendum(
 		ctx,
 		request,
 		opts...,

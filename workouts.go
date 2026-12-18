@@ -70,7 +70,7 @@ var (
 )
 
 type GetByWorkoutIdWorkoutsRequest struct {
-	// The Vital ID for the workout
+	// The Junction ID for the workout
 	WorkoutId string `json:"-" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1184,7 +1184,7 @@ var (
 
 type ClientFacingWorkout struct {
 	Id string `json:"id" url:"id"`
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+	// User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 	UserId string `json:"user_id" url:"user_id"`
 	// Title given for the workout
 	Title *string `json:"title,omitempty" url:"title,omitempty"`
