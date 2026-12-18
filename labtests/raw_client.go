@@ -8,10 +8,10 @@ import (
 	io "io"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -36,9 +36,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *junctiongo.GetLabTestsRequest,
+	request *v3.GetLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingLabTest], error) {
+) (*core.Response[[]*v3.ClientFacingLabTest], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -57,7 +57,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingLabTest
+	var response []*v3.ClientFacingLabTest
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -70,13 +70,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingLabTest]{
+	return &core.Response[[]*v3.ClientFacingLabTest]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -85,9 +85,9 @@ func (r *RawClient) Get(
 
 func (r *RawClient) Create(
 	ctx context.Context,
-	request *junctiongo.CreateLabTestRequest,
+	request *v3.CreateLabTestRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingLabTest], error) {
+) (*core.Response[*v3.ClientFacingLabTest], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -100,7 +100,7 @@ func (r *RawClient) Create(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingLabTest
+	var response *v3.ClientFacingLabTest
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -114,13 +114,13 @@ func (r *RawClient) Create(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingLabTest]{
+	return &core.Response[*v3.ClientFacingLabTest]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -129,9 +129,9 @@ func (r *RawClient) Create(
 
 func (r *RawClient) GetById(
 	ctx context.Context,
-	request *junctiongo.GetByIdLabTestsRequest,
+	request *v3.GetByIdLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingLabTest], error) {
+) (*core.Response[*v3.ClientFacingLabTest], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -153,7 +153,7 @@ func (r *RawClient) GetById(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingLabTest
+	var response *v3.ClientFacingLabTest
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -166,13 +166,13 @@ func (r *RawClient) GetById(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingLabTest]{
+	return &core.Response[*v3.ClientFacingLabTest]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -181,9 +181,9 @@ func (r *RawClient) GetById(
 
 func (r *RawClient) UpdateLabTest(
 	ctx context.Context,
-	request *junctiongo.UpdateLabTestRequest,
+	request *v3.UpdateLabTestRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingLabTest], error) {
+) (*core.Response[*v3.ClientFacingLabTest], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -199,7 +199,7 @@ func (r *RawClient) UpdateLabTest(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingLabTest
+	var response *v3.ClientFacingLabTest
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -213,13 +213,13 @@ func (r *RawClient) UpdateLabTest(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingLabTest]{
+	return &core.Response[*v3.ClientFacingLabTest]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -228,9 +228,9 @@ func (r *RawClient) UpdateLabTest(
 
 func (r *RawClient) GetMarkers(
 	ctx context.Context,
-	request *junctiongo.GetMarkersLabTestsRequest,
+	request *v3.GetMarkersLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetMarkersResponse], error) {
+) (*core.Response[*v3.GetMarkersResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -249,7 +249,7 @@ func (r *RawClient) GetMarkers(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.GetMarkersResponse
+	var response *v3.GetMarkersResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -262,13 +262,13 @@ func (r *RawClient) GetMarkers(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetMarkersResponse]{
+	return &core.Response[*v3.GetMarkersResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -277,9 +277,9 @@ func (r *RawClient) GetMarkers(
 
 func (r *RawClient) GetMarkersForOrderSet(
 	ctx context.Context,
-	request *junctiongo.GetMarkersForOrderSetLabTestsRequest,
+	request *v3.GetMarkersForOrderSetLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetMarkersResponse], error) {
+) (*core.Response[*v3.GetMarkersResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -299,7 +299,7 @@ func (r *RawClient) GetMarkersForOrderSet(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.GetMarkersResponse
+	var response *v3.GetMarkersResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -313,13 +313,13 @@ func (r *RawClient) GetMarkersForOrderSet(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetMarkersResponse]{
+	return &core.Response[*v3.GetMarkersResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -328,9 +328,9 @@ func (r *RawClient) GetMarkersForOrderSet(
 
 func (r *RawClient) GetMarkersForLabTest(
 	ctx context.Context,
-	request *junctiongo.GetMarkersForLabTestLabTestsRequest,
+	request *v3.GetMarkersForLabTestLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetMarkersResponse], error) {
+) (*core.Response[*v3.GetMarkersResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -352,7 +352,7 @@ func (r *RawClient) GetMarkersForLabTest(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.GetMarkersResponse
+	var response *v3.GetMarkersResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -365,13 +365,13 @@ func (r *RawClient) GetMarkersForLabTest(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetMarkersResponse]{
+	return &core.Response[*v3.GetMarkersResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -380,9 +380,9 @@ func (r *RawClient) GetMarkersForLabTest(
 
 func (r *RawClient) GetMarkersByLabAndProviderId(
 	ctx context.Context,
-	request *junctiongo.GetMarkersByLabAndProviderIdLabTestsRequest,
+	request *v3.GetMarkersByLabAndProviderIdLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingMarker], error) {
+) (*core.Response[*v3.ClientFacingMarker], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -405,7 +405,7 @@ func (r *RawClient) GetMarkersByLabAndProviderId(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingMarker
+	var response *v3.ClientFacingMarker
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -418,13 +418,13 @@ func (r *RawClient) GetMarkersByLabAndProviderId(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingMarker]{
+	return &core.Response[*v3.ClientFacingMarker]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -434,7 +434,7 @@ func (r *RawClient) GetMarkersByLabAndProviderId(
 func (r *RawClient) GetLabs(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingLab], error) {
+) (*core.Response[[]*v3.ClientFacingLab], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -446,7 +446,7 @@ func (r *RawClient) GetLabs(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingLab
+	var response []*v3.ClientFacingLab
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -464,7 +464,153 @@ func (r *RawClient) GetLabs(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingLab]{
+	return &core.Response[[]*v3.ClientFacingLab]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetVersionHistory(
+	ctx context.Context,
+	request *v3.GetVersionHistoryLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.GetLabTestVersionHistoryResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/lab_tests/%v/version",
+		request.LabTestId,
+	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.GetLabTestVersionHistoryResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.GetLabTestVersionHistoryResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ListPromotions(
+	ctx context.Context,
+	request *v3.ListPromotionsLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[[]*v3.LabTestPromotion], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := baseURL + "/v3/lab_test_promotion"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response []*v3.LabTestPromotion
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[[]*v3.LabTestPromotion]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ResolveOrgTemplateLabTest(
+	ctx context.Context,
+	request *v3.ResolveOrgTemplateLabTestLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.ResolveLabTestTemplateResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/lab_test_template/%v/lab_test",
+		request.TemplateId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.ResolveLabTestTemplateResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.ResolveLabTestTemplateResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -473,9 +619,9 @@ func (r *RawClient) GetLabs(
 
 func (r *RawClient) EstimateOrderSetPricing(
 	ctx context.Context,
-	request *junctiongo.EstimateOrderSetPricingBody,
+	request *v3.EstimateOrderSetPricingBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.EstimateOrderSetPricingResponse], error) {
+) (*core.Response[*v3.EstimateOrderSetPricingResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -488,7 +634,7 @@ func (r *RawClient) EstimateOrderSetPricing(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.EstimateOrderSetPricingResponse
+	var response *v3.EstimateOrderSetPricingResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -502,13 +648,13 @@ func (r *RawClient) EstimateOrderSetPricing(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.EstimateOrderSetPricingResponse]{
+	return &core.Response[*v3.EstimateOrderSetPricingResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -517,9 +663,9 @@ func (r *RawClient) EstimateOrderSetPricing(
 
 func (r *RawClient) GetPaginated(
 	ctx context.Context,
-	request *junctiongo.GetPaginatedLabTestsRequest,
+	request *v3.GetPaginatedLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.LabTestResourcesResponse], error) {
+) (*core.Response[*v3.LabTestResourcesResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -538,7 +684,7 @@ func (r *RawClient) GetPaginated(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.LabTestResourcesResponse
+	var response *v3.LabTestResourcesResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -551,13 +697,58 @@ func (r *RawClient) GetPaginated(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.LabTestResourcesResponse]{
+	return &core.Response[*v3.LabTestResourcesResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetLabTestCollectionInstructions(
+	ctx context.Context,
+	request *v3.GetLabTestCollectionInstructionsLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.GetLabTestCollectionInstructionsResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/lab_test/%v/collection_instructions",
+		request.LabTestId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.GetLabTestCollectionInstructionsResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.GetLabTestCollectionInstructionsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -566,7 +757,7 @@ func (r *RawClient) GetPaginated(
 
 func (r *RawClient) GetLabTestCollectionInstructionPdf(
 	ctx context.Context,
-	request *junctiongo.GetLabTestCollectionInstructionPdfLabTestsRequest,
+	request *v3.GetLabTestCollectionInstructionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -596,7 +787,7 @@ func (r *RawClient) GetLabTestCollectionInstructionPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -609,11 +800,101 @@ func (r *RawClient) GetLabTestCollectionInstructionPdf(
 	}, nil
 }
 
+func (r *RawClient) CreateLabTestCollectionInstructionUrl(
+	ctx context.Context,
+	request *v3.CreateLabTestCollectionInstructionUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/lab_test/%v/create_collection_instruction_url",
+		request.LabTestId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetPromotionSource(
+	ctx context.Context,
+	request *v3.GetPromotionSourceLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.LabTestPromotionSource], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/lab_test/%v/promotion_source",
+		request.LabTestId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.LabTestPromotionSource
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.LabTestPromotionSource]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetOrders(
 	ctx context.Context,
-	request *junctiongo.GetOrdersLabTestsRequest,
+	request *v3.GetOrdersLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetOrdersResponse], error) {
+) (*core.Response[*v3.GetOrdersResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -632,7 +913,7 @@ func (r *RawClient) GetOrders(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.GetOrdersResponse
+	var response *v3.GetOrdersResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -645,13 +926,13 @@ func (r *RawClient) GetOrders(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetOrdersResponse]{
+	return &core.Response[*v3.GetOrdersResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -660,9 +941,9 @@ func (r *RawClient) GetOrders(
 
 func (r *RawClient) GetPhlebotomyAppointmentAvailability(
 	ctx context.Context,
-	request *junctiongo.GetPhlebotomyAppointmentAvailabilityLabTestsRequest,
+	request *v3.GetPhlebotomyAppointmentAvailabilityLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.AppointmentAvailabilitySlots], error) {
+) (*core.Response[*v3.AppointmentAvailabilitySlots], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -682,7 +963,7 @@ func (r *RawClient) GetPhlebotomyAppointmentAvailability(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.AppointmentAvailabilitySlots
+	var response *v3.AppointmentAvailabilitySlots
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -696,13 +977,13 @@ func (r *RawClient) GetPhlebotomyAppointmentAvailability(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.AppointmentAvailabilitySlots]{
+	return &core.Response[*v3.AppointmentAvailabilitySlots]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -711,9 +992,9 @@ func (r *RawClient) GetPhlebotomyAppointmentAvailability(
 
 func (r *RawClient) BookPhlebotomyAppointment(
 	ctx context.Context,
-	request *junctiongo.BookPhlebotomyAppointmentLabTestsRequest,
+	request *v3.BookPhlebotomyAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -729,7 +1010,7 @@ func (r *RawClient) BookPhlebotomyAppointment(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -743,13 +1024,13 @@ func (r *RawClient) BookPhlebotomyAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -758,9 +1039,9 @@ func (r *RawClient) BookPhlebotomyAppointment(
 
 func (r *RawClient) RequestPhlebotomyAppointment(
 	ctx context.Context,
-	request *junctiongo.RequestAppointmentRequest,
+	request *v3.RequestAppointmentRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -776,7 +1057,7 @@ func (r *RawClient) RequestPhlebotomyAppointment(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -790,13 +1071,13 @@ func (r *RawClient) RequestPhlebotomyAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -805,9 +1086,9 @@ func (r *RawClient) RequestPhlebotomyAppointment(
 
 func (r *RawClient) ReschedulePhlebotomyAppointment(
 	ctx context.Context,
-	request *junctiongo.ReschedulePhlebotomyAppointmentLabTestsRequest,
+	request *v3.ReschedulePhlebotomyAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -823,7 +1104,7 @@ func (r *RawClient) ReschedulePhlebotomyAppointment(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -837,13 +1118,13 @@ func (r *RawClient) ReschedulePhlebotomyAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -852,9 +1133,9 @@ func (r *RawClient) ReschedulePhlebotomyAppointment(
 
 func (r *RawClient) CancelPhlebotomyAppointment(
 	ctx context.Context,
-	request *junctiongo.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest,
+	request *v3.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -870,7 +1151,7 @@ func (r *RawClient) CancelPhlebotomyAppointment(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -884,13 +1165,13 @@ func (r *RawClient) CancelPhlebotomyAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -900,7 +1181,7 @@ func (r *RawClient) CancelPhlebotomyAppointment(
 func (r *RawClient) GetPhlebotomyAppointmentCancellationReason(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingAppointmentCancellationReason], error) {
+) (*core.Response[[]*v3.ClientFacingAppointmentCancellationReason], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -912,7 +1193,7 @@ func (r *RawClient) GetPhlebotomyAppointmentCancellationReason(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingAppointmentCancellationReason
+	var response []*v3.ClientFacingAppointmentCancellationReason
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -930,7 +1211,52 @@ func (r *RawClient) GetPhlebotomyAppointmentCancellationReason(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingAppointmentCancellationReason]{
+	return &core.Response[[]*v3.ClientFacingAppointmentCancellationReason]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetPhlebotomyCancellationReasons(
+	ctx context.Context,
+	request *v3.GetPhlebotomyCancellationReasonsLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[v3.GetOrderPhlebotomyAppointmentCancellationReasonsResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/phlebotomy/appointment/cancellation_reason",
+		request.OrderId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response v3.GetOrderPhlebotomyAppointmentCancellationReasonsResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[v3.GetOrderPhlebotomyAppointmentCancellationReasonsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -939,9 +1265,9 @@ func (r *RawClient) GetPhlebotomyAppointmentCancellationReason(
 
 func (r *RawClient) GetPhlebotomyAppointment(
 	ctx context.Context,
-	request *junctiongo.GetPhlebotomyAppointmentLabTestsRequest,
+	request *v3.GetPhlebotomyAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -956,7 +1282,7 @@ func (r *RawClient) GetPhlebotomyAppointment(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -969,13 +1295,13 @@ func (r *RawClient) GetPhlebotomyAppointment(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -984,9 +1310,9 @@ func (r *RawClient) GetPhlebotomyAppointment(
 
 func (r *RawClient) GetAreaInfo(
 	ctx context.Context,
-	request *junctiongo.GetAreaInfoLabTestsRequest,
+	request *v3.GetAreaInfoLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.AreaInfo], error) {
+) (*core.Response[*v3.AreaInfo], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1005,7 +1331,7 @@ func (r *RawClient) GetAreaInfo(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.AreaInfo
+	var response *v3.AreaInfo
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1018,13 +1344,13 @@ func (r *RawClient) GetAreaInfo(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.AreaInfo]{
+	return &core.Response[*v3.AreaInfo]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1033,9 +1359,9 @@ func (r *RawClient) GetAreaInfo(
 
 func (r *RawClient) GetPscInfo(
 	ctx context.Context,
-	request *junctiongo.GetPscInfoLabTestsRequest,
+	request *v3.GetPscInfoLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PscInfo], error) {
+) (*core.Response[*v3.PscInfo], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1054,7 +1380,7 @@ func (r *RawClient) GetPscInfo(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.PscInfo
+	var response *v3.PscInfo
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1067,13 +1393,13 @@ func (r *RawClient) GetPscInfo(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PscInfo]{
+	return &core.Response[*v3.PscInfo]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1082,9 +1408,9 @@ func (r *RawClient) GetPscInfo(
 
 func (r *RawClient) GetOrderPscInfo(
 	ctx context.Context,
-	request *junctiongo.GetOrderPscInfoLabTestsRequest,
+	request *v3.GetOrderPscInfoLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PscInfo], error) {
+) (*core.Response[*v3.PscInfo], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1106,7 +1432,7 @@ func (r *RawClient) GetOrderPscInfo(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.PscInfo
+	var response *v3.PscInfo
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1119,13 +1445,13 @@ func (r *RawClient) GetOrderPscInfo(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PscInfo]{
+	return &core.Response[*v3.PscInfo]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1134,7 +1460,7 @@ func (r *RawClient) GetOrderPscInfo(
 
 func (r *RawClient) GetResultPdf(
 	ctx context.Context,
-	request *junctiongo.GetResultPdfLabTestsRequest,
+	request *v3.GetResultPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -1164,7 +1490,7 @@ func (r *RawClient) GetResultPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -1177,11 +1503,56 @@ func (r *RawClient) GetResultPdf(
 	}, nil
 }
 
+func (r *RawClient) CreateResultUrl(
+	ctx context.Context,
+	request *v3.CreateResultUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/create_result_url",
+		request.OrderId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetResultMetadata(
 	ctx context.Context,
-	request *junctiongo.GetResultMetadataLabTestsRequest,
+	request *v3.GetResultMetadataLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.LabResultsMetadata], error) {
+) (*core.Response[*v3.LabResultsMetadata], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1196,7 +1567,7 @@ func (r *RawClient) GetResultMetadata(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.LabResultsMetadata
+	var response *v3.LabResultsMetadata
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1209,13 +1580,13 @@ func (r *RawClient) GetResultMetadata(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.LabResultsMetadata]{
+	return &core.Response[*v3.LabResultsMetadata]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1224,9 +1595,9 @@ func (r *RawClient) GetResultMetadata(
 
 func (r *RawClient) GetResultRaw(
 	ctx context.Context,
-	request *junctiongo.GetResultRawLabTestsRequest,
+	request *v3.GetResultRawLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.LabResultsRaw], error) {
+) (*core.Response[*v3.LabResultsRaw], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1241,7 +1612,7 @@ func (r *RawClient) GetResultRaw(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.LabResultsRaw
+	var response *v3.LabResultsRaw
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1254,13 +1625,58 @@ func (r *RawClient) GetResultRaw(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.LabResultsRaw]{
+	return &core.Response[*v3.LabResultsRaw]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetClinicalReport(
+	ctx context.Context,
+	request *v3.GetClinicalReportLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.GetOrderClinicalReportResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/clinical_report",
+		request.OrderId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.GetOrderClinicalReportResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.GetOrderClinicalReportResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1269,7 +1685,7 @@ func (r *RawClient) GetResultRaw(
 
 func (r *RawClient) GetLabelsPdf(
 	ctx context.Context,
-	request *junctiongo.GetLabelsPdfLabTestsRequest,
+	request *v3.GetLabelsPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -1306,7 +1722,7 @@ func (r *RawClient) GetLabelsPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -1319,11 +1735,63 @@ func (r *RawClient) GetLabelsPdf(
 	}, nil
 }
 
+func (r *RawClient) CreateOrderLabelsUrl(
+	ctx context.Context,
+	request *v3.CreateOrderLabelsUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/create_labels_url",
+		request.OrderId,
+	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetPscAppointmentAvailability(
 	ctx context.Context,
-	request *junctiongo.GetPscAppointmentAvailabilityLabTestsRequest,
+	request *v3.GetPscAppointmentAvailabilityLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.AppointmentAvailabilitySlots], error) {
+) (*core.Response[*v3.AppointmentAvailabilitySlots], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1342,7 +1810,7 @@ func (r *RawClient) GetPscAppointmentAvailability(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.AppointmentAvailabilitySlots
+	var response *v3.AppointmentAvailabilitySlots
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1355,13 +1823,13 @@ func (r *RawClient) GetPscAppointmentAvailability(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.AppointmentAvailabilitySlots]{
+	return &core.Response[*v3.AppointmentAvailabilitySlots]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1370,9 +1838,9 @@ func (r *RawClient) GetPscAppointmentAvailability(
 
 func (r *RawClient) BookPscAppointment(
 	ctx context.Context,
-	request *junctiongo.BookPscAppointmentLabTestsRequest,
+	request *v3.BookPscAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1394,7 +1862,7 @@ func (r *RawClient) BookPscAppointment(
 		headers.Add("x-idempotency-error", *request.IdempotencyError)
 	}
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1408,13 +1876,13 @@ func (r *RawClient) BookPscAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1423,9 +1891,9 @@ func (r *RawClient) BookPscAppointment(
 
 func (r *RawClient) ReschedulePscAppointment(
 	ctx context.Context,
-	request *junctiongo.ReschedulePscAppointmentLabTestsRequest,
+	request *v3.ReschedulePscAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1441,7 +1909,7 @@ func (r *RawClient) ReschedulePscAppointment(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1455,13 +1923,13 @@ func (r *RawClient) ReschedulePscAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1470,9 +1938,9 @@ func (r *RawClient) ReschedulePscAppointment(
 
 func (r *RawClient) CancelPscAppointment(
 	ctx context.Context,
-	request *junctiongo.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest,
+	request *v3.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1488,7 +1956,7 @@ func (r *RawClient) CancelPscAppointment(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1502,13 +1970,13 @@ func (r *RawClient) CancelPscAppointment(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1518,7 +1986,7 @@ func (r *RawClient) CancelPscAppointment(
 func (r *RawClient) GetPscAppointmentCancellationReason(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingAppointmentCancellationReason], error) {
+) (*core.Response[[]*v3.ClientFacingAppointmentCancellationReason], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1530,7 +1998,7 @@ func (r *RawClient) GetPscAppointmentCancellationReason(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingAppointmentCancellationReason
+	var response []*v3.ClientFacingAppointmentCancellationReason
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1548,7 +2016,7 @@ func (r *RawClient) GetPscAppointmentCancellationReason(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingAppointmentCancellationReason]{
+	return &core.Response[[]*v3.ClientFacingAppointmentCancellationReason]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1557,9 +2025,9 @@ func (r *RawClient) GetPscAppointmentCancellationReason(
 
 func (r *RawClient) GetPscAppointment(
 	ctx context.Context,
-	request *junctiongo.GetPscAppointmentLabTestsRequest,
+	request *v3.GetPscAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingAppointment], error) {
+) (*core.Response[*v3.ClientFacingAppointment], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1574,7 +2042,7 @@ func (r *RawClient) GetPscAppointment(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingAppointment
+	var response *v3.ClientFacingAppointment
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1587,13 +2055,13 @@ func (r *RawClient) GetPscAppointment(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingAppointment]{
+	return &core.Response[*v3.ClientFacingAppointment]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1602,9 +2070,9 @@ func (r *RawClient) GetPscAppointment(
 
 func (r *RawClient) GetOrderTracking(
 	ctx context.Context,
-	request *junctiongo.GetOrderTrackingLabTestsRequest,
+	request *v3.GetOrderTrackingLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.OrderTracking], error) {
+) (*core.Response[*v3.OrderTracking], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1619,7 +2087,7 @@ func (r *RawClient) GetOrderTracking(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.OrderTracking
+	var response *v3.OrderTracking
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1632,13 +2100,65 @@ func (r *RawClient) GetOrderTracking(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.OrderTracking]{
+	return &core.Response[*v3.OrderTracking]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetOrderCommunications(
+	ctx context.Context,
+	request *v3.GetOrderCommunicationsLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.GetOrderCommunicationsResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/communication",
+		request.OrderId,
+	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.GetOrderCommunicationsResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.GetOrderCommunicationsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1647,7 +2167,7 @@ func (r *RawClient) GetOrderTracking(
 
 func (r *RawClient) GetOrderCollectionInstructionPdf(
 	ctx context.Context,
-	request *junctiongo.GetOrderCollectionInstructionPdfLabTestsRequest,
+	request *v3.GetOrderCollectionInstructionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -1677,7 +2197,7 @@ func (r *RawClient) GetOrderCollectionInstructionPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -1690,9 +2210,54 @@ func (r *RawClient) GetOrderCollectionInstructionPdf(
 	}, nil
 }
 
+func (r *RawClient) CreateOrderCollectionInstructionUrl(
+	ctx context.Context,
+	request *v3.CreateOrderCollectionInstructionUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/create_collection_instruction_url",
+		request.OrderId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetOrderRequistionPdf(
 	ctx context.Context,
-	request *junctiongo.GetOrderRequistionPdfLabTestsRequest,
+	request *v3.GetOrderRequistionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -1722,7 +2287,7 @@ func (r *RawClient) GetOrderRequistionPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -1735,9 +2300,54 @@ func (r *RawClient) GetOrderRequistionPdf(
 	}, nil
 }
 
+func (r *RawClient) CreateOrderRequisitionUrl(
+	ctx context.Context,
+	request *v3.CreateOrderRequisitionUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/create_requisition_url",
+		request.OrderId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetOrderAbnPdf(
 	ctx context.Context,
-	request *junctiongo.GetOrderAbnPdfLabTestsRequest,
+	request *v3.GetOrderAbnPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -1767,7 +2377,7 @@ func (r *RawClient) GetOrderAbnPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -1780,11 +2390,56 @@ func (r *RawClient) GetOrderAbnPdf(
 	}, nil
 }
 
+func (r *RawClient) CreateOrderAbnUrl(
+	ctx context.Context,
+	request *v3.CreateOrderAbnUrlLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order/%v/create_abn_url",
+		request.OrderId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetOrder(
 	ctx context.Context,
-	request *junctiongo.GetOrderLabTestsRequest,
+	request *v3.GetOrderLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingOrder], error) {
+) (*core.Response[*v3.ClientFacingOrder], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1799,7 +2454,7 @@ func (r *RawClient) GetOrder(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingOrder
+	var response *v3.ClientFacingOrder
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1812,13 +2467,13 @@ func (r *RawClient) GetOrder(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingOrder]{
+	return &core.Response[*v3.ClientFacingOrder]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1827,9 +2482,9 @@ func (r *RawClient) GetOrder(
 
 func (r *RawClient) UpdateOrder(
 	ctx context.Context,
-	request *junctiongo.UpdateOrderBody,
+	request *v3.UpdateOrderBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PostOrderResponse], error) {
+) (*core.Response[*v3.PostOrderResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1845,7 +2500,7 @@ func (r *RawClient) UpdateOrder(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.PostOrderResponse
+	var response *v3.PostOrderResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1859,13 +2514,13 @@ func (r *RawClient) UpdateOrder(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PostOrderResponse]{
+	return &core.Response[*v3.PostOrderResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1874,9 +2529,9 @@ func (r *RawClient) UpdateOrder(
 
 func (r *RawClient) CreateOrder(
 	ctx context.Context,
-	request *junctiongo.CreateOrderRequestCompatible,
+	request *v3.CreateOrderRequestCompatible,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PostOrderResponse], error) {
+) (*core.Response[*v3.PostOrderResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1895,7 +2550,7 @@ func (r *RawClient) CreateOrder(
 		headers.Add("X-Idempotency-Error", *request.IdempotencyError)
 	}
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.PostOrderResponse
+	var response *v3.PostOrderResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1909,13 +2564,13 @@ func (r *RawClient) CreateOrder(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PostOrderResponse]{
+	return &core.Response[*v3.PostOrderResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1924,9 +2579,9 @@ func (r *RawClient) CreateOrder(
 
 func (r *RawClient) ImportOrder(
 	ctx context.Context,
-	request *junctiongo.ImportOrderBody,
+	request *v3.ImportOrderBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PostOrderResponse], error) {
+) (*core.Response[*v3.PostOrderResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1939,7 +2594,7 @@ func (r *RawClient) ImportOrder(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.PostOrderResponse
+	var response *v3.PostOrderResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1953,13 +2608,13 @@ func (r *RawClient) ImportOrder(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PostOrderResponse]{
+	return &core.Response[*v3.PostOrderResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1968,9 +2623,9 @@ func (r *RawClient) ImportOrder(
 
 func (r *RawClient) CancelOrder(
 	ctx context.Context,
-	request *junctiongo.CancelOrderLabTestsRequest,
+	request *v3.CancelOrderLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PostOrderResponse], error) {
+) (*core.Response[*v3.PostOrderResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1985,7 +2640,7 @@ func (r *RawClient) CancelOrder(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.PostOrderResponse
+	var response *v3.PostOrderResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1998,13 +2653,13 @@ func (r *RawClient) CancelOrder(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PostOrderResponse]{
+	return &core.Response[*v3.PostOrderResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2013,7 +2668,7 @@ func (r *RawClient) CancelOrder(
 
 func (r *RawClient) SimulateOrderProcess(
 	ctx context.Context,
-	request *junctiongo.SimulateOrderProcessLabTestsRequest,
+	request *v3.SimulateOrderProcessLabTestsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -2052,7 +2707,7 @@ func (r *RawClient) SimulateOrderProcess(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -2067,9 +2722,9 @@ func (r *RawClient) SimulateOrderProcess(
 
 func (r *RawClient) UpdateOnSiteCollectionOrderDrawCompleted(
 	ctx context.Context,
-	request *junctiongo.UpdateOnSiteCollectionOrderDrawCompletedLabTestsRequest,
+	request *v3.UpdateOnSiteCollectionOrderDrawCompletedLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PostOrderResponse], error) {
+) (*core.Response[*v3.PostOrderResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2084,7 +2739,7 @@ func (r *RawClient) UpdateOnSiteCollectionOrderDrawCompleted(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.PostOrderResponse
+	var response *v3.PostOrderResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2097,13 +2752,62 @@ func (r *RawClient) UpdateOnSiteCollectionOrderDrawCompleted(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PostOrderResponse]{
+	return &core.Response[*v3.PostOrderResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ListUnmatchedResultPhysicians(
+	ctx context.Context,
+	request *v3.ListUnmatchedResultPhysiciansLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.ListUnmatchedResultPhysiciansResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := baseURL + "/v3/unmatched_result_physician"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.ListUnmatchedResultPhysiciansResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.ListUnmatchedResultPhysiciansResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2113,7 +2817,7 @@ func (r *RawClient) UpdateOnSiteCollectionOrderDrawCompleted(
 func (r *RawClient) ListUnmatchedResultTestCases(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ListUnmatchedResultTestCasesResponse], error) {
+) (*core.Response[*v3.ListUnmatchedResultTestCasesResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2125,7 +2829,7 @@ func (r *RawClient) ListUnmatchedResultTestCases(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ListUnmatchedResultTestCasesResponse
+	var response *v3.ListUnmatchedResultTestCasesResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2143,7 +2847,7 @@ func (r *RawClient) ListUnmatchedResultTestCases(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ListUnmatchedResultTestCasesResponse]{
+	return &core.Response[*v3.ListUnmatchedResultTestCasesResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2152,9 +2856,9 @@ func (r *RawClient) ListUnmatchedResultTestCases(
 
 func (r *RawClient) CreateUnmatchedResultTest(
 	ctx context.Context,
-	request *junctiongo.CreateUnmatchedResultTestBody,
+	request *v3.CreateUnmatchedResultTestBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.CreateUnmatchedResultTestResponse], error) {
+) (*core.Response[*v3.CreateUnmatchedResultTestResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2168,7 +2872,7 @@ func (r *RawClient) CreateUnmatchedResultTest(
 	)
 	headers.Add("X-Idempotency-Key", request.IdempotencyKey)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.CreateUnmatchedResultTestResponse
+	var response *v3.CreateUnmatchedResultTestResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2182,13 +2886,13 @@ func (r *RawClient) CreateUnmatchedResultTest(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.CreateUnmatchedResultTestResponse]{
+	return &core.Response[*v3.CreateUnmatchedResultTestResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2197,9 +2901,9 @@ func (r *RawClient) CreateUnmatchedResultTest(
 
 func (r *RawClient) GetUnmatchedResultTest(
 	ctx context.Context,
-	request *junctiongo.GetUnmatchedResultTestLabTestsRequest,
+	request *v3.GetUnmatchedResultTestLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetUnmatchedResultTestResponse], error) {
+) (*core.Response[*v3.GetUnmatchedResultTestResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2214,7 +2918,7 @@ func (r *RawClient) GetUnmatchedResultTest(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.GetUnmatchedResultTestResponse
+	var response *v3.GetUnmatchedResultTestResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2227,13 +2931,13 @@ func (r *RawClient) GetUnmatchedResultTest(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetUnmatchedResultTestResponse]{
+	return &core.Response[*v3.GetUnmatchedResultTestResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2242,9 +2946,9 @@ func (r *RawClient) GetUnmatchedResultTest(
 
 func (r *RawClient) ListUnmatchedResults(
 	ctx context.Context,
-	request *junctiongo.ListUnmatchedResultsLabTestsRequest,
+	request *v3.ListUnmatchedResultsLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ListUnmatchedResultResponse], error) {
+) (*core.Response[*v3.ListUnmatchedResultResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2263,7 +2967,7 @@ func (r *RawClient) ListUnmatchedResults(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ListUnmatchedResultResponse
+	var response *v3.ListUnmatchedResultResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2276,13 +2980,13 @@ func (r *RawClient) ListUnmatchedResults(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ListUnmatchedResultResponse]{
+	return &core.Response[*v3.ListUnmatchedResultResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2291,9 +2995,9 @@ func (r *RawClient) ListUnmatchedResults(
 
 func (r *RawClient) GetUnmatchedResult(
 	ctx context.Context,
-	request *junctiongo.GetUnmatchedResultLabTestsRequest,
+	request *v3.GetUnmatchedResultLabTestsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetUnmatchedResultResponse], error) {
+) (*core.Response[*v3.UnmatchedResult], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2308,7 +3012,7 @@ func (r *RawClient) GetUnmatchedResult(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.GetUnmatchedResultResponse
+	var response *v3.UnmatchedResult
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2321,13 +3025,13 @@ func (r *RawClient) GetUnmatchedResult(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetUnmatchedResultResponse]{
+	return &core.Response[*v3.UnmatchedResult]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2336,9 +3040,9 @@ func (r *RawClient) GetUnmatchedResult(
 
 func (r *RawClient) AcceptUnmatchedResult(
 	ctx context.Context,
-	request *junctiongo.AcceptUnmatchedResultBody,
+	request *v3.AcceptUnmatchedResultBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingOrder], error) {
+) (*core.Response[*v3.ClientFacingOrder], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2354,7 +3058,7 @@ func (r *RawClient) AcceptUnmatchedResult(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingOrder
+	var response *v3.ClientFacingOrder
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2368,13 +3072,13 @@ func (r *RawClient) AcceptUnmatchedResult(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingOrder]{
+	return &core.Response[*v3.ClientFacingOrder]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2383,9 +3087,9 @@ func (r *RawClient) AcceptUnmatchedResult(
 
 func (r *RawClient) ResolveUnmatchedResult(
 	ctx context.Context,
-	request *junctiongo.ResolveUnmatchedResultBody,
+	request *v3.ResolveUnmatchedResultBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UnmatchedResult], error) {
+) (*core.Response[*v3.UnmatchedResult], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2401,7 +3105,7 @@ func (r *RawClient) ResolveUnmatchedResult(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.UnmatchedResult
+	var response *v3.UnmatchedResult
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2415,13 +3119,112 @@ func (r *RawClient) ResolveUnmatchedResult(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UnmatchedResult]{
+	return &core.Response[*v3.UnmatchedResult]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ListUnmatchedResultUpdates(
+	ctx context.Context,
+	request *v3.ListUnmatchedResultUpdatesLabTestsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.ListUnmatchedResultUpdatesResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/unmatched_result/%v/update",
+		request.RawResultId,
+	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.ListUnmatchedResultUpdatesResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.ListUnmatchedResultUpdatesResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CreateUnmatchedResultUpdate(
+	ctx context.Context,
+	request *v3.CreateUnmatchedResultUpdateBody,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.UnmatchedResult], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/unmatched_result/%v/update",
+		request.RawResultId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *v3.UnmatchedResult
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.UnmatchedResult]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2430,9 +3233,9 @@ func (r *RawClient) ResolveUnmatchedResult(
 
 func (r *RawClient) ValidateIcdCodes(
 	ctx context.Context,
-	request *junctiongo.ValidateIcdCodesBody,
+	request *v3.ValidateIcdCodesBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ValidateIcdCodesResponse], error) {
+) (*core.Response[*v3.ValidateIcdCodesResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2445,7 +3248,7 @@ func (r *RawClient) ValidateIcdCodes(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ValidateIcdCodesResponse
+	var response *v3.ValidateIcdCodesResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2459,13 +3262,13 @@ func (r *RawClient) ValidateIcdCodes(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ValidateIcdCodesResponse]{
+	return &core.Response[*v3.ValidateIcdCodesResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

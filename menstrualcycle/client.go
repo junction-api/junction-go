@@ -5,10 +5,10 @@ package menstrualcycle
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetMenstrualCycleRequest,
+	request *v3.GetMenstrualCycleRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.MenstrualCycleResponse, error) {
+) (*v3.MenstrualCycleResponse, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,

@@ -5,10 +5,10 @@ package compendium
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) Search(
 	ctx context.Context,
-	request *junctiongo.SearchCompendiumBody,
+	request *v3.SearchCompendiumBody,
 	opts ...option.RequestOption,
-) (*junctiongo.SearchCompendiumResponse, error) {
+) (*v3.SearchCompendiumResponse, error) {
 	response, err := c.WithRawResponse.Search(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) Search(
 
 func (c *Client) Convert(
 	ctx context.Context,
-	request *junctiongo.ConvertCompendiumBody,
+	request *v3.ConvertCompendiumBody,
 	opts ...option.RequestOption,
-) (*junctiongo.ConvertCompendiumResponse, error) {
+) (*v3.ConvertCompendiumResponse, error) {
 	response, err := c.WithRawResponse.Convert(
 		ctx,
 		request,
@@ -68,9 +68,9 @@ func (c *Client) Convert(
 
 func (c *Client) SearchOrderableTests(
 	ctx context.Context,
-	request *junctiongo.SearchOrderableTestsBody,
+	request *v3.SearchOrderableTestsBody,
 	opts ...option.RequestOption,
-) (*junctiongo.SearchOrderableTestsResponse, error) {
+) (*v3.SearchOrderableTestsResponse, error) {
 	response, err := c.WithRawResponse.SearchOrderableTests(
 		ctx,
 		request,

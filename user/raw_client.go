@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) GetAll(
 	ctx context.Context,
-	request *junctiongo.GetAllUserRequest,
+	request *v3.GetAllUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.PaginatedUsersResponse], error) {
+) (*core.Response[*v3.PaginatedUsersResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -55,7 +55,7 @@ func (r *RawClient) GetAll(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.PaginatedUsersResponse
+	var response *v3.PaginatedUsersResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -68,13 +68,13 @@ func (r *RawClient) GetAll(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.PaginatedUsersResponse]{
+	return &core.Response[*v3.PaginatedUsersResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -83,9 +83,9 @@ func (r *RawClient) GetAll(
 
 func (r *RawClient) Create(
 	ctx context.Context,
-	request *junctiongo.UserCreateBody,
+	request *v3.UserCreateBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingUser], error) {
+) (*core.Response[*v3.ClientFacingUser], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -98,7 +98,7 @@ func (r *RawClient) Create(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingUser
+	var response *v3.ClientFacingUser
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -112,13 +112,13 @@ func (r *RawClient) Create(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingUser]{
+	return &core.Response[*v3.ClientFacingUser]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -128,7 +128,7 @@ func (r *RawClient) Create(
 func (r *RawClient) GetTeamMetrics(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.MetricsResult], error) {
+) (*core.Response[*v3.MetricsResult], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -140,7 +140,7 @@ func (r *RawClient) GetTeamMetrics(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.MetricsResult
+	var response *v3.MetricsResult
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -158,7 +158,7 @@ func (r *RawClient) GetTeamMetrics(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.MetricsResult]{
+	return &core.Response[*v3.MetricsResult]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -167,9 +167,9 @@ func (r *RawClient) GetTeamMetrics(
 
 func (r *RawClient) GetConnectedProviders(
 	ctx context.Context,
-	request *junctiongo.GetConnectedProvidersUserRequest,
+	request *v3.GetConnectedProvidersUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[map[string][]*junctiongo.ClientFacingProviderWithStatus], error) {
+) (*core.Response[map[string][]*v3.ClientFacingProviderWithStatus], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -184,7 +184,7 @@ func (r *RawClient) GetConnectedProviders(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response map[string][]*junctiongo.ClientFacingProviderWithStatus
+	var response map[string][]*v3.ClientFacingProviderWithStatus
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -197,13 +197,13 @@ func (r *RawClient) GetConnectedProviders(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[map[string][]*junctiongo.ClientFacingProviderWithStatus]{
+	return &core.Response[map[string][]*v3.ClientFacingProviderWithStatus]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -212,9 +212,9 @@ func (r *RawClient) GetConnectedProviders(
 
 func (r *RawClient) GetLatestUserInfo(
 	ctx context.Context,
-	request *junctiongo.GetLatestUserInfoUserRequest,
+	request *v3.GetLatestUserInfoUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserInfo], error) {
+) (*core.Response[*v3.UserInfo], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -229,7 +229,7 @@ func (r *RawClient) GetLatestUserInfo(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.UserInfo
+	var response *v3.UserInfo
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -242,13 +242,13 @@ func (r *RawClient) GetLatestUserInfo(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserInfo]{
+	return &core.Response[*v3.UserInfo]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -257,9 +257,9 @@ func (r *RawClient) GetLatestUserInfo(
 
 func (r *RawClient) CreateInsurance(
 	ctx context.Context,
-	request *junctiongo.CreateInsuranceRequest,
+	request *v3.CreateInsuranceRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingInsurance], error) {
+) (*core.Response[*v3.ClientFacingInsurance], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -275,7 +275,7 @@ func (r *RawClient) CreateInsurance(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ClientFacingInsurance
+	var response *v3.ClientFacingInsurance
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -289,13 +289,13 @@ func (r *RawClient) CreateInsurance(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingInsurance]{
+	return &core.Response[*v3.ClientFacingInsurance]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -304,9 +304,9 @@ func (r *RawClient) CreateInsurance(
 
 func (r *RawClient) GetLatestInsurance(
 	ctx context.Context,
-	request *junctiongo.GetLatestInsuranceUserRequest,
+	request *v3.GetLatestInsuranceUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingInsurance], error) {
+) (*core.Response[*v3.ClientFacingInsurance], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -328,7 +328,7 @@ func (r *RawClient) GetLatestInsurance(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingInsurance
+	var response *v3.ClientFacingInsurance
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -341,13 +341,13 @@ func (r *RawClient) GetLatestInsurance(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingInsurance]{
+	return &core.Response[*v3.ClientFacingInsurance]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -356,9 +356,9 @@ func (r *RawClient) GetLatestInsurance(
 
 func (r *RawClient) UpsertUserInfo(
 	ctx context.Context,
-	request *junctiongo.UserInfoCreateRequest,
+	request *v3.UserInfoCreateRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserInfo], error) {
+) (*core.Response[*v3.UserInfo], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -374,7 +374,7 @@ func (r *RawClient) UpsertUserInfo(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.UserInfo
+	var response *v3.UserInfo
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -388,13 +388,13 @@ func (r *RawClient) UpsertUserInfo(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserInfo]{
+	return &core.Response[*v3.UserInfo]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -403,9 +403,9 @@ func (r *RawClient) UpsertUserInfo(
 
 func (r *RawClient) GetByClientUserId(
 	ctx context.Context,
-	request *junctiongo.GetByClientUserIdUserRequest,
+	request *v3.GetByClientUserIdUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingUser], error) {
+) (*core.Response[*v3.ClientFacingUser], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -420,7 +420,7 @@ func (r *RawClient) GetByClientUserId(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingUser
+	var response *v3.ClientFacingUser
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -433,13 +433,13 @@ func (r *RawClient) GetByClientUserId(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingUser]{
+	return &core.Response[*v3.ClientFacingUser]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -448,9 +448,9 @@ func (r *RawClient) GetByClientUserId(
 
 func (r *RawClient) DeregisterProvider(
 	ctx context.Context,
-	request *junctiongo.DeregisterProviderUserRequest,
+	request *v3.DeregisterProviderUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserSuccessResponse], error) {
+) (*core.Response[*v3.UserSuccessResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -466,7 +466,7 @@ func (r *RawClient) DeregisterProvider(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.UserSuccessResponse
+	var response *v3.UserSuccessResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -479,13 +479,13 @@ func (r *RawClient) DeregisterProvider(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserSuccessResponse]{
+	return &core.Response[*v3.UserSuccessResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -494,9 +494,9 @@ func (r *RawClient) DeregisterProvider(
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *junctiongo.GetUserRequest,
+	request *v3.GetUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingUser], error) {
+) (*core.Response[*v3.ClientFacingUser], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -511,7 +511,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingUser
+	var response *v3.ClientFacingUser
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -524,13 +524,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingUser]{
+	return &core.Response[*v3.ClientFacingUser]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -539,9 +539,9 @@ func (r *RawClient) Get(
 
 func (r *RawClient) Delete(
 	ctx context.Context,
-	request *junctiongo.DeleteUserRequest,
+	request *v3.DeleteUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserSuccessResponse], error) {
+) (*core.Response[*v3.UserSuccessResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -556,7 +556,7 @@ func (r *RawClient) Delete(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.UserSuccessResponse
+	var response *v3.UserSuccessResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -569,13 +569,13 @@ func (r *RawClient) Delete(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserSuccessResponse]{
+	return &core.Response[*v3.UserSuccessResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -584,7 +584,7 @@ func (r *RawClient) Delete(
 
 func (r *RawClient) Patch(
 	ctx context.Context,
-	request *junctiongo.UserPatchBody,
+	request *v3.UserPatchBody,
 	opts ...option.RequestOption,
 ) (*core.Response[any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -614,7 +614,7 @@ func (r *RawClient) Patch(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Request:         request,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -629,9 +629,9 @@ func (r *RawClient) Patch(
 
 func (r *RawClient) UndoDelete(
 	ctx context.Context,
-	request *junctiongo.UndoDeleteUserRequest,
+	request *v3.UndoDeleteUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserSuccessResponse], error) {
+) (*core.Response[*v3.UserSuccessResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -650,7 +650,7 @@ func (r *RawClient) UndoDelete(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.UserSuccessResponse
+	var response *v3.UserSuccessResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -663,13 +663,13 @@ func (r *RawClient) UndoDelete(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserSuccessResponse]{
+	return &core.Response[*v3.UserSuccessResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -678,9 +678,9 @@ func (r *RawClient) UndoDelete(
 
 func (r *RawClient) Refresh(
 	ctx context.Context,
-	request *junctiongo.RefreshUserRequest,
+	request *v3.RefreshUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserRefreshSuccessResponse], error) {
+) (*core.Response[*v3.UserRefreshSuccessResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -702,7 +702,7 @@ func (r *RawClient) Refresh(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.UserRefreshSuccessResponse
+	var response *v3.UserRefreshSuccessResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -715,13 +715,13 @@ func (r *RawClient) Refresh(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserRefreshSuccessResponse]{
+	return &core.Response[*v3.UserRefreshSuccessResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -730,9 +730,9 @@ func (r *RawClient) Refresh(
 
 func (r *RawClient) GetDevices(
 	ctx context.Context,
-	request *junctiongo.GetDevicesUserRequest,
+	request *v3.GetDevicesUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingDevice], error) {
+) (*core.Response[[]*v3.ClientFacingDevice], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -747,7 +747,7 @@ func (r *RawClient) GetDevices(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingDevice
+	var response []*v3.ClientFacingDevice
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -760,13 +760,13 @@ func (r *RawClient) GetDevices(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingDevice]{
+	return &core.Response[[]*v3.ClientFacingDevice]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -775,9 +775,9 @@ func (r *RawClient) GetDevices(
 
 func (r *RawClient) GetDevice(
 	ctx context.Context,
-	request *junctiongo.GetDeviceUserRequest,
+	request *v3.GetDeviceUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingDevice], error) {
+) (*core.Response[*v3.ClientFacingDevice], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -793,7 +793,7 @@ func (r *RawClient) GetDevice(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingDevice
+	var response *v3.ClientFacingDevice
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -806,13 +806,13 @@ func (r *RawClient) GetDevice(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingDevice]{
+	return &core.Response[*v3.ClientFacingDevice]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -821,9 +821,9 @@ func (r *RawClient) GetDevice(
 
 func (r *RawClient) GetUserSignInToken(
 	ctx context.Context,
-	request *junctiongo.GetUserSignInTokenUserRequest,
+	request *v3.GetUserSignInTokenUserRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.UserSignInTokenResponse], error) {
+) (*core.Response[*v3.UserSignInTokenResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -838,7 +838,7 @@ func (r *RawClient) GetUserSignInToken(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.UserSignInTokenResponse
+	var response *v3.UserSignInTokenResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -851,13 +851,13 @@ func (r *RawClient) GetUserSignInToken(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.UserSignInTokenResponse]{
+	return &core.Response[*v3.UserSignInTokenResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -866,9 +866,9 @@ func (r *RawClient) GetUserSignInToken(
 
 func (r *RawClient) CreatePortalUrl(
 	ctx context.Context,
-	request *junctiongo.CreateUserPortalUrlBody,
+	request *v3.CreateUserPortalUrlBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.CreateUserPortalUrlResponse], error) {
+) (*core.Response[*v3.CreateUserPortalUrlResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -884,7 +884,7 @@ func (r *RawClient) CreatePortalUrl(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.CreateUserPortalUrlResponse
+	var response *v3.CreateUserPortalUrlResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -898,13 +898,13 @@ func (r *RawClient) CreatePortalUrl(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.CreateUserPortalUrlResponse]{
+	return &core.Response[*v3.CreateUserPortalUrlResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

@@ -51,6 +51,14 @@ func TestSettersUserCreateBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetPreferredLanguage", func(t *testing.T) {
+		obj := &UserCreateBody{}
+		var fernTestValuePreferredLanguage *PreferredLanguage
+		obj.SetPreferredLanguage(fernTestValuePreferredLanguage)
+		assert.Equal(t, fernTestValuePreferredLanguage, obj.PreferredLanguage)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitUserCreateBody(t *testing.T) {
@@ -186,6 +194,37 @@ func TestSettersMarkExplicitUserCreateBody(t *testing.T) {
 
 		// Act
 		obj.SetIngestionEnd(fernTestValueIngestionEnd)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetPreferredLanguage_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &UserCreateBody{}
+		var fernTestValuePreferredLanguage *PreferredLanguage
+
+		// Act
+		obj.SetPreferredLanguage(fernTestValuePreferredLanguage)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -1352,6 +1391,14 @@ func TestSettersUserPatchBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetPreferredLanguage", func(t *testing.T) {
+		obj := &UserPatchBody{}
+		var fernTestValuePreferredLanguage *PreferredLanguage
+		obj.SetPreferredLanguage(fernTestValuePreferredLanguage)
+		assert.Equal(t, fernTestValuePreferredLanguage, obj.PreferredLanguage)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitUserPatchBody(t *testing.T) {
@@ -1518,6 +1565,37 @@ func TestSettersMarkExplicitUserPatchBody(t *testing.T) {
 
 		// Act
 		obj.SetClientUserId(fernTestValueClientUserId)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetPreferredLanguage_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &UserPatchBody{}
+		var fernTestValuePreferredLanguage *PreferredLanguage
+
+		// Act
+		obj.SetPreferredLanguage(fernTestValuePreferredLanguage)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -8917,6 +8995,13 @@ func TestEnumClientFacingConnectionErrorDetailsErrorType(t *testing.T) {
 		val, err := NewClientFacingConnectionErrorDetailsErrorTypeFromString("provider_password_expired")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, ClientFacingConnectionErrorDetailsErrorType("provider_password_expired"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_provider_subscription_required", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewClientFacingConnectionErrorDetailsErrorTypeFromString("provider_subscription_required")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ClientFacingConnectionErrorDetailsErrorType("provider_subscription_required"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_unknown", func(t *testing.T) {

@@ -5,10 +5,10 @@ package introspect
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) GetUserResources(
 	ctx context.Context,
-	request *junctiongo.GetUserResourcesIntrospectRequest,
+	request *v3.GetUserResourcesIntrospectRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.UserResourcesResponse, error) {
+) (*v3.UserResourcesResponse, error) {
 	response, err := c.WithRawResponse.GetUserResources(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) GetUserResources(
 
 func (c *Client) GetUserHistoricalPulls(
 	ctx context.Context,
-	request *junctiongo.GetUserHistoricalPullsIntrospectRequest,
+	request *v3.GetUserHistoricalPullsIntrospectRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.UserHistoricalPullsResponse, error) {
+) (*v3.UserHistoricalPullsResponse, error) {
 	response, err := c.WithRawResponse.GetUserHistoricalPulls(
 		ctx,
 		request,

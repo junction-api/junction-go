@@ -5,10 +5,10 @@ package sleep
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get sleep summary for user_id
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetSleepRequest,
+	request *v3.GetSleepRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientSleepResponse, error) {
+) (*v3.ClientSleepResponse, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 // Get raw sleep summary for user_id
 func (c *Client) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawSleepRequest,
+	request *v3.GetRawSleepRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.RawSleepResponse, error) {
+) (*v3.RawSleepResponse, error) {
 	response, err := c.WithRawResponse.GetRaw(
 		ctx,
 		request,
@@ -71,9 +71,9 @@ func (c *Client) GetRaw(
 // Get Sleep stream for a user_id
 func (c *Client) GetStreamBySleepId(
 	ctx context.Context,
-	request *junctiongo.GetStreamBySleepIdSleepRequest,
+	request *v3.GetStreamBySleepIdSleepRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientFacingSleepStream, error) {
+) (*v3.ClientFacingSleepStream, error) {
 	response, err := c.WithRawResponse.GetStreamBySleepId(
 		ctx,
 		request,

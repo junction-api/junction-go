@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) SearchGetPayorInfo(
 	ctx context.Context,
-	request *junctiongo.SearchGetPayorInfoInsuranceRequest,
+	request *v3.SearchGetPayorInfoInsuranceRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingPayorSearchResponse], error) {
+) (*core.Response[[]*v3.ClientFacingPayorSearchResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -55,7 +55,7 @@ func (r *RawClient) SearchGetPayorInfo(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingPayorSearchResponse
+	var response []*v3.ClientFacingPayorSearchResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -68,13 +68,13 @@ func (r *RawClient) SearchGetPayorInfo(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingPayorSearchResponse]{
+	return &core.Response[[]*v3.ClientFacingPayorSearchResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -83,9 +83,9 @@ func (r *RawClient) SearchGetPayorInfo(
 
 func (r *RawClient) SearchPayorInfo(
 	ctx context.Context,
-	request *junctiongo.PayorSearchRequest,
+	request *v3.PayorSearchRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingPayorSearchResponseDeprecated], error) {
+) (*core.Response[[]*v3.ClientFacingPayorSearchResponseDeprecated], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -98,7 +98,7 @@ func (r *RawClient) SearchPayorInfo(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response []*junctiongo.ClientFacingPayorSearchResponseDeprecated
+	var response []*v3.ClientFacingPayorSearchResponseDeprecated
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -112,13 +112,13 @@ func (r *RawClient) SearchPayorInfo(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingPayorSearchResponseDeprecated]{
+	return &core.Response[[]*v3.ClientFacingPayorSearchResponseDeprecated]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -127,9 +127,9 @@ func (r *RawClient) SearchPayorInfo(
 
 func (r *RawClient) SearchDiagnosis(
 	ctx context.Context,
-	request *junctiongo.SearchDiagnosisInsuranceRequest,
+	request *v3.SearchDiagnosisInsuranceRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingDiagnosisInformation], error) {
+) (*core.Response[[]*v3.ClientFacingDiagnosisInformation], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -148,7 +148,7 @@ func (r *RawClient) SearchDiagnosis(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingDiagnosisInformation
+	var response []*v3.ClientFacingDiagnosisInformation
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -161,13 +161,13 @@ func (r *RawClient) SearchDiagnosis(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingDiagnosisInformation]{
+	return &core.Response[[]*v3.ClientFacingDiagnosisInformation]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
