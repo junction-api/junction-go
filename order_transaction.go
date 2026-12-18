@@ -5,10 +5,35 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 	time "time"
 )
+
+var (
+	createTransactionResultUrlOrderTransactionRequestFieldTransactionId = big.NewInt(1 << 0)
+)
+
+type CreateTransactionResultUrlOrderTransactionRequest struct {
+	TransactionId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateTransactionResultUrlOrderTransactionRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetTransactionId sets the TransactionId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateTransactionResultUrlOrderTransactionRequest) SetTransactionId(transactionId string) {
+	c.TransactionId = transactionId
+	c.require(createTransactionResultUrlOrderTransactionRequestFieldTransactionId)
+}
 
 var (
 	getTransactionOrderTransactionRequestFieldTransactionId = big.NewInt(1 << 0)

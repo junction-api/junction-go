@@ -5,10 +5,10 @@ package team
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get team.
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetTeamRequest,
+	request *v3.GetTeamRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientFacingTeam, error) {
+) (*v3.ClientFacingTeam, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 // Search team users by user_id
 func (c *Client) GetUserById(
 	ctx context.Context,
-	request *junctiongo.GetUserByIdTeamRequest,
+	request *v3.GetUserByIdTeamRequest,
 	opts ...option.RequestOption,
-) ([]*junctiongo.ClientFacingUser, error) {
+) ([]*v3.ClientFacingUser, error) {
 	response, err := c.WithRawResponse.GetUserById(
 		ctx,
 		request,
@@ -85,7 +85,7 @@ func (c *Client) GetSvixUrl(
 // GET source priorities.
 func (c *Client) GetSourcePriorities(
 	ctx context.Context,
-	request *junctiongo.GetSourcePrioritiesTeamRequest,
+	request *v3.GetSourcePrioritiesTeamRequest,
 	opts ...option.RequestOption,
 ) ([]map[string]any, error) {
 	response, err := c.WithRawResponse.GetSourcePriorities(
@@ -116,9 +116,9 @@ func (c *Client) UpdateSourcePriorities(
 
 func (c *Client) GetPhysicians(
 	ctx context.Context,
-	request *junctiongo.GetPhysiciansTeamRequest,
+	request *v3.GetPhysiciansTeamRequest,
 	opts ...option.RequestOption,
-) ([]*junctiongo.ClientFacingPhysician, error) {
+) ([]*v3.ClientFacingPhysician, error) {
 	response, err := c.WithRawResponse.GetPhysicians(
 		ctx,
 		request,

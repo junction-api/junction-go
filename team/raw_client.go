@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *junctiongo.GetTeamRequest,
+	request *v3.GetTeamRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingTeam], error) {
+) (*core.Response[*v3.ClientFacingTeam], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -51,7 +51,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingTeam
+	var response *v3.ClientFacingTeam
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -64,13 +64,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingTeam]{
+	return &core.Response[*v3.ClientFacingTeam]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -79,9 +79,9 @@ func (r *RawClient) Get(
 
 func (r *RawClient) GetUserById(
 	ctx context.Context,
-	request *junctiongo.GetUserByIdTeamRequest,
+	request *v3.GetUserByIdTeamRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingUser], error) {
+) (*core.Response[[]*v3.ClientFacingUser], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -100,7 +100,7 @@ func (r *RawClient) GetUserById(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingUser
+	var response []*v3.ClientFacingUser
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -113,13 +113,13 @@ func (r *RawClient) GetUserById(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingUser]{
+	return &core.Response[[]*v3.ClientFacingUser]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -168,7 +168,7 @@ func (r *RawClient) GetSvixUrl(
 
 func (r *RawClient) GetSourcePriorities(
 	ctx context.Context,
-	request *junctiongo.GetSourcePrioritiesTeamRequest,
+	request *v3.GetSourcePrioritiesTeamRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[[]map[string]any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -202,7 +202,7 @@ func (r *RawClient) GetSourcePriorities(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -257,9 +257,9 @@ func (r *RawClient) UpdateSourcePriorities(
 
 func (r *RawClient) GetPhysicians(
 	ctx context.Context,
-	request *junctiongo.GetPhysiciansTeamRequest,
+	request *v3.GetPhysiciansTeamRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.ClientFacingPhysician], error) {
+) (*core.Response[[]*v3.ClientFacingPhysician], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -274,7 +274,7 @@ func (r *RawClient) GetPhysicians(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response []*junctiongo.ClientFacingPhysician
+	var response []*v3.ClientFacingPhysician
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -287,13 +287,13 @@ func (r *RawClient) GetPhysicians(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.ClientFacingPhysician]{
+	return &core.Response[[]*v3.ClientFacingPhysician]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

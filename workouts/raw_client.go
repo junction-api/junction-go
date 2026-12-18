@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *junctiongo.GetWorkoutsRequest,
+	request *v3.GetWorkoutsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientWorkoutResponse], error) {
+) (*core.Response[*v3.ClientWorkoutResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -58,7 +58,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientWorkoutResponse
+	var response *v3.ClientWorkoutResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -71,13 +71,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientWorkoutResponse]{
+	return &core.Response[*v3.ClientWorkoutResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -86,9 +86,9 @@ func (r *RawClient) Get(
 
 func (r *RawClient) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawWorkoutsRequest,
+	request *v3.GetRawWorkoutsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.RawWorkoutResponse], error) {
+) (*core.Response[*v3.RawWorkoutResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -110,7 +110,7 @@ func (r *RawClient) GetRaw(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.RawWorkoutResponse
+	var response *v3.RawWorkoutResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -123,13 +123,13 @@ func (r *RawClient) GetRaw(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.RawWorkoutResponse]{
+	return &core.Response[*v3.RawWorkoutResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -138,9 +138,9 @@ func (r *RawClient) GetRaw(
 
 func (r *RawClient) GetByWorkoutId(
 	ctx context.Context,
-	request *junctiongo.GetByWorkoutIdWorkoutsRequest,
+	request *v3.GetByWorkoutIdWorkoutsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ClientFacingStream], error) {
+) (*core.Response[*v3.ClientFacingStream], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -155,7 +155,7 @@ func (r *RawClient) GetByWorkoutId(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.ClientFacingStream
+	var response *v3.ClientFacingStream
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -168,13 +168,13 @@ func (r *RawClient) GetByWorkoutId(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ClientFacingStream]{
+	return &core.Response[*v3.ClientFacingStream]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

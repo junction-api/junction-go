@@ -5,10 +5,10 @@ package devices
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get Devices for user_id
 func (c *Client) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawDevicesRequest,
+	request *v3.GetRawDevicesRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.RawDevicesResponse, error) {
+) (*v3.RawDevicesResponse, error) {
 	response, err := c.WithRawResponse.GetRaw(
 		ctx,
 		request,

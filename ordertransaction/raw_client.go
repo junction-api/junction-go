@@ -8,10 +8,10 @@ import (
 	io "io"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -36,9 +36,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) GetTransaction(
 	ctx context.Context,
-	request *junctiongo.GetTransactionOrderTransactionRequest,
+	request *v3.GetTransactionOrderTransactionRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.GetOrderTransactionResponse], error) {
+) (*core.Response[*v3.GetOrderTransactionResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -53,7 +53,7 @@ func (r *RawClient) GetTransaction(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.GetOrderTransactionResponse
+	var response *v3.GetOrderTransactionResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -66,13 +66,13 @@ func (r *RawClient) GetTransaction(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.GetOrderTransactionResponse]{
+	return &core.Response[*v3.GetOrderTransactionResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -81,9 +81,9 @@ func (r *RawClient) GetTransaction(
 
 func (r *RawClient) GetTransactionResult(
 	ctx context.Context,
-	request *junctiongo.GetTransactionResultOrderTransactionRequest,
+	request *v3.GetTransactionResultOrderTransactionRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.LabResultsRaw], error) {
+) (*core.Response[*v3.LabResultsRaw], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -98,7 +98,7 @@ func (r *RawClient) GetTransactionResult(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.LabResultsRaw
+	var response *v3.LabResultsRaw
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -111,13 +111,13 @@ func (r *RawClient) GetTransactionResult(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.LabResultsRaw]{
+	return &core.Response[*v3.LabResultsRaw]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -126,7 +126,7 @@ func (r *RawClient) GetTransactionResult(
 
 func (r *RawClient) GetTransactionResultPdf(
 	ctx context.Context,
-	request *junctiongo.GetTransactionResultPdfOrderTransactionRequest,
+	request *v3.GetTransactionResultPdfOrderTransactionRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[io.Reader], error) {
 	options := core.NewRequestOptions(opts...)
@@ -156,13 +156,58 @@ func (r *RawClient) GetTransactionResultPdf(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
 	return &core.Response[io.Reader]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CreateTransactionResultUrl(
+	ctx context.Context,
+	request *v3.CreateTransactionResultUrlOrderTransactionRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*v3.CreateFileUrlResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.us.junction.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v3/order_transaction/%v/create_result_url",
+		request.TransactionId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *v3.CreateFileUrlResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*v3.CreateFileUrlResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
