@@ -23,6 +23,7 @@
 ### Beta
 
 * **Checkout payments** — replaced payment `Method` with `Flow` and moved hosted-checkout URLs and PaymentIntent secrets into a payment handoff. Added patient-experience and shared-payment-token controls, receipt URLs, and appointment and payee details.
+* **Checkout quotes** — replaced quote-level collection and pricing fields with condition-keyed `Variants`; each variant carries its collection method, states, network, lab-service tier, and line items.
 * **Aggregate, lab-report, and bulk-link methods** — regenerated return and request types for the current beta APIs; these changes do not affect the stable-surface SemVer calculation.
 
 
