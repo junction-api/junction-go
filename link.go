@@ -5,7 +5,7 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 	time "time"
 )
@@ -90,7 +90,7 @@ type BulkImportConnectionsBody struct {
 	// When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 	//
 	// Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-	// the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+	// the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
 	WaitForCompletion *bool `json:"wait_for_completion,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -217,7 +217,7 @@ type BulkTriggerHistoricalPullBody struct {
 	// When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 	//
 	// Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-	// the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+	// the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
 	WaitForCompletion *bool `json:"wait_for_completion,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -378,9 +378,9 @@ var (
 )
 
 type DemoConnectionCreationPayload struct {
-	// Vital user ID
+	// Junction user ID
 	UserId string `json:"user_id" url:"-"`
-	// Demo provider. For more information, please check out our docs (https://docs.tryvital.io/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
+	// Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
 	Provider DemoProviders `json:"provider" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -701,30 +701,30 @@ var (
 )
 
 type LinkTokenExchange struct {
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+	// User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 	UserId string `json:"user_id" url:"-"`
 	// ℹ️ This enum is non-exhaustive.
 	Provider    *Providers `json:"provider,omitempty" url:"-"`
 	RedirectUrl *string    `json:"redirect_url,omitempty" url:"-"`
-	// An allowlist of providers dictating what Vital Link Widget should show to the end user.
+	// An allowlist of providers dictating what Junction Link Widget should show to the end user.
 	// If unspecified, all linkable providers are shown.
 	//
-	// This has no effect on programmatic Vital Link API usage.
+	// This has no effect on programmatic Junction Link API usage.
 	FilterOnProviders []Providers `json:"filter_on_providers,omitempty" url:"-"`
-	// By default, Vital Link Widget input forms for password and email providers have in-built error handling.
+	// By default, Junction Link Widget input forms for password and email providers have in-built error handling.
 	//
-	// Specifying `on_error=redirect` disables this Vital Link Widget UI behaviour — it would
+	// Specifying `on_error=redirect` disables this Junction Link Widget UI behaviour — it would
 	// instead redirect to your `redirect_url`, with Link Error parameters injected.
 	//
 	// This has no effect on OAuth providers — they always redirect to your `redirect_url`. This also has
-	// no effect on programmatic Vital Link API usage.
+	// no effect on programmatic Junction Link API usage.
 	OnError *string `json:"on_error,omitempty" url:"-"`
-	// By default, Vital Link Widget closes the window or tab when the user taps the Close button.
+	// By default, Junction Link Widget closes the window or tab when the user taps the Close button.
 	//
 	// Specifying `on_close=redirect` would change the Close button behaviour to redirect to your `redirect_url`
 	// with the `user_cancelled` error specified.
 	//
-	// This has no effect on programmatic Vital Link API usage.
+	// This has no effect on programmatic Junction Link API usage.
 	OnClose *string `json:"on_close,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1358,13 +1358,11 @@ var (
 )
 
 type ConnectionRecipe struct {
-	// Vital User ID. The user must be created ahead of the bulk import operation.
+	// Junction User ID. The user must be created ahead of the bulk import operation.
 	UserId string `json:"user_id" url:"user_id"`
-	// * OAuth 2.0 providers (Fitbit, etc): The latest Access Token.
-	// * OAuth 1.0 providers (Garmin): The Access Token.
+	// The latest OAuth 2.0 Access Token, including for Garmin.
 	AccessToken string `json:"access_token" url:"access_token"`
-	// * OAuth 2.0 providers (Fitbit, etc): The latest Refresh Token.
-	// * OAuth 1.0 providers (Garmin): The Token Secret.
+	// The latest OAuth 2.0 Refresh Token, including for Garmin.
 	RefreshToken string `json:"refresh_token" url:"refresh_token"`
 	// User ID of the data provider.
 	//
@@ -1373,14 +1371,12 @@ type ConnectionRecipe struct {
 	ProviderId string `json:"provider_id" url:"provider_id"`
 	// Access token expiry date, in terms of UNIX epoch seconds.
 	//
-	// * OAuth 2.0 providers (Fitbit, etc): The latest expiry date on your record.
-	// * OAuth 1.0 providers (Garmin): Use the constant value `2147483647`.
+	// Use the latest expiry date on your record, including for Garmin.
 	ExpiresAt int `json:"expires_at" url:"expires_at"`
 	// OAuth scopes of the data provider. Specify `null` if you do not
 	// have any scopes on record.
 	//
-	// * Fitbit: Has scopes
-	// * Garmin: No scope
+	// Specify the granted OAuth 2.0 scopes when available.
 	OauthScopes []string `json:"oauth_scopes,omitempty" url:"oauth_scopes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1635,7 +1631,7 @@ type DemoProviders string
 
 const (
 	DemoProvidersAppleHealthKit DemoProviders = "apple_health_kit"
-	DemoProvidersFitbit         DemoProviders = "fitbit"
+	DemoProvidersWhoopV2        DemoProviders = "whoop_v2"
 	DemoProvidersFreestyleLibre DemoProviders = "freestyle_libre"
 	DemoProvidersOura           DemoProviders = "oura"
 )
@@ -1644,8 +1640,8 @@ func NewDemoProvidersFromString(s string) (DemoProviders, error) {
 	switch s {
 	case "apple_health_kit":
 		return DemoProvidersAppleHealthKit, nil
-	case "fitbit":
-		return DemoProvidersFitbit, nil
+	case "whoop_v2":
+		return DemoProvidersWhoopV2, nil
 	case "freestyle_libre":
 		return DemoProvidersFreestyleLibre, nil
 	case "oura":
@@ -1668,9 +1664,9 @@ var (
 )
 
 type LinkTokenExchangeResponse struct {
-	// A short-lived Vital Link token for your Custom Link Widget to communicate with the Vital API.
+	// A short-lived Junction Link token for your Custom Link Widget to communicate with the Junction API.
 	LinkToken string `json:"link_token" url:"link_token"`
-	// The web browser link to launch the default Vital Link experience. If you requested the token for one specific provider, the link would redirect directly to the provider authentication flow. Otherwise, the user would be presented with a list of providers based on your team and token configurations.
+	// The web browser link to launch the default Junction Link experience. If you requested the token for one specific provider, the link would redirect directly to the provider authentication flow. Otherwise, the user would be presented with a list of providers based on your team and token configurations.
 	LinkWebUrl string `json:"link_web_url" url:"link_web_url"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1783,6 +1779,7 @@ const (
 	OAuthProvidersWhoopV2        OAuthProviders = "whoop_v2"
 	OAuthProvidersMyFitnessPalV2 OAuthProviders = "my_fitness_pal_v2"
 	OAuthProvidersUltrahuman     OAuthProviders = "ultrahuman"
+	OAuthProvidersMapMyFitness   OAuthProviders = "map_my_fitness"
 	OAuthProvidersRunkeeper      OAuthProviders = "runkeeper"
 	OAuthProvidersGoogleHealth   OAuthProviders = "google_health"
 )
@@ -1819,6 +1816,8 @@ func NewOAuthProvidersFromString(s string) (OAuthProviders, error) {
 		return OAuthProvidersMyFitnessPalV2, nil
 	case "ultrahuman":
 		return OAuthProvidersUltrahuman, nil
+	case "map_my_fitness":
+		return OAuthProvidersMapMyFitness, nil
 	case "runkeeper":
 		return OAuthProvidersRunkeeper, nil
 	case "google_health":
@@ -2090,18 +2089,19 @@ func (p *ProviderLinkResponse) String() string {
 type ProviderLinkResponseErrorType string
 
 const (
-	ProviderLinkResponseErrorTypeInvalidToken             ProviderLinkResponseErrorType = "invalid_token"
-	ProviderLinkResponseErrorTypeTokenExpired             ProviderLinkResponseErrorType = "token_expired"
-	ProviderLinkResponseErrorTypeTokenNotValidated        ProviderLinkResponseErrorType = "token_not_validated"
-	ProviderLinkResponseErrorTypeTokenConsumed            ProviderLinkResponseErrorType = "token_consumed"
-	ProviderLinkResponseErrorTypeProviderCredentialError  ProviderLinkResponseErrorType = "provider_credential_error"
-	ProviderLinkResponseErrorTypeProviderPasswordExpired  ProviderLinkResponseErrorType = "provider_password_expired"
-	ProviderLinkResponseErrorTypeProviderApiError         ProviderLinkResponseErrorType = "provider_api_error"
-	ProviderLinkResponseErrorTypeUnsupportedRegion        ProviderLinkResponseErrorType = "unsupported_region"
-	ProviderLinkResponseErrorTypeDuplicateConnection      ProviderLinkResponseErrorType = "duplicate_connection"
-	ProviderLinkResponseErrorTypeRequiredScopesNotGranted ProviderLinkResponseErrorType = "required_scopes_not_granted"
-	ProviderLinkResponseErrorTypeIncorrectMfaCode         ProviderLinkResponseErrorType = "incorrect_mfa_code"
-	ProviderLinkResponseErrorTypeUserCancelled            ProviderLinkResponseErrorType = "user_cancelled"
+	ProviderLinkResponseErrorTypeInvalidToken                 ProviderLinkResponseErrorType = "invalid_token"
+	ProviderLinkResponseErrorTypeTokenExpired                 ProviderLinkResponseErrorType = "token_expired"
+	ProviderLinkResponseErrorTypeTokenNotValidated            ProviderLinkResponseErrorType = "token_not_validated"
+	ProviderLinkResponseErrorTypeTokenConsumed                ProviderLinkResponseErrorType = "token_consumed"
+	ProviderLinkResponseErrorTypeProviderCredentialError      ProviderLinkResponseErrorType = "provider_credential_error"
+	ProviderLinkResponseErrorTypeProviderPasswordExpired      ProviderLinkResponseErrorType = "provider_password_expired"
+	ProviderLinkResponseErrorTypeProviderSubscriptionRequired ProviderLinkResponseErrorType = "provider_subscription_required"
+	ProviderLinkResponseErrorTypeProviderApiError             ProviderLinkResponseErrorType = "provider_api_error"
+	ProviderLinkResponseErrorTypeUnsupportedRegion            ProviderLinkResponseErrorType = "unsupported_region"
+	ProviderLinkResponseErrorTypeDuplicateConnection          ProviderLinkResponseErrorType = "duplicate_connection"
+	ProviderLinkResponseErrorTypeRequiredScopesNotGranted     ProviderLinkResponseErrorType = "required_scopes_not_granted"
+	ProviderLinkResponseErrorTypeIncorrectMfaCode             ProviderLinkResponseErrorType = "incorrect_mfa_code"
+	ProviderLinkResponseErrorTypeUserCancelled                ProviderLinkResponseErrorType = "user_cancelled"
 )
 
 func NewProviderLinkResponseErrorTypeFromString(s string) (ProviderLinkResponseErrorType, error) {
@@ -2118,6 +2118,8 @@ func NewProviderLinkResponseErrorTypeFromString(s string) (ProviderLinkResponseE
 		return ProviderLinkResponseErrorTypeProviderCredentialError, nil
 	case "provider_password_expired":
 		return ProviderLinkResponseErrorTypeProviderPasswordExpired, nil
+	case "provider_subscription_required":
+		return ProviderLinkResponseErrorTypeProviderSubscriptionRequired, nil
 	case "provider_api_error":
 		return ProviderLinkResponseErrorTypeProviderApiError, nil
 	case "unsupported_region":

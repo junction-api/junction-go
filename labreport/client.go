@@ -5,10 +5,10 @@ package labreport
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -38,9 +38,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // and starts the ParseLabReport. Returns a generated job_id.
 func (c *Client) ParserCreateJob(
 	ctx context.Context,
-	request *junctiongo.CreateLabReportParserJobBody,
+	request *v3.CreateLabReportParserJobBody,
 	opts ...option.RequestOption,
-) (*junctiongo.ParsingJob, error) {
+) (*v3.ParsingJob, error) {
 	response, err := c.WithRawResponse.ParserCreateJob(
 		ctx,
 		request,
@@ -59,9 +59,9 @@ func (c *Client) ParserCreateJob(
 //	ParseLabResultJobResponse with job status and parsed data (if complete)
 func (c *Client) ParserGetJob(
 	ctx context.Context,
-	request *junctiongo.ParserGetJobLabReportRequest,
+	request *v3.ParserGetJobLabReportRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ParsingJob, error) {
+) (*v3.ParsingJob, error) {
 	response, err := c.WithRawResponse.ParserGetJob(
 		ctx,
 		request,

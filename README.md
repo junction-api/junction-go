@@ -37,9 +37,9 @@ package example
 import (
     context "context"
 
-    junctiongo "github.com/junction-api/junction-go/v2"
-    client "github.com/junction-api/junction-go/v2/client"
-    option "github.com/junction-api/junction-go/v2/option"
+    v3 "github.com/junction-api/junction-go/v3"
+    client "github.com/junction-api/junction-go/v3/client"
+    option "github.com/junction-api/junction-go/v3/option"
 )
 
 func do() {
@@ -48,10 +48,10 @@ func do() {
             "<value>",
         ),
     )
-    request := &junctiongo.BulkImportConnectionsBody{
-        Provider: junctiongo.OAuthProvidersOura,
-        Connections: []*junctiongo.ConnectionRecipe{
-            &junctiongo.ConnectionRecipe{
+    request := &v3.BulkImportConnectionsBody{
+        Provider: v3.OAuthProvidersOura,
+        Connections: []*v3.ConnectionRecipe{
+            &v3.ConnectionRecipe{
                 UserId: "user_id",
                 AccessToken: "access_token",
                 RefreshToken: "refresh_token",

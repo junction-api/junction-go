@@ -5,23 +5,25 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 	time "time"
 )
 
 var (
-	acceptUnmatchedResultBodyFieldRawResultId = big.NewInt(1 << 0)
-	acceptUnmatchedResultBodyFieldUserId      = big.NewInt(1 << 1)
-	acceptUnmatchedResultBodyFieldOrderId     = big.NewInt(1 << 2)
-	acceptUnmatchedResultBodyFieldNote        = big.NewInt(1 << 3)
+	acceptUnmatchedResultBodyFieldRawResultId           = big.NewInt(1 << 0)
+	acceptUnmatchedResultBodyFieldUserId                = big.NewInt(1 << 1)
+	acceptUnmatchedResultBodyFieldOrderId               = big.NewInt(1 << 2)
+	acceptUnmatchedResultBodyFieldNote                  = big.NewInt(1 << 3)
+	acceptUnmatchedResultBodyFieldUseResultDemographics = big.NewInt(1 << 4)
 )
 
 type AcceptUnmatchedResultBody struct {
-	RawResultId string  `json:"-" url:"-"`
-	UserId      *string `json:"user_id,omitempty" url:"-"`
-	OrderId     *string `json:"order_id,omitempty" url:"-"`
-	Note        *string `json:"note,omitempty" url:"-"`
+	RawResultId           string  `json:"-" url:"-"`
+	UserId                *string `json:"user_id,omitempty" url:"-"`
+	OrderId               *string `json:"order_id,omitempty" url:"-"`
+	Note                  *string `json:"note,omitempty" url:"-"`
+	UseResultDemographics *bool   `json:"use_result_demographics,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -60,6 +62,13 @@ func (a *AcceptUnmatchedResultBody) SetOrderId(orderId *string) {
 func (a *AcceptUnmatchedResultBody) SetNote(note *string) {
 	a.Note = note
 	a.require(acceptUnmatchedResultBodyFieldNote)
+}
+
+// SetUseResultDemographics sets the UseResultDemographics field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AcceptUnmatchedResultBody) SetUseResultDemographics(useResultDemographics *bool) {
+	a.UseResultDemographics = useResultDemographics
+	a.require(acceptUnmatchedResultBodyFieldUseResultDemographics)
 }
 
 func (a *AcceptUnmatchedResultBody) UnmarshalJSON(data []byte) error {
@@ -130,7 +139,7 @@ var (
 )
 
 type BookPscAppointmentLabTestsRequest struct {
-	// [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+	// Idempotency key for booking a PSC appointment.
 	IdempotencyKey *string `json:"-" url:"-"`
 	// If `no-cache`, applies idempotency only to successful outcomes.
 	IdempotencyError *string `json:"-" url:"-"`
@@ -211,14 +220,18 @@ func (c *CancelOrderLabTestsRequest) SetOrderId(orderId string) {
 
 var (
 	apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldOrderId              = big.NewInt(1 << 0)
-	apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldCancellationReasonId = big.NewInt(1 << 1)
-	apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldNotes                = big.NewInt(1 << 2)
+	apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldCancellationReason   = big.NewInt(1 << 1)
+	apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldCancellationReasonId = big.NewInt(1 << 2)
+	apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldNotes                = big.NewInt(1 << 3)
 )
 
 type ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest struct {
 	// Your Order ID.
-	OrderId              string  `json:"-" url:"-"`
-	CancellationReasonId string  `json:"cancellation_reason_id" url:"-"`
+	OrderId string `json:"-" url:"-"`
+	// Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+	CancellationReason *PhlebotomyAppointmentCancellationReasonCode `json:"cancellation_reason,omitempty" url:"-"`
+	// Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
+	CancellationReasonId *string `json:"cancellation_reason_id,omitempty" url:"-"`
 	Notes                *string `json:"notes,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -239,9 +252,16 @@ func (a *ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelReques
 	a.require(apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldOrderId)
 }
 
+// SetCancellationReason sets the CancellationReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest) SetCancellationReason(cancellationReason *PhlebotomyAppointmentCancellationReasonCode) {
+	a.CancellationReason = cancellationReason
+	a.require(apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldCancellationReason)
+}
+
 // SetCancellationReasonId sets the CancellationReasonId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest) SetCancellationReasonId(cancellationReasonId string) {
+func (a *ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest) SetCancellationReasonId(cancellationReasonId *string) {
 	a.CancellationReasonId = cancellationReasonId
 	a.require(apiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequestFieldCancellationReasonId)
 }
@@ -451,26 +471,52 @@ func (c *CreateLabTestRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	createOrderRequestCompatibleFieldIdempotencyKey   = big.NewInt(1 << 0)
-	createOrderRequestCompatibleFieldIdempotencyError = big.NewInt(1 << 1)
-	createOrderRequestCompatibleFieldUserId           = big.NewInt(1 << 2)
-	createOrderRequestCompatibleFieldLabTestId        = big.NewInt(1 << 3)
-	createOrderRequestCompatibleFieldOrderSet         = big.NewInt(1 << 4)
-	createOrderRequestCompatibleFieldCollectionMethod = big.NewInt(1 << 5)
-	createOrderRequestCompatibleFieldPhysician        = big.NewInt(1 << 6)
-	createOrderRequestCompatibleFieldHealthInsurance  = big.NewInt(1 << 7)
-	createOrderRequestCompatibleFieldPriority         = big.NewInt(1 << 8)
-	createOrderRequestCompatibleFieldBillingType      = big.NewInt(1 << 9)
-	createOrderRequestCompatibleFieldIcdCodes         = big.NewInt(1 << 10)
-	createOrderRequestCompatibleFieldConsents         = big.NewInt(1 << 11)
-	createOrderRequestCompatibleFieldActivateBy       = big.NewInt(1 << 12)
-	createOrderRequestCompatibleFieldAoeAnswers       = big.NewInt(1 << 13)
-	createOrderRequestCompatibleFieldPassthrough      = big.NewInt(1 << 14)
-	createOrderRequestCompatibleFieldClinicalNotes    = big.NewInt(1 << 15)
-	createOrderRequestCompatibleFieldLabAccountId     = big.NewInt(1 << 16)
-	createOrderRequestCompatibleFieldCreatorMemberId  = big.NewInt(1 << 17)
-	createOrderRequestCompatibleFieldPatientDetails   = big.NewInt(1 << 18)
-	createOrderRequestCompatibleFieldPatientAddress   = big.NewInt(1 << 19)
+	createLabTestCollectionInstructionUrlLabTestsRequestFieldLabTestId = big.NewInt(1 << 0)
+)
+
+type CreateLabTestCollectionInstructionUrlLabTestsRequest struct {
+	LabTestId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateLabTestCollectionInstructionUrlLabTestsRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetLabTestId sets the LabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateLabTestCollectionInstructionUrlLabTestsRequest) SetLabTestId(labTestId string) {
+	c.LabTestId = labTestId
+	c.require(createLabTestCollectionInstructionUrlLabTestsRequestFieldLabTestId)
+}
+
+var (
+	createOrderRequestCompatibleFieldIdempotencyKey               = big.NewInt(1 << 0)
+	createOrderRequestCompatibleFieldIdempotencyError             = big.NewInt(1 << 1)
+	createOrderRequestCompatibleFieldUserId                       = big.NewInt(1 << 2)
+	createOrderRequestCompatibleFieldLabTestId                    = big.NewInt(1 << 3)
+	createOrderRequestCompatibleFieldOrderSet                     = big.NewInt(1 << 4)
+	createOrderRequestCompatibleFieldCollectionMethod             = big.NewInt(1 << 5)
+	createOrderRequestCompatibleFieldPhysician                    = big.NewInt(1 << 6)
+	createOrderRequestCompatibleFieldHealthInsurance              = big.NewInt(1 << 7)
+	createOrderRequestCompatibleFieldPriority                     = big.NewInt(1 << 8)
+	createOrderRequestCompatibleFieldBillingType                  = big.NewInt(1 << 9)
+	createOrderRequestCompatibleFieldIcdCodes                     = big.NewInt(1 << 10)
+	createOrderRequestCompatibleFieldConsents                     = big.NewInt(1 << 11)
+	createOrderRequestCompatibleFieldActivateBy                   = big.NewInt(1 << 12)
+	createOrderRequestCompatibleFieldAoeAnswers                   = big.NewInt(1 << 13)
+	createOrderRequestCompatibleFieldPassthrough                  = big.NewInt(1 << 14)
+	createOrderRequestCompatibleFieldClinicalNotes                = big.NewInt(1 << 15)
+	createOrderRequestCompatibleFieldPatientCommunicationOverride = big.NewInt(1 << 16)
+	createOrderRequestCompatibleFieldLabAccountId                 = big.NewInt(1 << 17)
+	createOrderRequestCompatibleFieldCreatorMemberId              = big.NewInt(1 << 18)
+	createOrderRequestCompatibleFieldPatientDetails               = big.NewInt(1 << 19)
+	createOrderRequestCompatibleFieldPatientAddress               = big.NewInt(1 << 20)
 )
 
 type CreateOrderRequestCompatible struct {
@@ -490,14 +536,16 @@ type CreateOrderRequestCompatible struct {
 	IcdCodes    []string   `json:"icd_codes,omitempty" url:"-"`
 	Consents    []*Consent `json:"consents,omitempty" url:"-"`
 	// Schedule an Order to be processed in a future date.
-	ActivateBy      *string                       `json:"activate_by,omitempty" url:"-"`
-	AoeAnswers      []*AoEAnswer                  `json:"aoe_answers,omitempty" url:"-"`
-	Passthrough     *string                       `json:"passthrough,omitempty" url:"-"`
-	ClinicalNotes   *string                       `json:"clinical_notes,omitempty" url:"-"`
-	LabAccountId    *string                       `json:"lab_account_id,omitempty" url:"-"`
-	CreatorMemberId *string                       `json:"creator_member_id,omitempty" url:"-"`
-	PatientDetails  *PatientDetailsWithValidation `json:"patient_details" url:"-"`
-	PatientAddress  *PatientAddressWithValidation `json:"patient_address" url:"-"`
+	ActivateBy    *string      `json:"activate_by,omitempty" url:"-"`
+	AoeAnswers    []*AoEAnswer `json:"aoe_answers,omitempty" url:"-"`
+	Passthrough   *string      `json:"passthrough,omitempty" url:"-"`
+	ClinicalNotes *string      `json:"clinical_notes,omitempty" url:"-"`
+	// Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+	PatientCommunicationOverride *PatientCommunicationOverride `json:"patient_communication_override,omitempty" url:"-"`
+	LabAccountId                 *string                       `json:"lab_account_id,omitempty" url:"-"`
+	CreatorMemberId              *string                       `json:"creator_member_id,omitempty" url:"-"`
+	PatientDetails               *PatientDetailsWithValidation `json:"patient_details" url:"-"`
+	PatientAddress               *PatientAddressWithValidation `json:"patient_address" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -622,6 +670,13 @@ func (c *CreateOrderRequestCompatible) SetClinicalNotes(clinicalNotes *string) {
 	c.require(createOrderRequestCompatibleFieldClinicalNotes)
 }
 
+// SetPatientCommunicationOverride sets the PatientCommunicationOverride field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderRequestCompatible) SetPatientCommunicationOverride(patientCommunicationOverride *PatientCommunicationOverride) {
+	c.PatientCommunicationOverride = patientCommunicationOverride
+	c.require(createOrderRequestCompatibleFieldPatientCommunicationOverride)
+}
+
 // SetLabAccountId sets the LabAccountId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CreateOrderRequestCompatible) SetLabAccountId(labAccountId *string) {
@@ -669,6 +724,154 @@ func (c *CreateOrderRequestCompatible) MarshalJSON() ([]byte, error) {
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	createOrderAbnUrlLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
+)
+
+type CreateOrderAbnUrlLabTestsRequest struct {
+	// Your Order ID.
+	OrderId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateOrderAbnUrlLabTestsRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderAbnUrlLabTestsRequest) SetOrderId(orderId string) {
+	c.OrderId = orderId
+	c.require(createOrderAbnUrlLabTestsRequestFieldOrderId)
+}
+
+var (
+	createOrderCollectionInstructionUrlLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
+)
+
+type CreateOrderCollectionInstructionUrlLabTestsRequest struct {
+	// Your Order ID.
+	OrderId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateOrderCollectionInstructionUrlLabTestsRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderCollectionInstructionUrlLabTestsRequest) SetOrderId(orderId string) {
+	c.OrderId = orderId
+	c.require(createOrderCollectionInstructionUrlLabTestsRequestFieldOrderId)
+}
+
+var (
+	createOrderLabelsUrlLabTestsRequestFieldOrderId        = big.NewInt(1 << 0)
+	createOrderLabelsUrlLabTestsRequestFieldNumberOfLabels = big.NewInt(1 << 1)
+	createOrderLabelsUrlLabTestsRequestFieldCollectionDate = big.NewInt(1 << 2)
+)
+
+type CreateOrderLabelsUrlLabTestsRequest struct {
+	OrderId string `json:"-" url:"-"`
+	// Number of labels to generate
+	NumberOfLabels *int `json:"-" url:"number_of_labels,omitempty"`
+	// Collection date
+	CollectionDate time.Time `json:"-" url:"collection_date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateOrderLabelsUrlLabTestsRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderLabelsUrlLabTestsRequest) SetOrderId(orderId string) {
+	c.OrderId = orderId
+	c.require(createOrderLabelsUrlLabTestsRequestFieldOrderId)
+}
+
+// SetNumberOfLabels sets the NumberOfLabels field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderLabelsUrlLabTestsRequest) SetNumberOfLabels(numberOfLabels *int) {
+	c.NumberOfLabels = numberOfLabels
+	c.require(createOrderLabelsUrlLabTestsRequestFieldNumberOfLabels)
+}
+
+// SetCollectionDate sets the CollectionDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderLabelsUrlLabTestsRequest) SetCollectionDate(collectionDate time.Time) {
+	c.CollectionDate = collectionDate
+	c.require(createOrderLabelsUrlLabTestsRequestFieldCollectionDate)
+}
+
+var (
+	createOrderRequisitionUrlLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
+)
+
+type CreateOrderRequisitionUrlLabTestsRequest struct {
+	// Your Order ID.
+	OrderId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateOrderRequisitionUrlLabTestsRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrderRequisitionUrlLabTestsRequest) SetOrderId(orderId string) {
+	c.OrderId = orderId
+	c.require(createOrderRequisitionUrlLabTestsRequestFieldOrderId)
+}
+
+var (
+	createResultUrlLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
+)
+
+type CreateResultUrlLabTestsRequest struct {
+	OrderId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateResultUrlLabTestsRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateResultUrlLabTestsRequest) SetOrderId(orderId string) {
+	c.OrderId = orderId
+	c.require(createResultUrlLabTestsRequestFieldOrderId)
 }
 
 var (
@@ -785,6 +988,71 @@ func (c *CreateUnmatchedResultTestBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	createUnmatchedResultUpdateBodyFieldRawResultId = big.NewInt(1 << 0)
+	createUnmatchedResultUpdateBodyFieldNote        = big.NewInt(1 << 1)
+	createUnmatchedResultUpdateBodyFieldStatus      = big.NewInt(1 << 2)
+)
+
+type CreateUnmatchedResultUpdateBody struct {
+	RawResultId string  `json:"-" url:"-"`
+	Note        *string `json:"note,omitempty" url:"-"`
+	// ℹ️ This enum is non-exhaustive.
+	Status *UnmatchedResultUpdateStatus `json:"status,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateUnmatchedResultUpdateBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetRawResultId sets the RawResultId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateUnmatchedResultUpdateBody) SetRawResultId(rawResultId string) {
+	c.RawResultId = rawResultId
+	c.require(createUnmatchedResultUpdateBodyFieldRawResultId)
+}
+
+// SetNote sets the Note field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateUnmatchedResultUpdateBody) SetNote(note *string) {
+	c.Note = note
+	c.require(createUnmatchedResultUpdateBodyFieldNote)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateUnmatchedResultUpdateBody) SetStatus(status *UnmatchedResultUpdateStatus) {
+	c.Status = status
+	c.require(createUnmatchedResultUpdateBodyFieldStatus)
+}
+
+func (c *CreateUnmatchedResultUpdateBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateUnmatchedResultUpdateBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateUnmatchedResultUpdateBody(body)
+	return nil
+}
+
+func (c *CreateUnmatchedResultUpdateBody) MarshalJSON() ([]byte, error) {
+	type embed CreateUnmatchedResultUpdateBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	estimateOrderSetPricingBodyFieldOrderSets = big.NewInt(1 << 0)
 	estimateOrderSetPricingBodyFieldModality  = big.NewInt(1 << 1)
 	estimateOrderSetPricingBodyFieldUsState   = big.NewInt(1 << 2)
@@ -872,7 +1140,7 @@ var (
 )
 
 type GetLabTestsRequest struct {
-	// Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+	// Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 	GenerationMethod *LabTestGenerationMethodFilter `json:"-" url:"generation_method,omitempty"`
 	// Filter by the slug of the lab for these lab tests.
 	LabSlug *string `json:"-" url:"lab_slug,omitempty"`
@@ -1031,11 +1299,14 @@ func (g *GetAreaInfoLabTestsRequest) SetLabAccountId(labAccountId *string) {
 
 var (
 	getByIdLabTestsRequestFieldLabTestId    = big.NewInt(1 << 0)
-	getByIdLabTestsRequestFieldLabAccountId = big.NewInt(1 << 1)
+	getByIdLabTestsRequestFieldVersion      = big.NewInt(1 << 1)
+	getByIdLabTestsRequestFieldLabAccountId = big.NewInt(1 << 2)
 )
 
 type GetByIdLabTestsRequest struct {
 	LabTestId string `json:"-" url:"-"`
+	// Immutable marker-set version. Omit to read the latest version.
+	Version *int `json:"-" url:"version,omitempty"`
 	// The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 	LabAccountId *string `json:"-" url:"lab_account_id,omitempty"`
 
@@ -1057,11 +1328,43 @@ func (g *GetByIdLabTestsRequest) SetLabTestId(labTestId string) {
 	g.require(getByIdLabTestsRequestFieldLabTestId)
 }
 
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetByIdLabTestsRequest) SetVersion(version *int) {
+	g.Version = version
+	g.require(getByIdLabTestsRequestFieldVersion)
+}
+
 // SetLabAccountId sets the LabAccountId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (g *GetByIdLabTestsRequest) SetLabAccountId(labAccountId *string) {
 	g.LabAccountId = labAccountId
 	g.require(getByIdLabTestsRequestFieldLabAccountId)
+}
+
+var (
+	getClinicalReportLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
+)
+
+type GetClinicalReportLabTestsRequest struct {
+	OrderId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetClinicalReportLabTestsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetClinicalReportLabTestsRequest) SetOrderId(orderId string) {
+	g.OrderId = orderId
+	g.require(getClinicalReportLabTestsRequestFieldOrderId)
 }
 
 var (
@@ -1087,6 +1390,31 @@ func (g *GetLabTestCollectionInstructionPdfLabTestsRequest) require(field *big.I
 func (g *GetLabTestCollectionInstructionPdfLabTestsRequest) SetLabTestId(labTestId string) {
 	g.LabTestId = labTestId
 	g.require(getLabTestCollectionInstructionPdfLabTestsRequestFieldLabTestId)
+}
+
+var (
+	getLabTestCollectionInstructionsLabTestsRequestFieldLabTestId = big.NewInt(1 << 0)
+)
+
+type GetLabTestCollectionInstructionsLabTestsRequest struct {
+	LabTestId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetLabTestCollectionInstructionsLabTestsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetLabTestId sets the LabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetLabTestCollectionInstructionsLabTestsRequest) SetLabTestId(labTestId string) {
+	g.LabTestId = labTestId
+	g.require(getLabTestCollectionInstructionsLabTestsRequestFieldLabTestId)
 }
 
 var (
@@ -1140,13 +1468,14 @@ var (
 	getMarkersLabTestsRequestFieldName            = big.NewInt(1 << 2)
 	getMarkersLabTestsRequestFieldALaCarteEnabled = big.NewInt(1 << 3)
 	getMarkersLabTestsRequestFieldIncludePricing  = big.NewInt(1 << 4)
-	getMarkersLabTestsRequestFieldLabAccountId    = big.NewInt(1 << 5)
-	getMarkersLabTestsRequestFieldPage            = big.NewInt(1 << 6)
-	getMarkersLabTestsRequestFieldSize            = big.NewInt(1 << 7)
+	getMarkersLabTestsRequestFieldPricing         = big.NewInt(1 << 5)
+	getMarkersLabTestsRequestFieldLabAccountId    = big.NewInt(1 << 6)
+	getMarkersLabTestsRequestFieldPage            = big.NewInt(1 << 7)
+	getMarkersLabTestsRequestFieldSize            = big.NewInt(1 << 8)
 )
 
 type GetMarkersLabTestsRequest struct {
-	// The identifier Vital assigned to a lab partner.
+	// The identifier Junction assigned to a lab partner.
 	LabId []*int `json:"-" url:"lab_id,omitempty"`
 	// The slug of the lab for these markers. If both lab_id and lab_slug are provided, lab_slug will be used.
 	LabSlug *string `json:"-" url:"lab_slug,omitempty"`
@@ -1154,6 +1483,7 @@ type GetMarkersLabTestsRequest struct {
 	Name            *string `json:"-" url:"name,omitempty"`
 	ALaCarteEnabled *bool   `json:"-" url:"a_la_carte_enabled,omitempty"`
 	IncludePricing  *bool   `json:"-" url:"include_pricing,omitempty"`
+	Pricing         *string `json:"-" url:"pricing,omitempty"`
 	// The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 	LabAccountId *string `json:"-" url:"lab_account_id,omitempty"`
 	Page         *int    `json:"-" url:"page,omitempty"`
@@ -1203,6 +1533,13 @@ func (g *GetMarkersLabTestsRequest) SetALaCarteEnabled(aLaCarteEnabled *bool) {
 func (g *GetMarkersLabTestsRequest) SetIncludePricing(includePricing *bool) {
 	g.IncludePricing = includePricing
 	g.require(getMarkersLabTestsRequestFieldIncludePricing)
+}
+
+// SetPricing sets the Pricing field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetMarkersLabTestsRequest) SetPricing(pricing *string) {
+	g.Pricing = pricing
+	g.require(getMarkersLabTestsRequestFieldPricing)
 }
 
 // SetLabAccountId sets the LabAccountId field and marks it as non-optional;
@@ -1272,13 +1609,16 @@ func (g *GetMarkersByLabAndProviderIdLabTestsRequest) SetLabAccountId(labAccount
 
 var (
 	getMarkersForLabTestLabTestsRequestFieldLabTestId    = big.NewInt(1 << 0)
-	getMarkersForLabTestLabTestsRequestFieldLabAccountId = big.NewInt(1 << 1)
-	getMarkersForLabTestLabTestsRequestFieldPage         = big.NewInt(1 << 2)
-	getMarkersForLabTestLabTestsRequestFieldSize         = big.NewInt(1 << 3)
+	getMarkersForLabTestLabTestsRequestFieldVersion      = big.NewInt(1 << 1)
+	getMarkersForLabTestLabTestsRequestFieldLabAccountId = big.NewInt(1 << 2)
+	getMarkersForLabTestLabTestsRequestFieldPage         = big.NewInt(1 << 3)
+	getMarkersForLabTestLabTestsRequestFieldSize         = big.NewInt(1 << 4)
 )
 
 type GetMarkersForLabTestLabTestsRequest struct {
 	LabTestId string `json:"-" url:"-"`
+	// Immutable marker-set version. Omit to read the latest version.
+	Version *int `json:"-" url:"version,omitempty"`
 	// The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 	LabAccountId *string `json:"-" url:"lab_account_id,omitempty"`
 	Page         *int    `json:"-" url:"page,omitempty"`
@@ -1300,6 +1640,13 @@ func (g *GetMarkersForLabTestLabTestsRequest) require(field *big.Int) {
 func (g *GetMarkersForLabTestLabTestsRequest) SetLabTestId(labTestId string) {
 	g.LabTestId = labTestId
 	g.require(getMarkersForLabTestLabTestsRequestFieldLabTestId)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetMarkersForLabTestLabTestsRequest) SetVersion(version *int) {
+	g.Version = version
+	g.require(getMarkersForLabTestLabTestsRequestFieldVersion)
 }
 
 // SetLabAccountId sets the LabAccountId field and marks it as non-optional;
@@ -1450,6 +1797,62 @@ func (g *GetOrderCollectionInstructionPdfLabTestsRequest) SetOrderId(orderId str
 }
 
 var (
+	getOrderCommunicationsLabTestsRequestFieldOrderId    = big.NewInt(1 << 0)
+	getOrderCommunicationsLabTestsRequestFieldChannel    = big.NewInt(1 << 1)
+	getOrderCommunicationsLabTestsRequestFieldLimit      = big.NewInt(1 << 2)
+	getOrderCommunicationsLabTestsRequestFieldNextCursor = big.NewInt(1 << 3)
+)
+
+type GetOrderCommunicationsLabTestsRequest struct {
+	// Your Order ID.
+	OrderId string `json:"-" url:"-"`
+	// Return only messages on this channel.
+	Channel *OrderCommunicationType `json:"-" url:"channel,omitempty"`
+	// The maximum number of messages to return.
+	Limit *int `json:"-" url:"limit,omitempty"`
+	// The cursor for fetching the next page, or `null` to fetch the first page.
+	NextCursor *string `json:"-" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetOrderCommunicationsLabTestsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationsLabTestsRequest) SetOrderId(orderId string) {
+	g.OrderId = orderId
+	g.require(getOrderCommunicationsLabTestsRequestFieldOrderId)
+}
+
+// SetChannel sets the Channel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationsLabTestsRequest) SetChannel(channel *OrderCommunicationType) {
+	g.Channel = channel
+	g.require(getOrderCommunicationsLabTestsRequestFieldChannel)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationsLabTestsRequest) SetLimit(limit *int) {
+	g.Limit = limit
+	g.require(getOrderCommunicationsLabTestsRequestFieldLimit)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationsLabTestsRequest) SetNextCursor(nextCursor *string) {
+	g.NextCursor = nextCursor
+	g.require(getOrderCommunicationsLabTestsRequestFieldNextCursor)
+}
+
+var (
 	getOrderPscInfoLabTestsRequestFieldOrderId      = big.NewInt(1 << 0)
 	getOrderPscInfoLabTestsRequestFieldRadius       = big.NewInt(1 << 1)
 	getOrderPscInfoLabTestsRequestFieldCapabilities = big.NewInt(1 << 2)
@@ -1564,9 +1967,12 @@ var (
 	getOrdersLabTestsRequestFieldPatientName           = big.NewInt(1 << 13)
 	getOrdersLabTestsRequestFieldShippingRecipientName = big.NewInt(1 << 14)
 	getOrdersLabTestsRequestFieldOrderIds              = big.NewInt(1 << 15)
-	getOrdersLabTestsRequestFieldOrderTransactionId    = big.NewInt(1 << 16)
-	getOrdersLabTestsRequestFieldPage                  = big.NewInt(1 << 17)
-	getOrdersLabTestsRequestFieldSize                  = big.NewInt(1 << 18)
+	getOrdersLabTestsRequestFieldLabIds                = big.NewInt(1 << 16)
+	getOrdersLabTestsRequestFieldLabAccountId          = big.NewInt(1 << 17)
+	getOrdersLabTestsRequestFieldLabTestIds            = big.NewInt(1 << 18)
+	getOrdersLabTestsRequestFieldOrderTransactionId    = big.NewInt(1 << 19)
+	getOrdersLabTestsRequestFieldPage                  = big.NewInt(1 << 20)
+	getOrdersLabTestsRequestFieldSize                  = big.NewInt(1 << 21)
 )
 
 type GetOrdersLabTestsRequest struct {
@@ -1602,6 +2008,12 @@ type GetOrdersLabTestsRequest struct {
 	ShippingRecipientName *string `json:"-" url:"shipping_recipient_name,omitempty"`
 	// Filter by order ids.
 	OrderIds []*string `json:"-" url:"order_ids,omitempty"`
+	// Filter by lab partner IDs.
+	LabIds []*int `json:"-" url:"lab_ids,omitempty"`
+	// Filter by lab account ID.
+	LabAccountId *string `json:"-" url:"lab_account_id,omitempty"`
+	// Filter by lab test IDs.
+	LabTestIds []*string `json:"-" url:"lab_test_ids,omitempty"`
 	// Filter by order transaction ID
 	OrderTransactionId *string `json:"-" url:"order_transaction_id,omitempty"`
 	Page               *int    `json:"-" url:"page,omitempty"`
@@ -1730,6 +2142,27 @@ func (g *GetOrdersLabTestsRequest) SetOrderIds(orderIds []*string) {
 	g.require(getOrdersLabTestsRequestFieldOrderIds)
 }
 
+// SetLabIds sets the LabIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrdersLabTestsRequest) SetLabIds(labIds []*int) {
+	g.LabIds = labIds
+	g.require(getOrdersLabTestsRequestFieldLabIds)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrdersLabTestsRequest) SetLabAccountId(labAccountId *string) {
+	g.LabAccountId = labAccountId
+	g.require(getOrdersLabTestsRequestFieldLabAccountId)
+}
+
+// SetLabTestIds sets the LabTestIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrdersLabTestsRequest) SetLabTestIds(labTestIds []*string) {
+	g.LabTestIds = labTestIds
+	g.require(getOrdersLabTestsRequestFieldLabTestIds)
+}
+
 // SetOrderTransactionId sets the OrderTransactionId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (g *GetOrdersLabTestsRequest) SetOrderTransactionId(orderTransactionId *string) {
@@ -1755,16 +2188,18 @@ var (
 	getPaginatedLabTestsRequestFieldLabTestLimit     = big.NewInt(1 << 0)
 	getPaginatedLabTestsRequestFieldNextCursor       = big.NewInt(1 << 1)
 	getPaginatedLabTestsRequestFieldIncludePricing   = big.NewInt(1 << 2)
-	getPaginatedLabTestsRequestFieldLabAccountId     = big.NewInt(1 << 3)
-	getPaginatedLabTestsRequestFieldGenerationMethod = big.NewInt(1 << 4)
-	getPaginatedLabTestsRequestFieldLabSlug          = big.NewInt(1 << 5)
-	getPaginatedLabTestsRequestFieldCollectionMethod = big.NewInt(1 << 6)
-	getPaginatedLabTestsRequestFieldStatus           = big.NewInt(1 << 7)
-	getPaginatedLabTestsRequestFieldMarkerIds        = big.NewInt(1 << 8)
-	getPaginatedLabTestsRequestFieldProviderIds      = big.NewInt(1 << 9)
-	getPaginatedLabTestsRequestFieldName             = big.NewInt(1 << 10)
-	getPaginatedLabTestsRequestFieldOrderKey         = big.NewInt(1 << 11)
-	getPaginatedLabTestsRequestFieldOrderDirection   = big.NewInt(1 << 12)
+	getPaginatedLabTestsRequestFieldPricing          = big.NewInt(1 << 3)
+	getPaginatedLabTestsRequestFieldLabAccountId     = big.NewInt(1 << 4)
+	getPaginatedLabTestsRequestFieldVisibility       = big.NewInt(1 << 5)
+	getPaginatedLabTestsRequestFieldGenerationMethod = big.NewInt(1 << 6)
+	getPaginatedLabTestsRequestFieldLabSlug          = big.NewInt(1 << 7)
+	getPaginatedLabTestsRequestFieldCollectionMethod = big.NewInt(1 << 8)
+	getPaginatedLabTestsRequestFieldStatus           = big.NewInt(1 << 9)
+	getPaginatedLabTestsRequestFieldMarkerIds        = big.NewInt(1 << 10)
+	getPaginatedLabTestsRequestFieldProviderIds      = big.NewInt(1 << 11)
+	getPaginatedLabTestsRequestFieldName             = big.NewInt(1 << 12)
+	getPaginatedLabTestsRequestFieldOrderKey         = big.NewInt(1 << 13)
+	getPaginatedLabTestsRequestFieldOrderDirection   = big.NewInt(1 << 14)
 )
 
 type GetPaginatedLabTestsRequest struct {
@@ -1772,9 +2207,11 @@ type GetPaginatedLabTestsRequest struct {
 	// The cursor for fetching the next page, or `null` to fetch the first page.
 	NextCursor     *string `json:"-" url:"next_cursor,omitempty"`
 	IncludePricing *bool   `json:"-" url:"include_pricing,omitempty"`
+	Pricing        *string `json:"-" url:"pricing,omitempty"`
 	// The lab account ID. This lab account is used to determine the availability of markers and lab tests.
-	LabAccountId *string `json:"-" url:"lab_account_id,omitempty"`
-	// Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+	LabAccountId *string                                `json:"-" url:"lab_account_id,omitempty"`
+	Visibility   *GetPaginatedLabTestsRequestVisibility `json:"-" url:"visibility,omitempty"`
+	// Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 	GenerationMethod *LabTestGenerationMethodFilter `json:"-" url:"generation_method,omitempty"`
 	// Filter by the slug of the lab for these lab tests.
 	LabSlug *string `json:"-" url:"lab_slug,omitempty"`
@@ -1823,11 +2260,25 @@ func (g *GetPaginatedLabTestsRequest) SetIncludePricing(includePricing *bool) {
 	g.require(getPaginatedLabTestsRequestFieldIncludePricing)
 }
 
+// SetPricing sets the Pricing field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPaginatedLabTestsRequest) SetPricing(pricing *string) {
+	g.Pricing = pricing
+	g.require(getPaginatedLabTestsRequestFieldPricing)
+}
+
 // SetLabAccountId sets the LabAccountId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (g *GetPaginatedLabTestsRequest) SetLabAccountId(labAccountId *string) {
 	g.LabAccountId = labAccountId
 	g.require(getPaginatedLabTestsRequestFieldLabAccountId)
+}
+
+// SetVisibility sets the Visibility field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPaginatedLabTestsRequest) SetVisibility(visibility *GetPaginatedLabTestsRequestVisibility) {
+	g.Visibility = visibility
+	g.require(getPaginatedLabTestsRequestFieldVisibility)
 }
 
 // SetGenerationMethod sets the GenerationMethod field and marks it as non-optional;
@@ -1960,6 +2411,57 @@ func (g *GetPhlebotomyAppointmentAvailabilityLabTestsRequest) MarshalJSON() ([]b
 }
 
 var (
+	getPhlebotomyCancellationReasonsLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
+)
+
+type GetPhlebotomyCancellationReasonsLabTestsRequest struct {
+	// Your Order ID.
+	OrderId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetPhlebotomyCancellationReasonsLabTestsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPhlebotomyCancellationReasonsLabTestsRequest) SetOrderId(orderId string) {
+	g.OrderId = orderId
+	g.require(getPhlebotomyCancellationReasonsLabTestsRequestFieldOrderId)
+}
+
+var (
+	getPromotionSourceLabTestsRequestFieldLabTestId = big.NewInt(1 << 0)
+)
+
+type GetPromotionSourceLabTestsRequest struct {
+	LabTestId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetPromotionSourceLabTestsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetLabTestId sets the LabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPromotionSourceLabTestsRequest) SetLabTestId(labTestId string) {
+	g.LabTestId = labTestId
+	g.require(getPromotionSourceLabTestsRequestFieldLabTestId)
+}
+
+var (
 	getPscAppointmentLabTestsRequestFieldOrderId = big.NewInt(1 << 0)
 )
 
@@ -1992,6 +2494,7 @@ var (
 	getPscAppointmentAvailabilityLabTestsRequestFieldZipCode    = big.NewInt(1 << 3)
 	getPscAppointmentAvailabilityLabTestsRequestFieldRadius     = big.NewInt(1 << 4)
 	getPscAppointmentAvailabilityLabTestsRequestFieldAllowStale = big.NewInt(1 << 5)
+	getPscAppointmentAvailabilityLabTestsRequestFieldOrderId    = big.NewInt(1 << 6)
 )
 
 type GetPscAppointmentAvailabilityLabTestsRequest struct {
@@ -2005,8 +2508,10 @@ type GetPscAppointmentAvailabilityLabTestsRequest struct {
 	ZipCode *string `json:"-" url:"zip_code,omitempty"`
 	// Radius in which to search in miles
 	Radius *AllowedRadius `json:"-" url:"radius,omitempty"`
-	// If true, allows cached availability data to be returned.
+	// Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
 	AllowStale *bool `json:"-" url:"allow_stale,omitempty"`
+	// Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
+	OrderId *string `json:"-" url:"order_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2059,6 +2564,13 @@ func (g *GetPscAppointmentAvailabilityLabTestsRequest) SetRadius(radius *Allowed
 func (g *GetPscAppointmentAvailabilityLabTestsRequest) SetAllowStale(allowStale *bool) {
 	g.AllowStale = allowStale
 	g.require(getPscAppointmentAvailabilityLabTestsRequestFieldAllowStale)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPscAppointmentAvailabilityLabTestsRequest) SetOrderId(orderId *string) {
+	g.OrderId = orderId
+	g.require(getPscAppointmentAvailabilityLabTestsRequestFieldOrderId)
 }
 
 var (
@@ -2253,15 +2765,59 @@ func (g *GetUnmatchedResultTestLabTestsRequest) SetRunId(runId string) {
 }
 
 var (
-	importOrderBodyFieldUserId           = big.NewInt(1 << 0)
-	importOrderBodyFieldBillingType      = big.NewInt(1 << 1)
-	importOrderBodyFieldOrderSet         = big.NewInt(1 << 2)
-	importOrderBodyFieldCollectionMethod = big.NewInt(1 << 3)
-	importOrderBodyFieldPhysician        = big.NewInt(1 << 4)
-	importOrderBodyFieldPatientDetails   = big.NewInt(1 << 5)
-	importOrderBodyFieldPatientAddress   = big.NewInt(1 << 6)
-	importOrderBodyFieldSampleId         = big.NewInt(1 << 7)
-	importOrderBodyFieldLabAccountId     = big.NewInt(1 << 8)
+	getVersionHistoryLabTestsRequestFieldLabTestId  = big.NewInt(1 << 0)
+	getVersionHistoryLabTestsRequestFieldNextCursor = big.NewInt(1 << 1)
+	getVersionHistoryLabTestsRequestFieldSize       = big.NewInt(1 << 2)
+)
+
+type GetVersionHistoryLabTestsRequest struct {
+	LabTestId  string  `json:"-" url:"-"`
+	NextCursor *string `json:"-" url:"next_cursor,omitempty"`
+	Size       *int    `json:"-" url:"size,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetVersionHistoryLabTestsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetLabTestId sets the LabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetVersionHistoryLabTestsRequest) SetLabTestId(labTestId string) {
+	g.LabTestId = labTestId
+	g.require(getVersionHistoryLabTestsRequestFieldLabTestId)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetVersionHistoryLabTestsRequest) SetNextCursor(nextCursor *string) {
+	g.NextCursor = nextCursor
+	g.require(getVersionHistoryLabTestsRequestFieldNextCursor)
+}
+
+// SetSize sets the Size field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetVersionHistoryLabTestsRequest) SetSize(size *int) {
+	g.Size = size
+	g.require(getVersionHistoryLabTestsRequestFieldSize)
+}
+
+var (
+	importOrderBodyFieldUserId                       = big.NewInt(1 << 0)
+	importOrderBodyFieldBillingType                  = big.NewInt(1 << 1)
+	importOrderBodyFieldOrderSet                     = big.NewInt(1 << 2)
+	importOrderBodyFieldCollectionMethod             = big.NewInt(1 << 3)
+	importOrderBodyFieldPhysician                    = big.NewInt(1 << 4)
+	importOrderBodyFieldPatientDetails               = big.NewInt(1 << 5)
+	importOrderBodyFieldPatientAddress               = big.NewInt(1 << 6)
+	importOrderBodyFieldSampleId                     = big.NewInt(1 << 7)
+	importOrderBodyFieldLabAccountId                 = big.NewInt(1 << 8)
+	importOrderBodyFieldPatientCommunicationOverride = big.NewInt(1 << 9)
 )
 
 type ImportOrderBody struct {
@@ -2276,6 +2832,8 @@ type ImportOrderBody struct {
 	PatientAddress   *PatientAddress               `json:"patient_address" url:"-"`
 	SampleId         string                        `json:"sample_id" url:"-"`
 	LabAccountId     *string                       `json:"lab_account_id,omitempty" url:"-"`
+	// Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+	PatientCommunicationOverride *PatientCommunicationOverride `json:"patient_communication_override,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2351,6 +2909,13 @@ func (i *ImportOrderBody) SetLabAccountId(labAccountId *string) {
 	i.require(importOrderBodyFieldLabAccountId)
 }
 
+// SetPatientCommunicationOverride sets the PatientCommunicationOverride field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImportOrderBody) SetPatientCommunicationOverride(patientCommunicationOverride *PatientCommunicationOverride) {
+	i.PatientCommunicationOverride = patientCommunicationOverride
+	i.require(importOrderBodyFieldPatientCommunicationOverride)
+}
+
 func (i *ImportOrderBody) UnmarshalJSON(data []byte) error {
 	type unmarshaler ImportOrderBody
 	var body unmarshaler
@@ -2373,14 +2938,123 @@ func (i *ImportOrderBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	listUnmatchedResultsLabTestsRequestFieldLimit          = big.NewInt(1 << 0)
-	listUnmatchedResultsLabTestsRequestFieldNextCursor     = big.NewInt(1 << 1)
-	listUnmatchedResultsLabTestsRequestFieldDecisionCode   = big.NewInt(1 << 2)
-	listUnmatchedResultsLabTestsRequestFieldLabSlug        = big.NewInt(1 << 3)
-	listUnmatchedResultsLabTestsRequestFieldStatus         = big.NewInt(1 << 4)
-	listUnmatchedResultsLabTestsRequestFieldCreatedAtStart = big.NewInt(1 << 5)
-	listUnmatchedResultsLabTestsRequestFieldCreatedAtEnd   = big.NewInt(1 << 6)
-	listUnmatchedResultsLabTestsRequestFieldSearchInput    = big.NewInt(1 << 7)
+	listPromotionsLabTestsRequestFieldSourceSandboxLabTestIds = big.NewInt(1 << 0)
+)
+
+type ListPromotionsLabTestsRequest struct {
+	SourceSandboxLabTestIds []*string `json:"-" url:"source_sandbox_lab_test_ids,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListPromotionsLabTestsRequest) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetSourceSandboxLabTestIds sets the SourceSandboxLabTestIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPromotionsLabTestsRequest) SetSourceSandboxLabTestIds(sourceSandboxLabTestIds []*string) {
+	l.SourceSandboxLabTestIds = sourceSandboxLabTestIds
+	l.require(listPromotionsLabTestsRequestFieldSourceSandboxLabTestIds)
+}
+
+var (
+	listUnmatchedResultPhysiciansLabTestsRequestFieldLimit      = big.NewInt(1 << 0)
+	listUnmatchedResultPhysiciansLabTestsRequestFieldNextCursor = big.NewInt(1 << 1)
+)
+
+type ListUnmatchedResultPhysiciansLabTestsRequest struct {
+	Limit *int `json:"-" url:"limit,omitempty"`
+	// The cursor for fetching the next page, or `null` to fetch the first page.
+	NextCursor *string `json:"-" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListUnmatchedResultPhysiciansLabTestsRequest) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultPhysiciansLabTestsRequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listUnmatchedResultPhysiciansLabTestsRequestFieldLimit)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultPhysiciansLabTestsRequest) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listUnmatchedResultPhysiciansLabTestsRequestFieldNextCursor)
+}
+
+var (
+	listUnmatchedResultUpdatesLabTestsRequestFieldRawResultId = big.NewInt(1 << 0)
+	listUnmatchedResultUpdatesLabTestsRequestFieldLimit       = big.NewInt(1 << 1)
+	listUnmatchedResultUpdatesLabTestsRequestFieldNextCursor  = big.NewInt(1 << 2)
+)
+
+type ListUnmatchedResultUpdatesLabTestsRequest struct {
+	RawResultId string `json:"-" url:"-"`
+	Limit       *int   `json:"-" url:"limit,omitempty"`
+	// The cursor for fetching the next page, or `null` to fetch the first page.
+	NextCursor *string `json:"-" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListUnmatchedResultUpdatesLabTestsRequest) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetRawResultId sets the RawResultId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultUpdatesLabTestsRequest) SetRawResultId(rawResultId string) {
+	l.RawResultId = rawResultId
+	l.require(listUnmatchedResultUpdatesLabTestsRequestFieldRawResultId)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultUpdatesLabTestsRequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listUnmatchedResultUpdatesLabTestsRequestFieldLimit)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultUpdatesLabTestsRequest) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listUnmatchedResultUpdatesLabTestsRequestFieldNextCursor)
+}
+
+var (
+	listUnmatchedResultsLabTestsRequestFieldLimit                = big.NewInt(1 << 0)
+	listUnmatchedResultsLabTestsRequestFieldNextCursor           = big.NewInt(1 << 1)
+	listUnmatchedResultsLabTestsRequestFieldDecisionCode         = big.NewInt(1 << 2)
+	listUnmatchedResultsLabTestsRequestFieldLabSlug              = big.NewInt(1 << 3)
+	listUnmatchedResultsLabTestsRequestFieldStatus               = big.NewInt(1 << 4)
+	listUnmatchedResultsLabTestsRequestFieldCreatedAtStart       = big.NewInt(1 << 5)
+	listUnmatchedResultsLabTestsRequestFieldCreatedAtEnd         = big.NewInt(1 << 6)
+	listUnmatchedResultsLabTestsRequestFieldSearchInput          = big.NewInt(1 << 7)
+	listUnmatchedResultsLabTestsRequestFieldCriticalOnly         = big.NewInt(1 << 8)
+	listUnmatchedResultsLabTestsRequestFieldPhysicianNpi         = big.NewInt(1 << 9)
+	listUnmatchedResultsLabTestsRequestFieldPhysicianNpis        = big.NewInt(1 << 10)
+	listUnmatchedResultsLabTestsRequestFieldExcludePhysicianNpis = big.NewInt(1 << 11)
+	listUnmatchedResultsLabTestsRequestFieldLabAccountId         = big.NewInt(1 << 12)
 )
 
 type ListUnmatchedResultsLabTestsRequest struct {
@@ -2391,14 +3065,24 @@ type ListUnmatchedResultsLabTestsRequest struct {
 	DecisionCode *MatchDecisionCode `json:"-" url:"decision_code,omitempty"`
 	// Filter by lab slug (e.g. `labcorp`, `quest`).
 	LabSlug *string `json:"-" url:"lab_slug,omitempty"`
-	// Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+	// Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
 	Status *MatchReviewStatusFilter `json:"-" url:"status,omitempty"`
 	// Filter by result receipt date on or after this date (UTC, inclusive, YYYY-MM-DD).
 	CreatedAtStart *string `json:"-" url:"created_at_start,omitempty"`
 	// Filter by result receipt date on or before this date (UTC, inclusive, YYYY-MM-DD).
 	CreatedAtEnd *string `json:"-" url:"created_at_end,omitempty"`
-	// Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+	// Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
 	SearchInput *string `json:"-" url:"search_input,omitempty"`
+	// Return only critical unmatched results.
+	CriticalOnly *bool `json:"-" url:"critical_only,omitempty"`
+	// Filter by the NPI of the ordering physician reported by the lab on the result.
+	PhysicianNpi *string `json:"-" url:"physician_npi,omitempty"`
+	// Filter by several lab-reported ordering physician NPIs; a result matches any of them. Repeat the parameter for each NPI.
+	PhysicianNpis []*string `json:"-" url:"physician_npis,omitempty"`
+	// Exclude results whose lab-reported ordering physician NPI is listed. Repeat the parameter for each NPI. Results without a reported physician are kept.
+	ExcludePhysicianNpis []*string `json:"-" url:"exclude_physician_npis,omitempty"`
+	// Filter by the lab account reported on the result.
+	LabAccountId *string `json:"-" url:"lab_account_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2465,6 +3149,41 @@ func (l *ListUnmatchedResultsLabTestsRequest) SetCreatedAtEnd(createdAtEnd *stri
 func (l *ListUnmatchedResultsLabTestsRequest) SetSearchInput(searchInput *string) {
 	l.SearchInput = searchInput
 	l.require(listUnmatchedResultsLabTestsRequestFieldSearchInput)
+}
+
+// SetCriticalOnly sets the CriticalOnly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultsLabTestsRequest) SetCriticalOnly(criticalOnly *bool) {
+	l.CriticalOnly = criticalOnly
+	l.require(listUnmatchedResultsLabTestsRequestFieldCriticalOnly)
+}
+
+// SetPhysicianNpi sets the PhysicianNpi field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultsLabTestsRequest) SetPhysicianNpi(physicianNpi *string) {
+	l.PhysicianNpi = physicianNpi
+	l.require(listUnmatchedResultsLabTestsRequestFieldPhysicianNpi)
+}
+
+// SetPhysicianNpis sets the PhysicianNpis field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultsLabTestsRequest) SetPhysicianNpis(physicianNpis []*string) {
+	l.PhysicianNpis = physicianNpis
+	l.require(listUnmatchedResultsLabTestsRequestFieldPhysicianNpis)
+}
+
+// SetExcludePhysicianNpis sets the ExcludePhysicianNpis field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultsLabTestsRequest) SetExcludePhysicianNpis(excludePhysicianNpis []*string) {
+	l.ExcludePhysicianNpis = excludePhysicianNpis
+	l.require(listUnmatchedResultsLabTestsRequestFieldExcludePhysicianNpis)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultsLabTestsRequest) SetLabAccountId(labAccountId *string) {
+	l.LabAccountId = labAccountId
+	l.require(listUnmatchedResultsLabTestsRequestFieldLabAccountId)
 }
 
 var (
@@ -2624,6 +3343,31 @@ func (r *ReschedulePscAppointmentLabTestsRequest) MarshalJSON() ([]byte, error) 
 }
 
 var (
+	resolveOrgTemplateLabTestLabTestsRequestFieldTemplateId = big.NewInt(1 << 0)
+)
+
+type ResolveOrgTemplateLabTestLabTestsRequest struct {
+	TemplateId string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (r *ResolveOrgTemplateLabTestLabTestsRequest) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetTemplateId sets the TemplateId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ResolveOrgTemplateLabTestLabTestsRequest) SetTemplateId(templateId string) {
+	r.TemplateId = templateId
+	r.require(resolveOrgTemplateLabTestLabTestsRequestFieldTemplateId)
+}
+
+var (
 	resolveUnmatchedResultBodyFieldRawResultId = big.NewInt(1 << 0)
 	resolveUnmatchedResultBodyFieldAction      = big.NewInt(1 << 1)
 	resolveUnmatchedResultBodyFieldNote        = big.NewInt(1 << 2)
@@ -2743,6 +3487,106 @@ func (s *SimulateOrderProcessLabTestsRequest) UnmarshalJSON(data []byte) error {
 
 func (s *SimulateOrderProcessLabTestsRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(s.Body)
+}
+
+var (
+	addOnOrderFieldMarkerIds   = big.NewInt(1 << 0)
+	addOnOrderFieldProviderIds = big.NewInt(1 << 1)
+)
+
+type AddOnOrder struct {
+	MarkerIds   []int    `json:"marker_ids,omitempty" url:"marker_ids,omitempty"`
+	ProviderIds []string `json:"provider_ids,omitempty" url:"provider_ids,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AddOnOrder) GetMarkerIds() []int {
+	if a == nil {
+		return nil
+	}
+	return a.MarkerIds
+}
+
+func (a *AddOnOrder) GetProviderIds() []string {
+	if a == nil {
+		return nil
+	}
+	return a.ProviderIds
+}
+
+func (a *AddOnOrder) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AddOnOrder) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetMarkerIds sets the MarkerIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AddOnOrder) SetMarkerIds(markerIds []int) {
+	a.MarkerIds = markerIds
+	a.require(addOnOrderFieldMarkerIds)
+}
+
+// SetProviderIds sets the ProviderIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AddOnOrder) SetProviderIds(providerIds []string) {
+	a.ProviderIds = providerIds
+	a.require(addOnOrderFieldProviderIds)
+}
+
+func (a *AddOnOrder) UnmarshalJSON(data []byte) error {
+	type unmarshaler AddOnOrder
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AddOnOrder(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AddOnOrder) MarshalJSON() ([]byte, error) {
+	type embed AddOnOrder
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AddOnOrder) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
 }
 
 // ℹ️ This enum is non-exhaustive.
@@ -2896,11 +3740,13 @@ func (a *AoEAnswer) String() string {
 var (
 	appointmentAvailabilitySlotsFieldSlots    = big.NewInt(1 << 0)
 	appointmentAvailabilitySlotsFieldTimezone = big.NewInt(1 << 1)
+	appointmentAvailabilitySlotsFieldLocation = big.NewInt(1 << 2)
 )
 
 type AppointmentAvailabilitySlots struct {
 	Slots    []*DaySlots `json:"slots" url:"slots"`
 	Timezone *string     `json:"timezone,omitempty" url:"timezone,omitempty"`
+	Location *LngLat     `json:"location,omitempty" url:"location,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2921,6 +3767,13 @@ func (a *AppointmentAvailabilitySlots) GetTimezone() *string {
 		return nil
 	}
 	return a.Timezone
+}
+
+func (a *AppointmentAvailabilitySlots) GetLocation() *LngLat {
+	if a == nil {
+		return nil
+	}
+	return a.Location
 }
 
 func (a *AppointmentAvailabilitySlots) GetExtraProperties() map[string]interface{} {
@@ -2949,6 +3802,13 @@ func (a *AppointmentAvailabilitySlots) SetSlots(slots []*DaySlots) {
 func (a *AppointmentAvailabilitySlots) SetTimezone(timezone *string) {
 	a.Timezone = timezone
 	a.require(appointmentAvailabilitySlotsFieldTimezone)
+}
+
+// SetLocation sets the Location field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppointmentAvailabilitySlots) SetLocation(location *LngLat) {
+	a.Location = location
+	a.require(appointmentAvailabilitySlotsFieldLocation)
 }
 
 func (a *AppointmentAvailabilitySlots) UnmarshalJSON(data []byte) error {
@@ -3142,6 +4002,32 @@ func (a *AppointmentBookingRequest) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", a)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type AppointmentEventCancellationReason string
+
+const (
+	AppointmentEventCancellationReasonSiteClosed           AppointmentEventCancellationReason = "site_closed"
+	AppointmentEventCancellationReasonSpecimenNotCollected AppointmentEventCancellationReason = "specimen_not_collected"
+	AppointmentEventCancellationReasonProviderCannotAttend AppointmentEventCancellationReason = "provider_cannot_attend"
+)
+
+func NewAppointmentEventCancellationReasonFromString(s string) (AppointmentEventCancellationReason, error) {
+	switch s {
+	case "site_closed":
+		return AppointmentEventCancellationReasonSiteClosed, nil
+	case "specimen_not_collected":
+		return AppointmentEventCancellationReasonSpecimenNotCollected, nil
+	case "provider_cannot_attend":
+		return AppointmentEventCancellationReasonProviderCannotAttend, nil
+	}
+	var t AppointmentEventCancellationReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AppointmentEventCancellationReason) Ptr() *AppointmentEventCancellationReason {
+	return &a
 }
 
 // ℹ️ This enum is non-exhaustive.
@@ -3344,40 +4230,12 @@ func (a *AppointmentLocation) String() string {
 }
 
 // ℹ️ This enum is non-exhaustive.
-type AppointmentProvider string
-
-const (
-	AppointmentProviderGetlabs      AppointmentProvider = "getlabs"
-	AppointmentProviderPhlebfinders AppointmentProvider = "phlebfinders"
-	AppointmentProviderQuest        AppointmentProvider = "quest"
-	AppointmentProviderSonoraQuest  AppointmentProvider = "sonora_quest"
-)
-
-func NewAppointmentProviderFromString(s string) (AppointmentProvider, error) {
-	switch s {
-	case "getlabs":
-		return AppointmentProviderGetlabs, nil
-	case "phlebfinders":
-		return AppointmentProviderPhlebfinders, nil
-	case "quest":
-		return AppointmentProviderQuest, nil
-	case "sonora_quest":
-		return AppointmentProviderSonoraQuest, nil
-	}
-	var t AppointmentProvider
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (a AppointmentProvider) Ptr() *AppointmentProvider {
-	return &a
-}
-
-// ℹ️ This enum is non-exhaustive.
 type AppointmentPscLabs string
 
 const (
 	AppointmentPscLabsQuest       AppointmentPscLabs = "quest"
 	AppointmentPscLabsSonoraQuest AppointmentPscLabs = "sonora_quest"
+	AppointmentPscLabsLabcorp     AppointmentPscLabs = "labcorp"
 )
 
 func NewAppointmentPscLabsFromString(s string) (AppointmentPscLabs, error) {
@@ -3386,6 +4244,8 @@ func NewAppointmentPscLabsFromString(s string) (AppointmentPscLabs, error) {
 		return AppointmentPscLabsQuest, nil
 	case "sonora_quest":
 		return AppointmentPscLabsSonoraQuest, nil
+	case "labcorp":
+		return AppointmentPscLabsLabcorp, nil
 	}
 	var t AppointmentPscLabs
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -3578,12 +4438,15 @@ func (a AppointmentType) Ptr() *AppointmentType {
 
 var (
 	areaInfoFieldZipCode     = big.NewInt(1 << 0)
-	areaInfoFieldPhlebotomy  = big.NewInt(1 << 1)
-	areaInfoFieldCentralLabs = big.NewInt(1 << 2)
+	areaInfoFieldState       = big.NewInt(1 << 1)
+	areaInfoFieldPhlebotomy  = big.NewInt(1 << 2)
+	areaInfoFieldCentralLabs = big.NewInt(1 << 3)
 )
 
 type AreaInfo struct {
-	ZipCode     string                  `json:"zip_code" url:"zip_code"`
+	ZipCode string `json:"zip_code" url:"zip_code"`
+	// State resolved from the ZIP code for billing availability.
+	State       *string                 `json:"state,omitempty" url:"state,omitempty"`
 	Phlebotomy  *PhlebotomyAreaInfo     `json:"phlebotomy" url:"phlebotomy"`
 	CentralLabs map[string]*PscAreaInfo `json:"central_labs" url:"central_labs"`
 
@@ -3599,6 +4462,13 @@ func (a *AreaInfo) GetZipCode() string {
 		return ""
 	}
 	return a.ZipCode
+}
+
+func (a *AreaInfo) GetState() *string {
+	if a == nil {
+		return nil
+	}
+	return a.State
 }
 
 func (a *AreaInfo) GetPhlebotomy() *PhlebotomyAreaInfo {
@@ -3634,6 +4504,13 @@ func (a *AreaInfo) require(field *big.Int) {
 func (a *AreaInfo) SetZipCode(zipCode string) {
 	a.ZipCode = zipCode
 	a.require(areaInfoFieldZipCode)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AreaInfo) SetState(state *string) {
+	a.State = state
+	a.require(areaInfoFieldState)
 }
 
 // SetPhlebotomy sets the Phlebotomy field and marks it as non-optional;
@@ -3699,19 +4576,20 @@ var (
 	clientFacingAppointmentFieldOrderTransactionId = big.NewInt(1 << 3)
 	clientFacingAppointmentFieldAddress            = big.NewInt(1 << 4)
 	clientFacingAppointmentFieldLocation           = big.NewInt(1 << 5)
-	clientFacingAppointmentFieldStartAt            = big.NewInt(1 << 6)
-	clientFacingAppointmentFieldEndAt              = big.NewInt(1 << 7)
-	clientFacingAppointmentFieldIanaTimezone       = big.NewInt(1 << 8)
-	clientFacingAppointmentFieldType               = big.NewInt(1 << 9)
-	clientFacingAppointmentFieldProvider           = big.NewInt(1 << 10)
-	clientFacingAppointmentFieldStatus             = big.NewInt(1 << 11)
-	clientFacingAppointmentFieldProviderId         = big.NewInt(1 << 12)
-	clientFacingAppointmentFieldExternalId         = big.NewInt(1 << 13)
-	clientFacingAppointmentFieldCanReschedule      = big.NewInt(1 << 14)
-	clientFacingAppointmentFieldAppointmentNotes   = big.NewInt(1 << 15)
-	clientFacingAppointmentFieldEventStatus        = big.NewInt(1 << 16)
-	clientFacingAppointmentFieldEventData          = big.NewInt(1 << 17)
-	clientFacingAppointmentFieldEvents             = big.NewInt(1 << 18)
+	clientFacingAppointmentFieldLocationName       = big.NewInt(1 << 6)
+	clientFacingAppointmentFieldStartAt            = big.NewInt(1 << 7)
+	clientFacingAppointmentFieldEndAt              = big.NewInt(1 << 8)
+	clientFacingAppointmentFieldIanaTimezone       = big.NewInt(1 << 9)
+	clientFacingAppointmentFieldType               = big.NewInt(1 << 10)
+	clientFacingAppointmentFieldProvider           = big.NewInt(1 << 11)
+	clientFacingAppointmentFieldStatus             = big.NewInt(1 << 12)
+	clientFacingAppointmentFieldProviderId         = big.NewInt(1 << 13)
+	clientFacingAppointmentFieldExternalId         = big.NewInt(1 << 14)
+	clientFacingAppointmentFieldCanReschedule      = big.NewInt(1 << 15)
+	clientFacingAppointmentFieldAppointmentNotes   = big.NewInt(1 << 16)
+	clientFacingAppointmentFieldEventStatus        = big.NewInt(1 << 17)
+	clientFacingAppointmentFieldEventData          = big.NewInt(1 << 18)
+	clientFacingAppointmentFieldEvents             = big.NewInt(1 << 19)
 )
 
 type ClientFacingAppointment struct {
@@ -3721,6 +4599,7 @@ type ClientFacingAppointment struct {
 	OrderTransactionId *string    `json:"order_transaction_id,omitempty" url:"order_transaction_id,omitempty"`
 	Address            *UsAddress `json:"address" url:"address"`
 	Location           *LngLat    `json:"location" url:"location"`
+	LocationName       *string    `json:"location_name,omitempty" url:"location_name,omitempty"`
 	// Time is in UTC
 	StartAt *time.Time `json:"start_at,omitempty" url:"start_at,omitempty"`
 	// Time is in UTC
@@ -3788,6 +4667,13 @@ func (c *ClientFacingAppointment) GetLocation() *LngLat {
 		return nil
 	}
 	return c.Location
+}
+
+func (c *ClientFacingAppointment) GetLocationName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LocationName
 }
 
 func (c *ClientFacingAppointment) GetStartAt() *time.Time {
@@ -3935,6 +4821,13 @@ func (c *ClientFacingAppointment) SetAddress(address *UsAddress) {
 func (c *ClientFacingAppointment) SetLocation(location *LngLat) {
 	c.Location = location
 	c.require(clientFacingAppointmentFieldLocation)
+}
+
+// SetLocationName sets the LocationName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAppointment) SetLocationName(locationName *string) {
+	c.LocationName = locationName
+	c.require(clientFacingAppointmentFieldLocationName)
 }
 
 // SetStartAt sets the StartAt field and marks it as non-optional;
@@ -4199,9 +5092,10 @@ func (c *ClientFacingAppointmentCancellationReason) String() string {
 }
 
 var (
-	clientFacingAppointmentEventFieldCreatedAt = big.NewInt(1 << 0)
-	clientFacingAppointmentEventFieldStatus    = big.NewInt(1 << 1)
-	clientFacingAppointmentEventFieldData      = big.NewInt(1 << 2)
+	clientFacingAppointmentEventFieldCreatedAt          = big.NewInt(1 << 0)
+	clientFacingAppointmentEventFieldStatus             = big.NewInt(1 << 1)
+	clientFacingAppointmentEventFieldData               = big.NewInt(1 << 2)
+	clientFacingAppointmentEventFieldCancellationReason = big.NewInt(1 << 3)
 )
 
 type ClientFacingAppointmentEvent struct {
@@ -4209,6 +5103,8 @@ type ClientFacingAppointmentEvent struct {
 	// ℹ️ This enum is non-exhaustive.
 	Status AppointmentEventStatus `json:"status" url:"status"`
 	Data   map[string]any         `json:"data,omitempty" url:"data,omitempty"`
+	// Why Junction cancelled the appointment. Only set on cancelled events that Junction initiated for a known reason. ℹ️ This enum is non-exhaustive.
+	CancellationReason *AppointmentEventCancellationReason `json:"cancellation_reason,omitempty" url:"cancellation_reason,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4236,6 +5132,13 @@ func (c *ClientFacingAppointmentEvent) GetData() map[string]any {
 		return nil
 	}
 	return c.Data
+}
+
+func (c *ClientFacingAppointmentEvent) GetCancellationReason() *AppointmentEventCancellationReason {
+	if c == nil {
+		return nil
+	}
+	return c.CancellationReason
 }
 
 func (c *ClientFacingAppointmentEvent) GetExtraProperties() map[string]interface{} {
@@ -4271,6 +5174,13 @@ func (c *ClientFacingAppointmentEvent) SetStatus(status AppointmentEventStatus) 
 func (c *ClientFacingAppointmentEvent) SetData(data map[string]any) {
 	c.Data = data
 	c.require(clientFacingAppointmentEventFieldData)
+}
+
+// SetCancellationReason sets the CancellationReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAppointmentEvent) SetCancellationReason(cancellationReason *AppointmentEventCancellationReason) {
+	c.CancellationReason = cancellationReason
+	c.require(clientFacingAppointmentEventFieldCancellationReason)
 }
 
 func (c *ClientFacingAppointmentEvent) UnmarshalJSON(data []byte) error {
@@ -4665,40 +5575,67 @@ func (c *ClientFacingLoinc) String() string {
 }
 
 var (
-	clientFacingMarkerCompleteFieldId               = big.NewInt(1 << 0)
-	clientFacingMarkerCompleteFieldName             = big.NewInt(1 << 1)
-	clientFacingMarkerCompleteFieldSlug             = big.NewInt(1 << 2)
-	clientFacingMarkerCompleteFieldDescription      = big.NewInt(1 << 3)
-	clientFacingMarkerCompleteFieldLabId            = big.NewInt(1 << 4)
-	clientFacingMarkerCompleteFieldProviderId       = big.NewInt(1 << 5)
-	clientFacingMarkerCompleteFieldType             = big.NewInt(1 << 6)
-	clientFacingMarkerCompleteFieldUnit             = big.NewInt(1 << 7)
-	clientFacingMarkerCompleteFieldPrice            = big.NewInt(1 << 8)
-	clientFacingMarkerCompleteFieldAoe              = big.NewInt(1 << 9)
-	clientFacingMarkerCompleteFieldALaCarteEnabled  = big.NewInt(1 << 10)
-	clientFacingMarkerCompleteFieldCommonTatDays    = big.NewInt(1 << 11)
-	clientFacingMarkerCompleteFieldWorstCaseTatDays = big.NewInt(1 << 12)
-	clientFacingMarkerCompleteFieldIsOrderable      = big.NewInt(1 << 13)
-	clientFacingMarkerCompleteFieldExpectedResults  = big.NewInt(1 << 14)
+	clientFacingMarkerCompleteFieldId                   = big.NewInt(1 << 0)
+	clientFacingMarkerCompleteFieldName                 = big.NewInt(1 << 1)
+	clientFacingMarkerCompleteFieldSlug                 = big.NewInt(1 << 2)
+	clientFacingMarkerCompleteFieldDescription          = big.NewInt(1 << 3)
+	clientFacingMarkerCompleteFieldLabId                = big.NewInt(1 << 4)
+	clientFacingMarkerCompleteFieldProviderId           = big.NewInt(1 << 5)
+	clientFacingMarkerCompleteFieldRequiredLabAccountId = big.NewInt(1 << 6)
+	clientFacingMarkerCompleteFieldType                 = big.NewInt(1 << 7)
+	clientFacingMarkerCompleteFieldUnit                 = big.NewInt(1 << 8)
+	clientFacingMarkerCompleteFieldPrice                = big.NewInt(1 << 9)
+	clientFacingMarkerCompleteFieldAoe                  = big.NewInt(1 << 10)
+	clientFacingMarkerCompleteFieldALaCarteEnabled      = big.NewInt(1 << 11)
+	clientFacingMarkerCompleteFieldCommonTatDays        = big.NewInt(1 << 12)
+	clientFacingMarkerCompleteFieldWorstCaseTatDays     = big.NewInt(1 << 13)
+	clientFacingMarkerCompleteFieldP50TatDaysPast7Days  = big.NewInt(1 << 14)
+	clientFacingMarkerCompleteFieldP50TatDaysPast90Days = big.NewInt(1 << 15)
+	clientFacingMarkerCompleteFieldP90TatDaysPast7Days  = big.NewInt(1 << 16)
+	clientFacingMarkerCompleteFieldP90TatDaysPast90Days = big.NewInt(1 << 17)
+	clientFacingMarkerCompleteFieldP95TatDaysPast7Days  = big.NewInt(1 << 18)
+	clientFacingMarkerCompleteFieldP95TatDaysPast90Days = big.NewInt(1 << 19)
+	clientFacingMarkerCompleteFieldIsOrderable          = big.NewInt(1 << 20)
+	clientFacingMarkerCompleteFieldRestrictions         = big.NewInt(1 << 21)
+	clientFacingMarkerCompleteFieldExpectedResults      = big.NewInt(1 << 22)
+	clientFacingMarkerCompleteFieldComponents           = big.NewInt(1 << 23)
 )
 
 type ClientFacingMarkerComplete struct {
-	Id          int     `json:"id" url:"id"`
-	Name        string  `json:"name" url:"name"`
-	Slug        string  `json:"slug" url:"slug"`
-	Description *string `json:"description,omitempty" url:"description,omitempty"`
-	LabId       *int    `json:"lab_id,omitempty" url:"lab_id,omitempty"`
-	ProviderId  *string `json:"provider_id,omitempty" url:"provider_id,omitempty"`
+	Id                   int     `json:"id" url:"id"`
+	Name                 string  `json:"name" url:"name"`
+	Slug                 string  `json:"slug" url:"slug"`
+	Description          *string `json:"description,omitempty" url:"description,omitempty"`
+	LabId                *int    `json:"lab_id,omitempty" url:"lab_id,omitempty"`
+	ProviderId           *string `json:"provider_id,omitempty" url:"provider_id,omitempty"`
+	RequiredLabAccountId *string `json:"required_lab_account_id,omitempty" url:"required_lab_account_id,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
-	Type             *MarkerType           `json:"type,omitempty" url:"type,omitempty"`
-	Unit             *string               `json:"unit,omitempty" url:"unit,omitempty"`
-	Price            *string               `json:"price,omitempty" url:"price,omitempty"`
-	Aoe              *AoE                  `json:"aoe,omitempty" url:"aoe,omitempty"`
-	ALaCarteEnabled  *bool                 `json:"a_la_carte_enabled,omitempty" url:"a_la_carte_enabled,omitempty"`
-	CommonTatDays    *int                  `json:"common_tat_days,omitempty" url:"common_tat_days,omitempty"`
-	WorstCaseTatDays *int                  `json:"worst_case_tat_days,omitempty" url:"worst_case_tat_days,omitempty"`
-	IsOrderable      *bool                 `json:"is_orderable,omitempty" url:"is_orderable,omitempty"`
-	ExpectedResults  []*ClientFacingResult `json:"expected_results" url:"expected_results"`
+	Type            *MarkerType `json:"type,omitempty" url:"type,omitempty"`
+	Unit            *string     `json:"unit,omitempty" url:"unit,omitempty"`
+	Price           *string     `json:"price,omitempty" url:"price,omitempty"`
+	Aoe             *AoE        `json:"aoe,omitempty" url:"aoe,omitempty"`
+	ALaCarteEnabled *bool       `json:"a_la_carte_enabled,omitempty" url:"a_la_carte_enabled,omitempty"`
+	// Common turnaround time for this marker, in days. Uses the legacy estimate, or `p90_tat_days_past_90_days` when percentile fields are included. Null when unavailable.
+	CommonTatDays *int `json:"common_tat_days,omitempty" url:"common_tat_days,omitempty"`
+	// Worst-case turnaround time for this marker, in days. Uses the legacy estimate, or `p95_tat_days_past_90_days` when percentile fields are included. Null when unavailable.
+	WorstCaseTatDays *int `json:"worst_case_tat_days,omitempty" url:"worst_case_tat_days,omitempty"`
+	// 50th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P50TatDaysPast7Days *int `json:"p50_tat_days_past_7_days,omitempty" url:"p50_tat_days_past_7_days,omitempty"`
+	// 50th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P50TatDaysPast90Days *int `json:"p50_tat_days_past_90_days,omitempty" url:"p50_tat_days_past_90_days,omitempty"`
+	// 90th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P90TatDaysPast7Days *int `json:"p90_tat_days_past_7_days,omitempty" url:"p90_tat_days_past_7_days,omitempty"`
+	// 90th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P90TatDaysPast90Days *int `json:"p90_tat_days_past_90_days,omitempty" url:"p90_tat_days_past_90_days,omitempty"`
+	// 95th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P95TatDaysPast7Days *int `json:"p95_tat_days_past_7_days,omitempty" url:"p95_tat_days_past_7_days,omitempty"`
+	// 95th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P95TatDaysPast90Days *int  `json:"p95_tat_days_past_90_days,omitempty" url:"p95_tat_days_past_90_days,omitempty"`
+	IsOrderable          *bool `json:"is_orderable,omitempty" url:"is_orderable,omitempty"`
+	// Catalog restrictions evaluated for the effective lab account. Currently reports at-home phlebotomy unavailability across all states. Null when not evaluated; an empty list means no supported catalog restriction applies. Patient-specific restrictions are checked when ordering.
+	Restrictions    []MarkerRestriction           `json:"restrictions,omitempty" url:"restrictions,omitempty"`
+	ExpectedResults []*ClientFacingResult         `json:"expected_results" url:"expected_results"`
+	Components      []*ClientFacingMarkerComplete `json:"components,omitempty" url:"components,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4747,6 +5684,13 @@ func (c *ClientFacingMarkerComplete) GetProviderId() *string {
 		return nil
 	}
 	return c.ProviderId
+}
+
+func (c *ClientFacingMarkerComplete) GetRequiredLabAccountId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.RequiredLabAccountId
 }
 
 func (c *ClientFacingMarkerComplete) GetType() *MarkerType {
@@ -4798,6 +5742,48 @@ func (c *ClientFacingMarkerComplete) GetWorstCaseTatDays() *int {
 	return c.WorstCaseTatDays
 }
 
+func (c *ClientFacingMarkerComplete) GetP50TatDaysPast7Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P50TatDaysPast7Days
+}
+
+func (c *ClientFacingMarkerComplete) GetP50TatDaysPast90Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P50TatDaysPast90Days
+}
+
+func (c *ClientFacingMarkerComplete) GetP90TatDaysPast7Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P90TatDaysPast7Days
+}
+
+func (c *ClientFacingMarkerComplete) GetP90TatDaysPast90Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P90TatDaysPast90Days
+}
+
+func (c *ClientFacingMarkerComplete) GetP95TatDaysPast7Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P95TatDaysPast7Days
+}
+
+func (c *ClientFacingMarkerComplete) GetP95TatDaysPast90Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P95TatDaysPast90Days
+}
+
 func (c *ClientFacingMarkerComplete) GetIsOrderable() *bool {
 	if c == nil {
 		return nil
@@ -4805,11 +5791,25 @@ func (c *ClientFacingMarkerComplete) GetIsOrderable() *bool {
 	return c.IsOrderable
 }
 
+func (c *ClientFacingMarkerComplete) GetRestrictions() []MarkerRestriction {
+	if c == nil {
+		return nil
+	}
+	return c.Restrictions
+}
+
 func (c *ClientFacingMarkerComplete) GetExpectedResults() []*ClientFacingResult {
 	if c == nil {
 		return nil
 	}
 	return c.ExpectedResults
+}
+
+func (c *ClientFacingMarkerComplete) GetComponents() []*ClientFacingMarkerComplete {
+	if c == nil {
+		return nil
+	}
+	return c.Components
 }
 
 func (c *ClientFacingMarkerComplete) GetExtraProperties() map[string]interface{} {
@@ -4868,6 +5868,13 @@ func (c *ClientFacingMarkerComplete) SetProviderId(providerId *string) {
 	c.require(clientFacingMarkerCompleteFieldProviderId)
 }
 
+// SetRequiredLabAccountId sets the RequiredLabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetRequiredLabAccountId(requiredLabAccountId *string) {
+	c.RequiredLabAccountId = requiredLabAccountId
+	c.require(clientFacingMarkerCompleteFieldRequiredLabAccountId)
+}
+
 // SetType sets the Type field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClientFacingMarkerComplete) SetType(type_ *MarkerType) {
@@ -4917,6 +5924,48 @@ func (c *ClientFacingMarkerComplete) SetWorstCaseTatDays(worstCaseTatDays *int) 
 	c.require(clientFacingMarkerCompleteFieldWorstCaseTatDays)
 }
 
+// SetP50TatDaysPast7Days sets the P50TatDaysPast7Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetP50TatDaysPast7Days(p50TatDaysPast7Days *int) {
+	c.P50TatDaysPast7Days = p50TatDaysPast7Days
+	c.require(clientFacingMarkerCompleteFieldP50TatDaysPast7Days)
+}
+
+// SetP50TatDaysPast90Days sets the P50TatDaysPast90Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetP50TatDaysPast90Days(p50TatDaysPast90Days *int) {
+	c.P50TatDaysPast90Days = p50TatDaysPast90Days
+	c.require(clientFacingMarkerCompleteFieldP50TatDaysPast90Days)
+}
+
+// SetP90TatDaysPast7Days sets the P90TatDaysPast7Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetP90TatDaysPast7Days(p90TatDaysPast7Days *int) {
+	c.P90TatDaysPast7Days = p90TatDaysPast7Days
+	c.require(clientFacingMarkerCompleteFieldP90TatDaysPast7Days)
+}
+
+// SetP90TatDaysPast90Days sets the P90TatDaysPast90Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetP90TatDaysPast90Days(p90TatDaysPast90Days *int) {
+	c.P90TatDaysPast90Days = p90TatDaysPast90Days
+	c.require(clientFacingMarkerCompleteFieldP90TatDaysPast90Days)
+}
+
+// SetP95TatDaysPast7Days sets the P95TatDaysPast7Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetP95TatDaysPast7Days(p95TatDaysPast7Days *int) {
+	c.P95TatDaysPast7Days = p95TatDaysPast7Days
+	c.require(clientFacingMarkerCompleteFieldP95TatDaysPast7Days)
+}
+
+// SetP95TatDaysPast90Days sets the P95TatDaysPast90Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetP95TatDaysPast90Days(p95TatDaysPast90Days *int) {
+	c.P95TatDaysPast90Days = p95TatDaysPast90Days
+	c.require(clientFacingMarkerCompleteFieldP95TatDaysPast90Days)
+}
+
 // SetIsOrderable sets the IsOrderable field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClientFacingMarkerComplete) SetIsOrderable(isOrderable *bool) {
@@ -4924,11 +5973,25 @@ func (c *ClientFacingMarkerComplete) SetIsOrderable(isOrderable *bool) {
 	c.require(clientFacingMarkerCompleteFieldIsOrderable)
 }
 
+// SetRestrictions sets the Restrictions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetRestrictions(restrictions []MarkerRestriction) {
+	c.Restrictions = restrictions
+	c.require(clientFacingMarkerCompleteFieldRestrictions)
+}
+
 // SetExpectedResults sets the ExpectedResults field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClientFacingMarkerComplete) SetExpectedResults(expectedResults []*ClientFacingResult) {
 	c.ExpectedResults = expectedResults
 	c.require(clientFacingMarkerCompleteFieldExpectedResults)
+}
+
+// SetComponents sets the Components field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarkerComplete) SetComponents(components []*ClientFacingMarkerComplete) {
+	c.Components = components
+	c.require(clientFacingMarkerCompleteFieldComponents)
 }
 
 func (c *ClientFacingMarkerComplete) UnmarshalJSON(data []byte) error {
@@ -4959,6 +6022,323 @@ func (c *ClientFacingMarkerComplete) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ClientFacingMarkerComplete) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingOrderCommunicationFieldId              = big.NewInt(1 << 0)
+	clientFacingOrderCommunicationFieldChannel         = big.NewInt(1 << 1)
+	clientFacingOrderCommunicationFieldMessageType     = big.NewInt(1 << 2)
+	clientFacingOrderCommunicationFieldStatus          = big.NewInt(1 << 3)
+	clientFacingOrderCommunicationFieldFailureReason   = big.NewInt(1 << 4)
+	clientFacingOrderCommunicationFieldCreatedAt       = big.NewInt(1 << 5)
+	clientFacingOrderCommunicationFieldStatusUpdatedAt = big.NewInt(1 << 6)
+)
+
+type ClientFacingOrderCommunication struct {
+	// ID of the message's first recorded event. Stable across status updates.
+	Id string `json:"id" url:"id"`
+	// ℹ️ This enum is non-exhaustive.
+	Channel OrderCommunicationType `json:"channel" url:"channel"`
+	// The order event the message announces, or `unknown`. ℹ️ This enum is non-exhaustive.
+	MessageType OrderCommunicationMessageType `json:"message_type" url:"message_type"`
+	// Latest known delivery status of the message. ℹ️ This enum is non-exhaustive.
+	Status OrderCommunicationStatus `json:"status" url:"status"`
+	// Why a `failed` message failed, when known. ℹ️ This enum is non-exhaustive.
+	FailureReason *OrderCommunicationFailureReason `json:"failure_reason,omitempty" url:"failure_reason,omitempty"`
+	// Time of the message's first recorded event.
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+	// Time of the event that set `status`.
+	StatusUpdatedAt time.Time `json:"status_updated_at" url:"status_updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingOrderCommunication) GetId() string {
+	if c == nil {
+		return ""
+	}
+	return c.Id
+}
+
+func (c *ClientFacingOrderCommunication) GetChannel() OrderCommunicationType {
+	if c == nil {
+		return ""
+	}
+	return c.Channel
+}
+
+func (c *ClientFacingOrderCommunication) GetMessageType() OrderCommunicationMessageType {
+	if c == nil {
+		return ""
+	}
+	return c.MessageType
+}
+
+func (c *ClientFacingOrderCommunication) GetStatus() OrderCommunicationStatus {
+	if c == nil {
+		return ""
+	}
+	return c.Status
+}
+
+func (c *ClientFacingOrderCommunication) GetFailureReason() *OrderCommunicationFailureReason {
+	if c == nil {
+		return nil
+	}
+	return c.FailureReason
+}
+
+func (c *ClientFacingOrderCommunication) GetCreatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.CreatedAt
+}
+
+func (c *ClientFacingOrderCommunication) GetStatusUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.StatusUpdatedAt
+}
+
+func (c *ClientFacingOrderCommunication) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingOrderCommunication) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetId(id string) {
+	c.Id = id
+	c.require(clientFacingOrderCommunicationFieldId)
+}
+
+// SetChannel sets the Channel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetChannel(channel OrderCommunicationType) {
+	c.Channel = channel
+	c.require(clientFacingOrderCommunicationFieldChannel)
+}
+
+// SetMessageType sets the MessageType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetMessageType(messageType OrderCommunicationMessageType) {
+	c.MessageType = messageType
+	c.require(clientFacingOrderCommunicationFieldMessageType)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetStatus(status OrderCommunicationStatus) {
+	c.Status = status
+	c.require(clientFacingOrderCommunicationFieldStatus)
+}
+
+// SetFailureReason sets the FailureReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetFailureReason(failureReason *OrderCommunicationFailureReason) {
+	c.FailureReason = failureReason
+	c.require(clientFacingOrderCommunicationFieldFailureReason)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetCreatedAt(createdAt time.Time) {
+	c.CreatedAt = createdAt
+	c.require(clientFacingOrderCommunicationFieldCreatedAt)
+}
+
+// SetStatusUpdatedAt sets the StatusUpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrderCommunication) SetStatusUpdatedAt(statusUpdatedAt time.Time) {
+	c.StatusUpdatedAt = statusUpdatedAt
+	c.require(clientFacingOrderCommunicationFieldStatusUpdatedAt)
+}
+
+func (c *ClientFacingOrderCommunication) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingOrderCommunication
+	var unmarshaler = struct {
+		embed
+		CreatedAt       *internal.DateTime `json:"created_at"`
+		StatusUpdatedAt *internal.DateTime `json:"status_updated_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingOrderCommunication(unmarshaler.embed)
+	c.CreatedAt = unmarshaler.CreatedAt.Time()
+	c.StatusUpdatedAt = unmarshaler.StatusUpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingOrderCommunication) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingOrderCommunication
+	var marshaler = struct {
+		embed
+		CreatedAt       *internal.DateTime `json:"created_at"`
+		StatusUpdatedAt *internal.DateTime `json:"status_updated_at"`
+	}{
+		embed:           embed(*c),
+		CreatedAt:       internal.NewDateTime(c.CreatedAt),
+		StatusUpdatedAt: internal.NewDateTime(c.StatusUpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingOrderCommunication) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingPhlebotomyAppointmentCancellationReasonFieldCode         = big.NewInt(1 << 0)
+	clientFacingPhlebotomyAppointmentCancellationReasonFieldName         = big.NewInt(1 << 1)
+	clientFacingPhlebotomyAppointmentCancellationReasonFieldIsRefundable = big.NewInt(1 << 2)
+)
+
+type ClientFacingPhlebotomyAppointmentCancellationReason struct {
+	// Stable identifier of the reason. Send it as `cancellation_reason` when cancelling the appointment. ℹ️ This enum is non-exhaustive.
+	Code PhlebotomyAppointmentCancellationReasonCode `json:"code" url:"code"`
+	// English display text of the reason.
+	Name         string `json:"name" url:"name"`
+	IsRefundable bool   `json:"is_refundable" url:"is_refundable"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) GetCode() PhlebotomyAppointmentCancellationReasonCode {
+	if c == nil {
+		return ""
+	}
+	return c.Code
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) GetIsRefundable() bool {
+	if c == nil {
+		return false
+	}
+	return c.IsRefundable
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) SetCode(code PhlebotomyAppointmentCancellationReasonCode) {
+	c.Code = code
+	c.require(clientFacingPhlebotomyAppointmentCancellationReasonFieldCode)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) SetName(name string) {
+	c.Name = name
+	c.require(clientFacingPhlebotomyAppointmentCancellationReasonFieldName)
+}
+
+// SetIsRefundable sets the IsRefundable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) SetIsRefundable(isRefundable bool) {
+	c.IsRefundable = isRefundable
+	c.require(clientFacingPhlebotomyAppointmentCancellationReasonFieldIsRefundable)
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClientFacingPhlebotomyAppointmentCancellationReason
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClientFacingPhlebotomyAppointmentCancellationReason(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingPhlebotomyAppointmentCancellationReason
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingPhlebotomyAppointmentCancellationReason) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -5151,6 +6531,2721 @@ func (c *ClientFacingResult) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportFieldSourceLab              = big.NewInt(1 << 0)
+	clinicalReportFieldReportStatus           = big.NewInt(1 << 1)
+	clinicalReportFieldSpecimens              = big.NewInt(1 << 2)
+	clinicalReportFieldPerformingLaboratories = big.NewInt(1 << 3)
+	clinicalReportFieldPatient                = big.NewInt(1 << 4)
+	clinicalReportFieldOrderingProvider       = big.NewInt(1 << 5)
+	clinicalReportFieldLabAccountNumber       = big.NewInt(1 << 6)
+	clinicalReportFieldNotes                  = big.NewInt(1 << 7)
+)
+
+type ClinicalReport struct {
+	SourceLab              string                               `json:"source_lab" url:"source_lab"`
+	ReportStatus           *ClinicalReportCode                  `json:"report_status" url:"report_status"`
+	Specimens              []*ClinicalReportSpecimen            `json:"specimens" url:"specimens"`
+	PerformingLaboratories map[string]*ClinicalReportLaboratory `json:"performing_laboratories" url:"performing_laboratories"`
+	Patient                *ClinicalReportPatient               `json:"patient,omitempty" url:"patient,omitempty"`
+	OrderingProvider       *ClinicalReportProvider              `json:"ordering_provider,omitempty" url:"ordering_provider,omitempty"`
+	LabAccountNumber       *string                              `json:"lab_account_number,omitempty" url:"lab_account_number,omitempty"`
+	Notes                  []string                             `json:"notes,omitempty" url:"notes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReport) GetSourceLab() string {
+	if c == nil {
+		return ""
+	}
+	return c.SourceLab
+}
+
+func (c *ClinicalReport) GetReportStatus() *ClinicalReportCode {
+	if c == nil {
+		return nil
+	}
+	return c.ReportStatus
+}
+
+func (c *ClinicalReport) GetSpecimens() []*ClinicalReportSpecimen {
+	if c == nil {
+		return nil
+	}
+	return c.Specimens
+}
+
+func (c *ClinicalReport) GetPerformingLaboratories() map[string]*ClinicalReportLaboratory {
+	if c == nil {
+		return nil
+	}
+	return c.PerformingLaboratories
+}
+
+func (c *ClinicalReport) GetPatient() *ClinicalReportPatient {
+	if c == nil {
+		return nil
+	}
+	return c.Patient
+}
+
+func (c *ClinicalReport) GetOrderingProvider() *ClinicalReportProvider {
+	if c == nil {
+		return nil
+	}
+	return c.OrderingProvider
+}
+
+func (c *ClinicalReport) GetLabAccountNumber() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LabAccountNumber
+}
+
+func (c *ClinicalReport) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReport) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReport) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSourceLab sets the SourceLab field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetSourceLab(sourceLab string) {
+	c.SourceLab = sourceLab
+	c.require(clinicalReportFieldSourceLab)
+}
+
+// SetReportStatus sets the ReportStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetReportStatus(reportStatus *ClinicalReportCode) {
+	c.ReportStatus = reportStatus
+	c.require(clinicalReportFieldReportStatus)
+}
+
+// SetSpecimens sets the Specimens field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetSpecimens(specimens []*ClinicalReportSpecimen) {
+	c.Specimens = specimens
+	c.require(clinicalReportFieldSpecimens)
+}
+
+// SetPerformingLaboratories sets the PerformingLaboratories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetPerformingLaboratories(performingLaboratories map[string]*ClinicalReportLaboratory) {
+	c.PerformingLaboratories = performingLaboratories
+	c.require(clinicalReportFieldPerformingLaboratories)
+}
+
+// SetPatient sets the Patient field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetPatient(patient *ClinicalReportPatient) {
+	c.Patient = patient
+	c.require(clinicalReportFieldPatient)
+}
+
+// SetOrderingProvider sets the OrderingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetOrderingProvider(orderingProvider *ClinicalReportProvider) {
+	c.OrderingProvider = orderingProvider
+	c.require(clinicalReportFieldOrderingProvider)
+}
+
+// SetLabAccountNumber sets the LabAccountNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetLabAccountNumber(labAccountNumber *string) {
+	c.LabAccountNumber = labAccountNumber
+	c.require(clinicalReportFieldLabAccountNumber)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReport) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportFieldNotes)
+}
+
+func (c *ClinicalReport) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReport
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReport(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReport) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReport
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReport) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportAddressFieldLines      = big.NewInt(1 << 0)
+	clinicalReportAddressFieldCity       = big.NewInt(1 << 1)
+	clinicalReportAddressFieldState      = big.NewInt(1 << 2)
+	clinicalReportAddressFieldPostalCode = big.NewInt(1 << 3)
+	clinicalReportAddressFieldCountry    = big.NewInt(1 << 4)
+)
+
+type ClinicalReportAddress struct {
+	Lines      []string `json:"lines,omitempty" url:"lines,omitempty"`
+	City       *string  `json:"city,omitempty" url:"city,omitempty"`
+	State      *string  `json:"state,omitempty" url:"state,omitempty"`
+	PostalCode *string  `json:"postal_code,omitempty" url:"postal_code,omitempty"`
+	Country    *string  `json:"country,omitempty" url:"country,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportAddress) GetLines() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Lines
+}
+
+func (c *ClinicalReportAddress) GetCity() *string {
+	if c == nil {
+		return nil
+	}
+	return c.City
+}
+
+func (c *ClinicalReportAddress) GetState() *string {
+	if c == nil {
+		return nil
+	}
+	return c.State
+}
+
+func (c *ClinicalReportAddress) GetPostalCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PostalCode
+}
+
+func (c *ClinicalReportAddress) GetCountry() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Country
+}
+
+func (c *ClinicalReportAddress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportAddress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetLines sets the Lines field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportAddress) SetLines(lines []string) {
+	c.Lines = lines
+	c.require(clinicalReportAddressFieldLines)
+}
+
+// SetCity sets the City field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportAddress) SetCity(city *string) {
+	c.City = city
+	c.require(clinicalReportAddressFieldCity)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportAddress) SetState(state *string) {
+	c.State = state
+	c.require(clinicalReportAddressFieldState)
+}
+
+// SetPostalCode sets the PostalCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportAddress) SetPostalCode(postalCode *string) {
+	c.PostalCode = postalCode
+	c.require(clinicalReportAddressFieldPostalCode)
+}
+
+// SetCountry sets the Country field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportAddress) SetCountry(country *string) {
+	c.Country = country
+	c.require(clinicalReportAddressFieldCountry)
+}
+
+func (c *ClinicalReportAddress) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportAddress
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportAddress(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportAddress) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportAddress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportAddress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportCodeFieldCode    = big.NewInt(1 << 0)
+	clinicalReportCodeFieldDisplay = big.NewInt(1 << 1)
+)
+
+type ClinicalReportCode struct {
+	Code    *string `json:"code,omitempty" url:"code,omitempty"`
+	Display *string `json:"display,omitempty" url:"display,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportCode) GetCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Code
+}
+
+func (c *ClinicalReportCode) GetDisplay() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Display
+}
+
+func (c *ClinicalReportCode) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportCode) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportCode) SetCode(code *string) {
+	c.Code = code
+	c.require(clinicalReportCodeFieldCode)
+}
+
+// SetDisplay sets the Display field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportCode) SetDisplay(display *string) {
+	c.Display = display
+	c.require(clinicalReportCodeFieldDisplay)
+}
+
+func (c *ClinicalReportCode) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportCode
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportCode(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportCode) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportCode
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportCode) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportInformationFieldFasting     = big.NewInt(1 << 0)
+	clinicalReportInformationFieldTotalVolume = big.NewInt(1 << 1)
+	clinicalReportInformationFieldInformation = big.NewInt(1 << 2)
+	clinicalReportInformationFieldNotes       = big.NewInt(1 << 3)
+)
+
+type ClinicalReportInformation struct {
+	Fasting     *bool    `json:"fasting,omitempty" url:"fasting,omitempty"`
+	TotalVolume *string  `json:"total_volume,omitempty" url:"total_volume,omitempty"`
+	Information *string  `json:"information,omitempty" url:"information,omitempty"`
+	Notes       []string `json:"notes,omitempty" url:"notes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportInformation) GetFasting() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Fasting
+}
+
+func (c *ClinicalReportInformation) GetTotalVolume() *string {
+	if c == nil {
+		return nil
+	}
+	return c.TotalVolume
+}
+
+func (c *ClinicalReportInformation) GetInformation() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Information
+}
+
+func (c *ClinicalReportInformation) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReportInformation) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportInformation) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetFasting sets the Fasting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportInformation) SetFasting(fasting *bool) {
+	c.Fasting = fasting
+	c.require(clinicalReportInformationFieldFasting)
+}
+
+// SetTotalVolume sets the TotalVolume field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportInformation) SetTotalVolume(totalVolume *string) {
+	c.TotalVolume = totalVolume
+	c.require(clinicalReportInformationFieldTotalVolume)
+}
+
+// SetInformation sets the Information field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportInformation) SetInformation(information *string) {
+	c.Information = information
+	c.require(clinicalReportInformationFieldInformation)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportInformation) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportInformationFieldNotes)
+}
+
+func (c *ClinicalReportInformation) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportInformation
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportInformation(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportInformation) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportInformation
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportInformation) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportLaboratoryFieldName            = big.NewInt(1 << 0)
+	clinicalReportLaboratoryFieldAddress         = big.NewInt(1 << 1)
+	clinicalReportLaboratoryFieldPhone           = big.NewInt(1 << 2)
+	clinicalReportLaboratoryFieldMedicalDirector = big.NewInt(1 << 3)
+	clinicalReportLaboratoryFieldClia            = big.NewInt(1 << 4)
+)
+
+type ClinicalReportLaboratory struct {
+	Name            *string                `json:"name,omitempty" url:"name,omitempty"`
+	Address         *ClinicalReportAddress `json:"address,omitempty" url:"address,omitempty"`
+	Phone           *string                `json:"phone,omitempty" url:"phone,omitempty"`
+	MedicalDirector *ClinicalReportName    `json:"medical_director,omitempty" url:"medical_director,omitempty"`
+	Clia            *string                `json:"clia,omitempty" url:"clia,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportLaboratory) GetName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Name
+}
+
+func (c *ClinicalReportLaboratory) GetAddress() *ClinicalReportAddress {
+	if c == nil {
+		return nil
+	}
+	return c.Address
+}
+
+func (c *ClinicalReportLaboratory) GetPhone() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Phone
+}
+
+func (c *ClinicalReportLaboratory) GetMedicalDirector() *ClinicalReportName {
+	if c == nil {
+		return nil
+	}
+	return c.MedicalDirector
+}
+
+func (c *ClinicalReportLaboratory) GetClia() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Clia
+}
+
+func (c *ClinicalReportLaboratory) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportLaboratory) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportLaboratory) SetName(name *string) {
+	c.Name = name
+	c.require(clinicalReportLaboratoryFieldName)
+}
+
+// SetAddress sets the Address field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportLaboratory) SetAddress(address *ClinicalReportAddress) {
+	c.Address = address
+	c.require(clinicalReportLaboratoryFieldAddress)
+}
+
+// SetPhone sets the Phone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportLaboratory) SetPhone(phone *string) {
+	c.Phone = phone
+	c.require(clinicalReportLaboratoryFieldPhone)
+}
+
+// SetMedicalDirector sets the MedicalDirector field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportLaboratory) SetMedicalDirector(medicalDirector *ClinicalReportName) {
+	c.MedicalDirector = medicalDirector
+	c.require(clinicalReportLaboratoryFieldMedicalDirector)
+}
+
+// SetClia sets the Clia field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportLaboratory) SetClia(clia *string) {
+	c.Clia = clia
+	c.require(clinicalReportLaboratoryFieldClia)
+}
+
+func (c *ClinicalReportLaboratory) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportLaboratory
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportLaboratory(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportLaboratory) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportLaboratory
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportLaboratory) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportNameFieldFamily = big.NewInt(1 << 0)
+	clinicalReportNameFieldGiven  = big.NewInt(1 << 1)
+	clinicalReportNameFieldMiddle = big.NewInt(1 << 2)
+	clinicalReportNameFieldSuffix = big.NewInt(1 << 3)
+	clinicalReportNameFieldPrefix = big.NewInt(1 << 4)
+	clinicalReportNameFieldDegree = big.NewInt(1 << 5)
+)
+
+type ClinicalReportName struct {
+	Family *string `json:"family,omitempty" url:"family,omitempty"`
+	Given  *string `json:"given,omitempty" url:"given,omitempty"`
+	Middle *string `json:"middle,omitempty" url:"middle,omitempty"`
+	Suffix *string `json:"suffix,omitempty" url:"suffix,omitempty"`
+	Prefix *string `json:"prefix,omitempty" url:"prefix,omitempty"`
+	Degree *string `json:"degree,omitempty" url:"degree,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportName) GetFamily() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Family
+}
+
+func (c *ClinicalReportName) GetGiven() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Given
+}
+
+func (c *ClinicalReportName) GetMiddle() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Middle
+}
+
+func (c *ClinicalReportName) GetSuffix() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Suffix
+}
+
+func (c *ClinicalReportName) GetPrefix() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Prefix
+}
+
+func (c *ClinicalReportName) GetDegree() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Degree
+}
+
+func (c *ClinicalReportName) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportName) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetFamily sets the Family field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportName) SetFamily(family *string) {
+	c.Family = family
+	c.require(clinicalReportNameFieldFamily)
+}
+
+// SetGiven sets the Given field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportName) SetGiven(given *string) {
+	c.Given = given
+	c.require(clinicalReportNameFieldGiven)
+}
+
+// SetMiddle sets the Middle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportName) SetMiddle(middle *string) {
+	c.Middle = middle
+	c.require(clinicalReportNameFieldMiddle)
+}
+
+// SetSuffix sets the Suffix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportName) SetSuffix(suffix *string) {
+	c.Suffix = suffix
+	c.require(clinicalReportNameFieldSuffix)
+}
+
+// SetPrefix sets the Prefix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportName) SetPrefix(prefix *string) {
+	c.Prefix = prefix
+	c.require(clinicalReportNameFieldPrefix)
+}
+
+// SetDegree sets the Degree field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportName) SetDegree(degree *string) {
+	c.Degree = degree
+	c.require(clinicalReportNameFieldDegree)
+}
+
+func (c *ClinicalReportName) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportName
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportName(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportName) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportName
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportName) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportObservationFieldId                = big.NewInt(1 << 0)
+	clinicalReportObservationFieldCode              = big.NewInt(1 << 1)
+	clinicalReportObservationFieldName              = big.NewInt(1 << 2)
+	clinicalReportObservationFieldSubId             = big.NewInt(1 << 3)
+	clinicalReportObservationFieldValueType         = big.NewInt(1 << 4)
+	clinicalReportObservationFieldResult            = big.NewInt(1 << 5)
+	clinicalReportObservationFieldUnits             = big.NewInt(1 << 6)
+	clinicalReportObservationFieldReferenceInterval = big.NewInt(1 << 7)
+	clinicalReportObservationFieldAbnormalFlags     = big.NewInt(1 << 8)
+	clinicalReportObservationFieldInterpretation    = big.NewInt(1 << 9)
+	clinicalReportObservationFieldStatus            = big.NewInt(1 << 10)
+	clinicalReportObservationFieldResultTime        = big.NewInt(1 << 11)
+	clinicalReportObservationFieldPerformingLab     = big.NewInt(1 << 12)
+	clinicalReportObservationFieldNotes             = big.NewInt(1 << 13)
+	clinicalReportObservationFieldRelationships     = big.NewInt(1 << 14)
+)
+
+type ClinicalReportObservation struct {
+	Id                string                `json:"id" url:"id"`
+	Code              *string               `json:"code,omitempty" url:"code,omitempty"`
+	Name              *string               `json:"name,omitempty" url:"name,omitempty"`
+	SubId             *string               `json:"sub_id,omitempty" url:"sub_id,omitempty"`
+	ValueType         *string               `json:"value_type,omitempty" url:"value_type,omitempty"`
+	Result            *string               `json:"result,omitempty" url:"result,omitempty"`
+	Units             *string               `json:"units,omitempty" url:"units,omitempty"`
+	ReferenceInterval *string               `json:"reference_interval,omitempty" url:"reference_interval,omitempty"`
+	AbnormalFlags     []*ClinicalReportCode `json:"abnormal_flags,omitempty" url:"abnormal_flags,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	Interpretation *ClinicalReportObservationInterpretation `json:"interpretation,omitempty" url:"interpretation,omitempty"`
+	Status         *ClinicalReportCode                      `json:"status" url:"status"`
+	ResultTime     *ClinicalReportTime                      `json:"result_time,omitempty" url:"result_time,omitempty"`
+	PerformingLab  *string                                  `json:"performing_lab,omitempty" url:"performing_lab,omitempty"`
+	Notes          []string                                 `json:"notes,omitempty" url:"notes,omitempty"`
+	Relationships  []*ClinicalReportRelationship            `json:"relationships,omitempty" url:"relationships,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportObservation) GetId() string {
+	if c == nil {
+		return ""
+	}
+	return c.Id
+}
+
+func (c *ClinicalReportObservation) GetCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Code
+}
+
+func (c *ClinicalReportObservation) GetName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Name
+}
+
+func (c *ClinicalReportObservation) GetSubId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SubId
+}
+
+func (c *ClinicalReportObservation) GetValueType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ValueType
+}
+
+func (c *ClinicalReportObservation) GetResult() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Result
+}
+
+func (c *ClinicalReportObservation) GetUnits() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Units
+}
+
+func (c *ClinicalReportObservation) GetReferenceInterval() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ReferenceInterval
+}
+
+func (c *ClinicalReportObservation) GetAbnormalFlags() []*ClinicalReportCode {
+	if c == nil {
+		return nil
+	}
+	return c.AbnormalFlags
+}
+
+func (c *ClinicalReportObservation) GetInterpretation() *ClinicalReportObservationInterpretation {
+	if c == nil {
+		return nil
+	}
+	return c.Interpretation
+}
+
+func (c *ClinicalReportObservation) GetStatus() *ClinicalReportCode {
+	if c == nil {
+		return nil
+	}
+	return c.Status
+}
+
+func (c *ClinicalReportObservation) GetResultTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.ResultTime
+}
+
+func (c *ClinicalReportObservation) GetPerformingLab() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PerformingLab
+}
+
+func (c *ClinicalReportObservation) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReportObservation) GetRelationships() []*ClinicalReportRelationship {
+	if c == nil {
+		return nil
+	}
+	return c.Relationships
+}
+
+func (c *ClinicalReportObservation) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportObservation) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetId(id string) {
+	c.Id = id
+	c.require(clinicalReportObservationFieldId)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetCode(code *string) {
+	c.Code = code
+	c.require(clinicalReportObservationFieldCode)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetName(name *string) {
+	c.Name = name
+	c.require(clinicalReportObservationFieldName)
+}
+
+// SetSubId sets the SubId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetSubId(subId *string) {
+	c.SubId = subId
+	c.require(clinicalReportObservationFieldSubId)
+}
+
+// SetValueType sets the ValueType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetValueType(valueType *string) {
+	c.ValueType = valueType
+	c.require(clinicalReportObservationFieldValueType)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetResult(result *string) {
+	c.Result = result
+	c.require(clinicalReportObservationFieldResult)
+}
+
+// SetUnits sets the Units field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetUnits(units *string) {
+	c.Units = units
+	c.require(clinicalReportObservationFieldUnits)
+}
+
+// SetReferenceInterval sets the ReferenceInterval field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetReferenceInterval(referenceInterval *string) {
+	c.ReferenceInterval = referenceInterval
+	c.require(clinicalReportObservationFieldReferenceInterval)
+}
+
+// SetAbnormalFlags sets the AbnormalFlags field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetAbnormalFlags(abnormalFlags []*ClinicalReportCode) {
+	c.AbnormalFlags = abnormalFlags
+	c.require(clinicalReportObservationFieldAbnormalFlags)
+}
+
+// SetInterpretation sets the Interpretation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetInterpretation(interpretation *ClinicalReportObservationInterpretation) {
+	c.Interpretation = interpretation
+	c.require(clinicalReportObservationFieldInterpretation)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetStatus(status *ClinicalReportCode) {
+	c.Status = status
+	c.require(clinicalReportObservationFieldStatus)
+}
+
+// SetResultTime sets the ResultTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetResultTime(resultTime *ClinicalReportTime) {
+	c.ResultTime = resultTime
+	c.require(clinicalReportObservationFieldResultTime)
+}
+
+// SetPerformingLab sets the PerformingLab field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetPerformingLab(performingLab *string) {
+	c.PerformingLab = performingLab
+	c.require(clinicalReportObservationFieldPerformingLab)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportObservationFieldNotes)
+}
+
+// SetRelationships sets the Relationships field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportObservation) SetRelationships(relationships []*ClinicalReportRelationship) {
+	c.Relationships = relationships
+	c.require(clinicalReportObservationFieldRelationships)
+}
+
+func (c *ClinicalReportObservation) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportObservation
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportObservation(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportObservation) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportObservation
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportObservation) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ClinicalReportObservationInterpretation string
+
+const (
+	ClinicalReportObservationInterpretationNormal   ClinicalReportObservationInterpretation = "normal"
+	ClinicalReportObservationInterpretationAbnormal ClinicalReportObservationInterpretation = "abnormal"
+	ClinicalReportObservationInterpretationCritical ClinicalReportObservationInterpretation = "critical"
+)
+
+func NewClinicalReportObservationInterpretationFromString(s string) (ClinicalReportObservationInterpretation, error) {
+	switch s {
+	case "normal":
+		return ClinicalReportObservationInterpretationNormal, nil
+	case "abnormal":
+		return ClinicalReportObservationInterpretationAbnormal, nil
+	case "critical":
+		return ClinicalReportObservationInterpretationCritical, nil
+	}
+	var t ClinicalReportObservationInterpretation
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClinicalReportObservationInterpretation) Ptr() *ClinicalReportObservationInterpretation {
+	return &c
+}
+
+var (
+	clinicalReportOrderedTestFieldCode                   = big.NewInt(1 << 0)
+	clinicalReportOrderedTestFieldName                   = big.NewInt(1 << 1)
+	clinicalReportOrderedTestFieldControlNumber          = big.NewInt(1 << 2)
+	clinicalReportOrderedTestFieldAlternateControlNumber = big.NewInt(1 << 3)
+	clinicalReportOrderedTestFieldStatus                 = big.NewInt(1 << 4)
+	clinicalReportOrderedTestFieldCollectionTime         = big.NewInt(1 << 5)
+	clinicalReportOrderedTestFieldReceivedTime           = big.NewInt(1 << 6)
+	clinicalReportOrderedTestFieldLabReleaseTime         = big.NewInt(1 << 7)
+	clinicalReportOrderedTestFieldSource                 = big.NewInt(1 << 8)
+	clinicalReportOrderedTestFieldClinicalInformation    = big.NewInt(1 << 9)
+	clinicalReportOrderedTestFieldOrderingProvider       = big.NewInt(1 << 10)
+	clinicalReportOrderedTestFieldActionCode             = big.NewInt(1 << 11)
+	clinicalReportOrderedTestFieldOrganism               = big.NewInt(1 << 12)
+	clinicalReportOrderedTestFieldParentResultCode       = big.NewInt(1 << 13)
+	clinicalReportOrderedTestFieldParentResultSubId      = big.NewInt(1 << 14)
+	clinicalReportOrderedTestFieldParentOrderCode        = big.NewInt(1 << 15)
+	clinicalReportOrderedTestFieldSpecimenDetails        = big.NewInt(1 << 16)
+	clinicalReportOrderedTestFieldObservations           = big.NewInt(1 << 17)
+	clinicalReportOrderedTestFieldNotes                  = big.NewInt(1 << 18)
+)
+
+type ClinicalReportOrderedTest struct {
+	Code                   *string                          `json:"code,omitempty" url:"code,omitempty"`
+	Name                   *string                          `json:"name,omitempty" url:"name,omitempty"`
+	ControlNumber          *string                          `json:"control_number,omitempty" url:"control_number,omitempty"`
+	AlternateControlNumber *string                          `json:"alternate_control_number,omitempty" url:"alternate_control_number,omitempty"`
+	Status                 *ClinicalReportCode              `json:"status" url:"status"`
+	CollectionTime         *ClinicalReportTime              `json:"collection_time,omitempty" url:"collection_time,omitempty"`
+	ReceivedTime           *ClinicalReportTime              `json:"received_time,omitempty" url:"received_time,omitempty"`
+	LabReleaseTime         *ClinicalReportTime              `json:"lab_release_time,omitempty" url:"lab_release_time,omitempty"`
+	Source                 *string                          `json:"source,omitempty" url:"source,omitempty"`
+	ClinicalInformation    *ClinicalReportInformation       `json:"clinical_information" url:"clinical_information"`
+	OrderingProvider       *ClinicalReportProvider          `json:"ordering_provider,omitempty" url:"ordering_provider,omitempty"`
+	ActionCode             *string                          `json:"action_code,omitempty" url:"action_code,omitempty"`
+	Organism               *string                          `json:"organism,omitempty" url:"organism,omitempty"`
+	ParentResultCode       *string                          `json:"parent_result_code,omitempty" url:"parent_result_code,omitempty"`
+	ParentResultSubId      *string                          `json:"parent_result_sub_id,omitempty" url:"parent_result_sub_id,omitempty"`
+	ParentOrderCode        *string                          `json:"parent_order_code,omitempty" url:"parent_order_code,omitempty"`
+	SpecimenDetails        []*ClinicalReportSpecimenDetails `json:"specimen_details,omitempty" url:"specimen_details,omitempty"`
+	Observations           []*ClinicalReportObservation     `json:"observations,omitempty" url:"observations,omitempty"`
+	Notes                  []string                         `json:"notes,omitempty" url:"notes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportOrderedTest) GetCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Code
+}
+
+func (c *ClinicalReportOrderedTest) GetName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Name
+}
+
+func (c *ClinicalReportOrderedTest) GetControlNumber() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ControlNumber
+}
+
+func (c *ClinicalReportOrderedTest) GetAlternateControlNumber() *string {
+	if c == nil {
+		return nil
+	}
+	return c.AlternateControlNumber
+}
+
+func (c *ClinicalReportOrderedTest) GetStatus() *ClinicalReportCode {
+	if c == nil {
+		return nil
+	}
+	return c.Status
+}
+
+func (c *ClinicalReportOrderedTest) GetCollectionTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.CollectionTime
+}
+
+func (c *ClinicalReportOrderedTest) GetReceivedTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.ReceivedTime
+}
+
+func (c *ClinicalReportOrderedTest) GetLabReleaseTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.LabReleaseTime
+}
+
+func (c *ClinicalReportOrderedTest) GetSource() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Source
+}
+
+func (c *ClinicalReportOrderedTest) GetClinicalInformation() *ClinicalReportInformation {
+	if c == nil {
+		return nil
+	}
+	return c.ClinicalInformation
+}
+
+func (c *ClinicalReportOrderedTest) GetOrderingProvider() *ClinicalReportProvider {
+	if c == nil {
+		return nil
+	}
+	return c.OrderingProvider
+}
+
+func (c *ClinicalReportOrderedTest) GetActionCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ActionCode
+}
+
+func (c *ClinicalReportOrderedTest) GetOrganism() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Organism
+}
+
+func (c *ClinicalReportOrderedTest) GetParentResultCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ParentResultCode
+}
+
+func (c *ClinicalReportOrderedTest) GetParentResultSubId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ParentResultSubId
+}
+
+func (c *ClinicalReportOrderedTest) GetParentOrderCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ParentOrderCode
+}
+
+func (c *ClinicalReportOrderedTest) GetSpecimenDetails() []*ClinicalReportSpecimenDetails {
+	if c == nil {
+		return nil
+	}
+	return c.SpecimenDetails
+}
+
+func (c *ClinicalReportOrderedTest) GetObservations() []*ClinicalReportObservation {
+	if c == nil {
+		return nil
+	}
+	return c.Observations
+}
+
+func (c *ClinicalReportOrderedTest) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReportOrderedTest) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportOrderedTest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetCode(code *string) {
+	c.Code = code
+	c.require(clinicalReportOrderedTestFieldCode)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetName(name *string) {
+	c.Name = name
+	c.require(clinicalReportOrderedTestFieldName)
+}
+
+// SetControlNumber sets the ControlNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetControlNumber(controlNumber *string) {
+	c.ControlNumber = controlNumber
+	c.require(clinicalReportOrderedTestFieldControlNumber)
+}
+
+// SetAlternateControlNumber sets the AlternateControlNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetAlternateControlNumber(alternateControlNumber *string) {
+	c.AlternateControlNumber = alternateControlNumber
+	c.require(clinicalReportOrderedTestFieldAlternateControlNumber)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetStatus(status *ClinicalReportCode) {
+	c.Status = status
+	c.require(clinicalReportOrderedTestFieldStatus)
+}
+
+// SetCollectionTime sets the CollectionTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetCollectionTime(collectionTime *ClinicalReportTime) {
+	c.CollectionTime = collectionTime
+	c.require(clinicalReportOrderedTestFieldCollectionTime)
+}
+
+// SetReceivedTime sets the ReceivedTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetReceivedTime(receivedTime *ClinicalReportTime) {
+	c.ReceivedTime = receivedTime
+	c.require(clinicalReportOrderedTestFieldReceivedTime)
+}
+
+// SetLabReleaseTime sets the LabReleaseTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetLabReleaseTime(labReleaseTime *ClinicalReportTime) {
+	c.LabReleaseTime = labReleaseTime
+	c.require(clinicalReportOrderedTestFieldLabReleaseTime)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetSource(source *string) {
+	c.Source = source
+	c.require(clinicalReportOrderedTestFieldSource)
+}
+
+// SetClinicalInformation sets the ClinicalInformation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetClinicalInformation(clinicalInformation *ClinicalReportInformation) {
+	c.ClinicalInformation = clinicalInformation
+	c.require(clinicalReportOrderedTestFieldClinicalInformation)
+}
+
+// SetOrderingProvider sets the OrderingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetOrderingProvider(orderingProvider *ClinicalReportProvider) {
+	c.OrderingProvider = orderingProvider
+	c.require(clinicalReportOrderedTestFieldOrderingProvider)
+}
+
+// SetActionCode sets the ActionCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetActionCode(actionCode *string) {
+	c.ActionCode = actionCode
+	c.require(clinicalReportOrderedTestFieldActionCode)
+}
+
+// SetOrganism sets the Organism field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetOrganism(organism *string) {
+	c.Organism = organism
+	c.require(clinicalReportOrderedTestFieldOrganism)
+}
+
+// SetParentResultCode sets the ParentResultCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetParentResultCode(parentResultCode *string) {
+	c.ParentResultCode = parentResultCode
+	c.require(clinicalReportOrderedTestFieldParentResultCode)
+}
+
+// SetParentResultSubId sets the ParentResultSubId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetParentResultSubId(parentResultSubId *string) {
+	c.ParentResultSubId = parentResultSubId
+	c.require(clinicalReportOrderedTestFieldParentResultSubId)
+}
+
+// SetParentOrderCode sets the ParentOrderCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetParentOrderCode(parentOrderCode *string) {
+	c.ParentOrderCode = parentOrderCode
+	c.require(clinicalReportOrderedTestFieldParentOrderCode)
+}
+
+// SetSpecimenDetails sets the SpecimenDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetSpecimenDetails(specimenDetails []*ClinicalReportSpecimenDetails) {
+	c.SpecimenDetails = specimenDetails
+	c.require(clinicalReportOrderedTestFieldSpecimenDetails)
+}
+
+// SetObservations sets the Observations field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetObservations(observations []*ClinicalReportObservation) {
+	c.Observations = observations
+	c.require(clinicalReportOrderedTestFieldObservations)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportOrderedTest) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportOrderedTestFieldNotes)
+}
+
+func (c *ClinicalReportOrderedTest) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportOrderedTest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportOrderedTest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportOrderedTest) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportOrderedTest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportOrderedTest) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportPatientFieldLabPatientId        = big.NewInt(1 << 0)
+	clinicalReportPatientFieldAlternatePatientIds = big.NewInt(1 << 1)
+	clinicalReportPatientFieldName                = big.NewInt(1 << 2)
+	clinicalReportPatientFieldBirthDate           = big.NewInt(1 << 3)
+	clinicalReportPatientFieldSex                 = big.NewInt(1 << 4)
+	clinicalReportPatientFieldAddress             = big.NewInt(1 << 5)
+	clinicalReportPatientFieldNotes               = big.NewInt(1 << 6)
+)
+
+type ClinicalReportPatient struct {
+	LabPatientId        *string                `json:"lab_patient_id,omitempty" url:"lab_patient_id,omitempty"`
+	AlternatePatientIds []string               `json:"alternate_patient_ids,omitempty" url:"alternate_patient_ids,omitempty"`
+	Name                *ClinicalReportName    `json:"name,omitempty" url:"name,omitempty"`
+	BirthDate           *ClinicalReportTime    `json:"birth_date,omitempty" url:"birth_date,omitempty"`
+	Sex                 *string                `json:"sex,omitempty" url:"sex,omitempty"`
+	Address             *ClinicalReportAddress `json:"address,omitempty" url:"address,omitempty"`
+	Notes               []string               `json:"notes,omitempty" url:"notes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportPatient) GetLabPatientId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LabPatientId
+}
+
+func (c *ClinicalReportPatient) GetAlternatePatientIds() []string {
+	if c == nil {
+		return nil
+	}
+	return c.AlternatePatientIds
+}
+
+func (c *ClinicalReportPatient) GetName() *ClinicalReportName {
+	if c == nil {
+		return nil
+	}
+	return c.Name
+}
+
+func (c *ClinicalReportPatient) GetBirthDate() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.BirthDate
+}
+
+func (c *ClinicalReportPatient) GetSex() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Sex
+}
+
+func (c *ClinicalReportPatient) GetAddress() *ClinicalReportAddress {
+	if c == nil {
+		return nil
+	}
+	return c.Address
+}
+
+func (c *ClinicalReportPatient) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReportPatient) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportPatient) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetLabPatientId sets the LabPatientId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetLabPatientId(labPatientId *string) {
+	c.LabPatientId = labPatientId
+	c.require(clinicalReportPatientFieldLabPatientId)
+}
+
+// SetAlternatePatientIds sets the AlternatePatientIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetAlternatePatientIds(alternatePatientIds []string) {
+	c.AlternatePatientIds = alternatePatientIds
+	c.require(clinicalReportPatientFieldAlternatePatientIds)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetName(name *ClinicalReportName) {
+	c.Name = name
+	c.require(clinicalReportPatientFieldName)
+}
+
+// SetBirthDate sets the BirthDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetBirthDate(birthDate *ClinicalReportTime) {
+	c.BirthDate = birthDate
+	c.require(clinicalReportPatientFieldBirthDate)
+}
+
+// SetSex sets the Sex field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetSex(sex *string) {
+	c.Sex = sex
+	c.require(clinicalReportPatientFieldSex)
+}
+
+// SetAddress sets the Address field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetAddress(address *ClinicalReportAddress) {
+	c.Address = address
+	c.require(clinicalReportPatientFieldAddress)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportPatient) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportPatientFieldNotes)
+}
+
+func (c *ClinicalReportPatient) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportPatient
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportPatient(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportPatient) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportPatient
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportPatient) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportProviderFieldName           = big.NewInt(1 << 0)
+	clinicalReportProviderFieldIdentifier     = big.NewInt(1 << 1)
+	clinicalReportProviderFieldIdentifierType = big.NewInt(1 << 2)
+	clinicalReportProviderFieldNpi            = big.NewInt(1 << 3)
+)
+
+type ClinicalReportProvider struct {
+	Name           *ClinicalReportName `json:"name" url:"name"`
+	Identifier     *string             `json:"identifier,omitempty" url:"identifier,omitempty"`
+	IdentifierType *string             `json:"identifier_type,omitempty" url:"identifier_type,omitempty"`
+	Npi            *string             `json:"npi,omitempty" url:"npi,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportProvider) GetName() *ClinicalReportName {
+	if c == nil {
+		return nil
+	}
+	return c.Name
+}
+
+func (c *ClinicalReportProvider) GetIdentifier() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Identifier
+}
+
+func (c *ClinicalReportProvider) GetIdentifierType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.IdentifierType
+}
+
+func (c *ClinicalReportProvider) GetNpi() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Npi
+}
+
+func (c *ClinicalReportProvider) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportProvider) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportProvider) SetName(name *ClinicalReportName) {
+	c.Name = name
+	c.require(clinicalReportProviderFieldName)
+}
+
+// SetIdentifier sets the Identifier field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportProvider) SetIdentifier(identifier *string) {
+	c.Identifier = identifier
+	c.require(clinicalReportProviderFieldIdentifier)
+}
+
+// SetIdentifierType sets the IdentifierType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportProvider) SetIdentifierType(identifierType *string) {
+	c.IdentifierType = identifierType
+	c.require(clinicalReportProviderFieldIdentifierType)
+}
+
+// SetNpi sets the Npi field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportProvider) SetNpi(npi *string) {
+	c.Npi = npi
+	c.require(clinicalReportProviderFieldNpi)
+}
+
+func (c *ClinicalReportProvider) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportProvider
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportProvider(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportProvider) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportProvider
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportProvider) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportRelationshipFieldType                = big.NewInt(1 << 0)
+	clinicalReportRelationshipFieldTargetObservationId = big.NewInt(1 << 1)
+)
+
+type ClinicalReportRelationship struct {
+	// ℹ️ This enum is non-exhaustive.
+	Type                ClinicalReportRelationshipType `json:"type" url:"type"`
+	TargetObservationId string                         `json:"target_observation_id" url:"target_observation_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportRelationship) GetType() ClinicalReportRelationshipType {
+	if c == nil {
+		return ""
+	}
+	return c.Type
+}
+
+func (c *ClinicalReportRelationship) GetTargetObservationId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TargetObservationId
+}
+
+func (c *ClinicalReportRelationship) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportRelationship) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportRelationship) SetType(type_ ClinicalReportRelationshipType) {
+	c.Type = type_
+	c.require(clinicalReportRelationshipFieldType)
+}
+
+// SetTargetObservationId sets the TargetObservationId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportRelationship) SetTargetObservationId(targetObservationId string) {
+	c.TargetObservationId = targetObservationId
+	c.require(clinicalReportRelationshipFieldTargetObservationId)
+}
+
+func (c *ClinicalReportRelationship) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportRelationship
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportRelationship(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportRelationship) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportRelationship
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportRelationship) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type ClinicalReportRelationshipType string
+
+const (
+	ClinicalReportRelationshipTypeReflex         ClinicalReportRelationshipType = "reflex"
+	ClinicalReportRelationshipTypeSusceptibility ClinicalReportRelationshipType = "susceptibility"
+)
+
+func NewClinicalReportRelationshipTypeFromString(s string) (ClinicalReportRelationshipType, error) {
+	switch s {
+	case "reflex":
+		return ClinicalReportRelationshipTypeReflex, nil
+	case "susceptibility":
+		return ClinicalReportRelationshipTypeSusceptibility, nil
+	}
+	var t ClinicalReportRelationshipType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClinicalReportRelationshipType) Ptr() *ClinicalReportRelationshipType {
+	return &c
+}
+
+var (
+	clinicalReportSpecimenFieldSpecimenId             = big.NewInt(1 << 0)
+	clinicalReportSpecimenFieldControlNumber          = big.NewInt(1 << 1)
+	clinicalReportSpecimenFieldAlternateControlNumber = big.NewInt(1 << 2)
+	clinicalReportSpecimenFieldSource                 = big.NewInt(1 << 3)
+	clinicalReportSpecimenFieldBodySite               = big.NewInt(1 << 4)
+	clinicalReportSpecimenFieldCollectionTime         = big.NewInt(1 << 5)
+	clinicalReportSpecimenFieldLabReleaseTime         = big.NewInt(1 << 6)
+	clinicalReportSpecimenFieldClinicalInformation    = big.NewInt(1 << 7)
+	clinicalReportSpecimenFieldPatient                = big.NewInt(1 << 8)
+	clinicalReportSpecimenFieldReportStatus           = big.NewInt(1 << 9)
+	clinicalReportSpecimenFieldMessageId              = big.NewInt(1 << 10)
+	clinicalReportSpecimenFieldMessageTime            = big.NewInt(1 << 11)
+	clinicalReportSpecimenFieldLabAccountNumber       = big.NewInt(1 << 12)
+	clinicalReportSpecimenFieldOrderedTests           = big.NewInt(1 << 13)
+	clinicalReportSpecimenFieldNotes                  = big.NewInt(1 << 14)
+)
+
+type ClinicalReportSpecimen struct {
+	SpecimenId             *string                      `json:"specimen_id,omitempty" url:"specimen_id,omitempty"`
+	ControlNumber          *string                      `json:"control_number,omitempty" url:"control_number,omitempty"`
+	AlternateControlNumber *string                      `json:"alternate_control_number,omitempty" url:"alternate_control_number,omitempty"`
+	Source                 *string                      `json:"source,omitempty" url:"source,omitempty"`
+	BodySite               *string                      `json:"body_site,omitempty" url:"body_site,omitempty"`
+	CollectionTime         *ClinicalReportTime          `json:"collection_time,omitempty" url:"collection_time,omitempty"`
+	LabReleaseTime         *ClinicalReportTime          `json:"lab_release_time,omitempty" url:"lab_release_time,omitempty"`
+	ClinicalInformation    *ClinicalReportInformation   `json:"clinical_information" url:"clinical_information"`
+	Patient                *ClinicalReportPatient       `json:"patient" url:"patient"`
+	ReportStatus           *ClinicalReportCode          `json:"report_status" url:"report_status"`
+	MessageId              *string                      `json:"message_id,omitempty" url:"message_id,omitempty"`
+	MessageTime            *ClinicalReportTime          `json:"message_time,omitempty" url:"message_time,omitempty"`
+	LabAccountNumber       *string                      `json:"lab_account_number,omitempty" url:"lab_account_number,omitempty"`
+	OrderedTests           []*ClinicalReportOrderedTest `json:"ordered_tests" url:"ordered_tests"`
+	Notes                  []string                     `json:"notes,omitempty" url:"notes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportSpecimen) GetSpecimenId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SpecimenId
+}
+
+func (c *ClinicalReportSpecimen) GetControlNumber() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ControlNumber
+}
+
+func (c *ClinicalReportSpecimen) GetAlternateControlNumber() *string {
+	if c == nil {
+		return nil
+	}
+	return c.AlternateControlNumber
+}
+
+func (c *ClinicalReportSpecimen) GetSource() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Source
+}
+
+func (c *ClinicalReportSpecimen) GetBodySite() *string {
+	if c == nil {
+		return nil
+	}
+	return c.BodySite
+}
+
+func (c *ClinicalReportSpecimen) GetCollectionTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.CollectionTime
+}
+
+func (c *ClinicalReportSpecimen) GetLabReleaseTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.LabReleaseTime
+}
+
+func (c *ClinicalReportSpecimen) GetClinicalInformation() *ClinicalReportInformation {
+	if c == nil {
+		return nil
+	}
+	return c.ClinicalInformation
+}
+
+func (c *ClinicalReportSpecimen) GetPatient() *ClinicalReportPatient {
+	if c == nil {
+		return nil
+	}
+	return c.Patient
+}
+
+func (c *ClinicalReportSpecimen) GetReportStatus() *ClinicalReportCode {
+	if c == nil {
+		return nil
+	}
+	return c.ReportStatus
+}
+
+func (c *ClinicalReportSpecimen) GetMessageId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.MessageId
+}
+
+func (c *ClinicalReportSpecimen) GetMessageTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.MessageTime
+}
+
+func (c *ClinicalReportSpecimen) GetLabAccountNumber() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LabAccountNumber
+}
+
+func (c *ClinicalReportSpecimen) GetOrderedTests() []*ClinicalReportOrderedTest {
+	if c == nil {
+		return nil
+	}
+	return c.OrderedTests
+}
+
+func (c *ClinicalReportSpecimen) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReportSpecimen) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportSpecimen) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSpecimenId sets the SpecimenId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetSpecimenId(specimenId *string) {
+	c.SpecimenId = specimenId
+	c.require(clinicalReportSpecimenFieldSpecimenId)
+}
+
+// SetControlNumber sets the ControlNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetControlNumber(controlNumber *string) {
+	c.ControlNumber = controlNumber
+	c.require(clinicalReportSpecimenFieldControlNumber)
+}
+
+// SetAlternateControlNumber sets the AlternateControlNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetAlternateControlNumber(alternateControlNumber *string) {
+	c.AlternateControlNumber = alternateControlNumber
+	c.require(clinicalReportSpecimenFieldAlternateControlNumber)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetSource(source *string) {
+	c.Source = source
+	c.require(clinicalReportSpecimenFieldSource)
+}
+
+// SetBodySite sets the BodySite field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetBodySite(bodySite *string) {
+	c.BodySite = bodySite
+	c.require(clinicalReportSpecimenFieldBodySite)
+}
+
+// SetCollectionTime sets the CollectionTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetCollectionTime(collectionTime *ClinicalReportTime) {
+	c.CollectionTime = collectionTime
+	c.require(clinicalReportSpecimenFieldCollectionTime)
+}
+
+// SetLabReleaseTime sets the LabReleaseTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetLabReleaseTime(labReleaseTime *ClinicalReportTime) {
+	c.LabReleaseTime = labReleaseTime
+	c.require(clinicalReportSpecimenFieldLabReleaseTime)
+}
+
+// SetClinicalInformation sets the ClinicalInformation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetClinicalInformation(clinicalInformation *ClinicalReportInformation) {
+	c.ClinicalInformation = clinicalInformation
+	c.require(clinicalReportSpecimenFieldClinicalInformation)
+}
+
+// SetPatient sets the Patient field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetPatient(patient *ClinicalReportPatient) {
+	c.Patient = patient
+	c.require(clinicalReportSpecimenFieldPatient)
+}
+
+// SetReportStatus sets the ReportStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetReportStatus(reportStatus *ClinicalReportCode) {
+	c.ReportStatus = reportStatus
+	c.require(clinicalReportSpecimenFieldReportStatus)
+}
+
+// SetMessageId sets the MessageId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetMessageId(messageId *string) {
+	c.MessageId = messageId
+	c.require(clinicalReportSpecimenFieldMessageId)
+}
+
+// SetMessageTime sets the MessageTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetMessageTime(messageTime *ClinicalReportTime) {
+	c.MessageTime = messageTime
+	c.require(clinicalReportSpecimenFieldMessageTime)
+}
+
+// SetLabAccountNumber sets the LabAccountNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetLabAccountNumber(labAccountNumber *string) {
+	c.LabAccountNumber = labAccountNumber
+	c.require(clinicalReportSpecimenFieldLabAccountNumber)
+}
+
+// SetOrderedTests sets the OrderedTests field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetOrderedTests(orderedTests []*ClinicalReportOrderedTest) {
+	c.OrderedTests = orderedTests
+	c.require(clinicalReportSpecimenFieldOrderedTests)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimen) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportSpecimenFieldNotes)
+}
+
+func (c *ClinicalReportSpecimen) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportSpecimen
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportSpecimen(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportSpecimen) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportSpecimen
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportSpecimen) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportSpecimenDetailsFieldSpecimenId        = big.NewInt(1 << 0)
+	clinicalReportSpecimenDetailsFieldSource            = big.NewInt(1 << 1)
+	clinicalReportSpecimenDetailsFieldSourceModifiers   = big.NewInt(1 << 2)
+	clinicalReportSpecimenDetailsFieldBodySite          = big.NewInt(1 << 3)
+	clinicalReportSpecimenDetailsFieldBodySiteModifiers = big.NewInt(1 << 4)
+	clinicalReportSpecimenDetailsFieldDescription       = big.NewInt(1 << 5)
+	clinicalReportSpecimenDetailsFieldCollectionTime    = big.NewInt(1 << 6)
+	clinicalReportSpecimenDetailsFieldCollectionEndTime = big.NewInt(1 << 7)
+	clinicalReportSpecimenDetailsFieldNotes             = big.NewInt(1 << 8)
+)
+
+type ClinicalReportSpecimenDetails struct {
+	SpecimenId        *string             `json:"specimen_id,omitempty" url:"specimen_id,omitempty"`
+	Source            *string             `json:"source,omitempty" url:"source,omitempty"`
+	SourceModifiers   *string             `json:"source_modifiers,omitempty" url:"source_modifiers,omitempty"`
+	BodySite          *string             `json:"body_site,omitempty" url:"body_site,omitempty"`
+	BodySiteModifiers *string             `json:"body_site_modifiers,omitempty" url:"body_site_modifiers,omitempty"`
+	Description       *string             `json:"description,omitempty" url:"description,omitempty"`
+	CollectionTime    *ClinicalReportTime `json:"collection_time,omitempty" url:"collection_time,omitempty"`
+	CollectionEndTime *ClinicalReportTime `json:"collection_end_time,omitempty" url:"collection_end_time,omitempty"`
+	Notes             []string            `json:"notes,omitempty" url:"notes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportSpecimenDetails) GetSpecimenId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SpecimenId
+}
+
+func (c *ClinicalReportSpecimenDetails) GetSource() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Source
+}
+
+func (c *ClinicalReportSpecimenDetails) GetSourceModifiers() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SourceModifiers
+}
+
+func (c *ClinicalReportSpecimenDetails) GetBodySite() *string {
+	if c == nil {
+		return nil
+	}
+	return c.BodySite
+}
+
+func (c *ClinicalReportSpecimenDetails) GetBodySiteModifiers() *string {
+	if c == nil {
+		return nil
+	}
+	return c.BodySiteModifiers
+}
+
+func (c *ClinicalReportSpecimenDetails) GetDescription() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Description
+}
+
+func (c *ClinicalReportSpecimenDetails) GetCollectionTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.CollectionTime
+}
+
+func (c *ClinicalReportSpecimenDetails) GetCollectionEndTime() *ClinicalReportTime {
+	if c == nil {
+		return nil
+	}
+	return c.CollectionEndTime
+}
+
+func (c *ClinicalReportSpecimenDetails) GetNotes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClinicalReportSpecimenDetails) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportSpecimenDetails) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSpecimenId sets the SpecimenId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetSpecimenId(specimenId *string) {
+	c.SpecimenId = specimenId
+	c.require(clinicalReportSpecimenDetailsFieldSpecimenId)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetSource(source *string) {
+	c.Source = source
+	c.require(clinicalReportSpecimenDetailsFieldSource)
+}
+
+// SetSourceModifiers sets the SourceModifiers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetSourceModifiers(sourceModifiers *string) {
+	c.SourceModifiers = sourceModifiers
+	c.require(clinicalReportSpecimenDetailsFieldSourceModifiers)
+}
+
+// SetBodySite sets the BodySite field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetBodySite(bodySite *string) {
+	c.BodySite = bodySite
+	c.require(clinicalReportSpecimenDetailsFieldBodySite)
+}
+
+// SetBodySiteModifiers sets the BodySiteModifiers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetBodySiteModifiers(bodySiteModifiers *string) {
+	c.BodySiteModifiers = bodySiteModifiers
+	c.require(clinicalReportSpecimenDetailsFieldBodySiteModifiers)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetDescription(description *string) {
+	c.Description = description
+	c.require(clinicalReportSpecimenDetailsFieldDescription)
+}
+
+// SetCollectionTime sets the CollectionTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetCollectionTime(collectionTime *ClinicalReportTime) {
+	c.CollectionTime = collectionTime
+	c.require(clinicalReportSpecimenDetailsFieldCollectionTime)
+}
+
+// SetCollectionEndTime sets the CollectionEndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetCollectionEndTime(collectionEndTime *ClinicalReportTime) {
+	c.CollectionEndTime = collectionEndTime
+	c.require(clinicalReportSpecimenDetailsFieldCollectionEndTime)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportSpecimenDetails) SetNotes(notes []string) {
+	c.Notes = notes
+	c.require(clinicalReportSpecimenDetailsFieldNotes)
+}
+
+func (c *ClinicalReportSpecimenDetails) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportSpecimenDetails
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportSpecimenDetails(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportSpecimenDetails) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportSpecimenDetails
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportSpecimenDetails) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clinicalReportTimeFieldSourceValue = big.NewInt(1 << 0)
+	clinicalReportTimeFieldLocalValue  = big.NewInt(1 << 1)
+	clinicalReportTimeFieldPrecision   = big.NewInt(1 << 2)
+	clinicalReportTimeFieldUtcOffset   = big.NewInt(1 << 3)
+)
+
+type ClinicalReportTime struct {
+	SourceValue string `json:"source_value" url:"source_value"`
+	LocalValue  string `json:"local_value" url:"local_value"`
+	// ℹ️ This enum is non-exhaustive.
+	Precision ClinicalReportTimePrecision `json:"precision" url:"precision"`
+	UtcOffset *string                     `json:"utc_offset,omitempty" url:"utc_offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClinicalReportTime) GetSourceValue() string {
+	if c == nil {
+		return ""
+	}
+	return c.SourceValue
+}
+
+func (c *ClinicalReportTime) GetLocalValue() string {
+	if c == nil {
+		return ""
+	}
+	return c.LocalValue
+}
+
+func (c *ClinicalReportTime) GetPrecision() ClinicalReportTimePrecision {
+	if c == nil {
+		return ""
+	}
+	return c.Precision
+}
+
+func (c *ClinicalReportTime) GetUtcOffset() *string {
+	if c == nil {
+		return nil
+	}
+	return c.UtcOffset
+}
+
+func (c *ClinicalReportTime) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClinicalReportTime) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSourceValue sets the SourceValue field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportTime) SetSourceValue(sourceValue string) {
+	c.SourceValue = sourceValue
+	c.require(clinicalReportTimeFieldSourceValue)
+}
+
+// SetLocalValue sets the LocalValue field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportTime) SetLocalValue(localValue string) {
+	c.LocalValue = localValue
+	c.require(clinicalReportTimeFieldLocalValue)
+}
+
+// SetPrecision sets the Precision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportTime) SetPrecision(precision ClinicalReportTimePrecision) {
+	c.Precision = precision
+	c.require(clinicalReportTimeFieldPrecision)
+}
+
+// SetUtcOffset sets the UtcOffset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClinicalReportTime) SetUtcOffset(utcOffset *string) {
+	c.UtcOffset = utcOffset
+	c.require(clinicalReportTimeFieldUtcOffset)
+}
+
+func (c *ClinicalReportTime) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClinicalReportTime
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClinicalReportTime(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClinicalReportTime) MarshalJSON() ([]byte, error) {
+	type embed ClinicalReportTime
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClinicalReportTime) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type ClinicalReportTimePrecision string
+
+const (
+	ClinicalReportTimePrecisionDate     ClinicalReportTimePrecision = "date"
+	ClinicalReportTimePrecisionHour     ClinicalReportTimePrecision = "hour"
+	ClinicalReportTimePrecisionMinute   ClinicalReportTimePrecision = "minute"
+	ClinicalReportTimePrecisionSecond   ClinicalReportTimePrecision = "second"
+	ClinicalReportTimePrecisionFraction ClinicalReportTimePrecision = "fraction"
+)
+
+func NewClinicalReportTimePrecisionFromString(s string) (ClinicalReportTimePrecision, error) {
+	switch s {
+	case "date":
+		return ClinicalReportTimePrecisionDate, nil
+	case "hour":
+		return ClinicalReportTimePrecisionHour, nil
+	case "minute":
+		return ClinicalReportTimePrecisionMinute, nil
+	case "second":
+		return ClinicalReportTimePrecisionSecond, nil
+	case "fraction":
+		return ClinicalReportTimePrecisionFraction, nil
+	}
+	var t ClinicalReportTimePrecision
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClinicalReportTimePrecision) Ptr() *ClinicalReportTimePrecision {
+	return &c
 }
 
 // ℹ️ This enum is non-exhaustive.
@@ -5462,6 +9557,316 @@ func (c *CriticalCarePricingCondition) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	criticalMatchReviewDetailsFieldDetectedAt = big.NewInt(1 << 0)
+	criticalMatchReviewDetailsFieldMarkers    = big.NewInt(1 << 1)
+)
+
+type CriticalMatchReviewDetails struct {
+	DetectedAt *time.Time                   `json:"detected_at,omitempty" url:"detected_at,omitempty"`
+	Markers    []*CriticalMatchReviewMarker `json:"markers,omitempty" url:"markers,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CriticalMatchReviewDetails) GetDetectedAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.DetectedAt
+}
+
+func (c *CriticalMatchReviewDetails) GetMarkers() []*CriticalMatchReviewMarker {
+	if c == nil {
+		return nil
+	}
+	return c.Markers
+}
+
+func (c *CriticalMatchReviewDetails) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CriticalMatchReviewDetails) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetDetectedAt sets the DetectedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewDetails) SetDetectedAt(detectedAt *time.Time) {
+	c.DetectedAt = detectedAt
+	c.require(criticalMatchReviewDetailsFieldDetectedAt)
+}
+
+// SetMarkers sets the Markers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewDetails) SetMarkers(markers []*CriticalMatchReviewMarker) {
+	c.Markers = markers
+	c.require(criticalMatchReviewDetailsFieldMarkers)
+}
+
+func (c *CriticalMatchReviewDetails) UnmarshalJSON(data []byte) error {
+	type embed CriticalMatchReviewDetails
+	var unmarshaler = struct {
+		embed
+		DetectedAt *internal.DateTime `json:"detected_at,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CriticalMatchReviewDetails(unmarshaler.embed)
+	c.DetectedAt = unmarshaler.DetectedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CriticalMatchReviewDetails) MarshalJSON() ([]byte, error) {
+	type embed CriticalMatchReviewDetails
+	var marshaler = struct {
+		embed
+		DetectedAt *internal.DateTime `json:"detected_at,omitempty"`
+	}{
+		embed:      embed(*c),
+		DetectedAt: internal.NewOptionalDateTime(c.DetectedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CriticalMatchReviewDetails) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	criticalMatchReviewMarkerFieldProviderId           = big.NewInt(1 << 0)
+	criticalMatchReviewMarkerFieldName                 = big.NewInt(1 << 1)
+	criticalMatchReviewMarkerFieldResult               = big.NewInt(1 << 2)
+	criticalMatchReviewMarkerFieldUnit                 = big.NewInt(1 << 3)
+	criticalMatchReviewMarkerFieldReferenceRange       = big.NewInt(1 << 4)
+	criticalMatchReviewMarkerFieldSourceInterpretation = big.NewInt(1 << 5)
+	criticalMatchReviewMarkerFieldSources              = big.NewInt(1 << 6)
+)
+
+type CriticalMatchReviewMarker struct {
+	ProviderId           string                                 `json:"provider_id" url:"provider_id"`
+	Name                 *string                                `json:"name,omitempty" url:"name,omitempty"`
+	Result               string                                 `json:"result" url:"result"`
+	Unit                 *string                                `json:"unit,omitempty" url:"unit,omitempty"`
+	ReferenceRange       *string                                `json:"reference_range,omitempty" url:"reference_range,omitempty"`
+	SourceInterpretation *string                                `json:"source_interpretation,omitempty" url:"source_interpretation,omitempty"`
+	Sources              []CriticalMatchReviewMarkerSourcesItem `json:"sources,omitempty" url:"sources,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CriticalMatchReviewMarker) GetProviderId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ProviderId
+}
+
+func (c *CriticalMatchReviewMarker) GetName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Name
+}
+
+func (c *CriticalMatchReviewMarker) GetResult() string {
+	if c == nil {
+		return ""
+	}
+	return c.Result
+}
+
+func (c *CriticalMatchReviewMarker) GetUnit() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Unit
+}
+
+func (c *CriticalMatchReviewMarker) GetReferenceRange() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ReferenceRange
+}
+
+func (c *CriticalMatchReviewMarker) GetSourceInterpretation() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SourceInterpretation
+}
+
+func (c *CriticalMatchReviewMarker) GetSources() []CriticalMatchReviewMarkerSourcesItem {
+	if c == nil {
+		return nil
+	}
+	return c.Sources
+}
+
+func (c *CriticalMatchReviewMarker) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CriticalMatchReviewMarker) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetProviderId sets the ProviderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetProviderId(providerId string) {
+	c.ProviderId = providerId
+	c.require(criticalMatchReviewMarkerFieldProviderId)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetName(name *string) {
+	c.Name = name
+	c.require(criticalMatchReviewMarkerFieldName)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetResult(result string) {
+	c.Result = result
+	c.require(criticalMatchReviewMarkerFieldResult)
+}
+
+// SetUnit sets the Unit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetUnit(unit *string) {
+	c.Unit = unit
+	c.require(criticalMatchReviewMarkerFieldUnit)
+}
+
+// SetReferenceRange sets the ReferenceRange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetReferenceRange(referenceRange *string) {
+	c.ReferenceRange = referenceRange
+	c.require(criticalMatchReviewMarkerFieldReferenceRange)
+}
+
+// SetSourceInterpretation sets the SourceInterpretation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetSourceInterpretation(sourceInterpretation *string) {
+	c.SourceInterpretation = sourceInterpretation
+	c.require(criticalMatchReviewMarkerFieldSourceInterpretation)
+}
+
+// SetSources sets the Sources field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CriticalMatchReviewMarker) SetSources(sources []CriticalMatchReviewMarkerSourcesItem) {
+	c.Sources = sources
+	c.require(criticalMatchReviewMarkerFieldSources)
+}
+
+func (c *CriticalMatchReviewMarker) UnmarshalJSON(data []byte) error {
+	type unmarshaler CriticalMatchReviewMarker
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CriticalMatchReviewMarker(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CriticalMatchReviewMarker) MarshalJSON() ([]byte, error) {
+	type embed CriticalMatchReviewMarker
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CriticalMatchReviewMarker) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CriticalMatchReviewMarkerSourcesItem string
+
+const (
+	CriticalMatchReviewMarkerSourcesItemObx               CriticalMatchReviewMarkerSourcesItem = "obx"
+	CriticalMatchReviewMarkerSourcesItemCustomResultRange CriticalMatchReviewMarkerSourcesItem = "custom_result_range"
+)
+
+func NewCriticalMatchReviewMarkerSourcesItemFromString(s string) (CriticalMatchReviewMarkerSourcesItem, error) {
+	switch s {
+	case "obx":
+		return CriticalMatchReviewMarkerSourcesItemObx, nil
+	case "custom_result_range":
+		return CriticalMatchReviewMarkerSourcesItemCustomResultRange, nil
+	}
+	var t CriticalMatchReviewMarkerSourcesItem
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CriticalMatchReviewMarkerSourcesItem) Ptr() *CriticalMatchReviewMarkerSourcesItem {
+	return &c
 }
 
 var (
@@ -5869,6 +10274,106 @@ func (g *GenericPricingComponentPricing) Accept(visitor GenericPricingComponentP
 	return fmt.Errorf("type %T does not include a non-empty union type", g)
 }
 
+var (
+	getLabTestCollectionInstructionsResponseFieldTotalTubes = big.NewInt(1 << 0)
+	getLabTestCollectionInstructionsResponseFieldLab        = big.NewInt(1 << 1)
+)
+
+type GetLabTestCollectionInstructionsResponse struct {
+	TotalTubes int              `json:"total_tubes" url:"total_tubes"`
+	Lab        *ClientFacingLab `json:"lab" url:"lab"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) GetTotalTubes() int {
+	if g == nil {
+		return 0
+	}
+	return g.TotalTubes
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) GetLab() *ClientFacingLab {
+	if g == nil {
+		return nil
+	}
+	return g.Lab
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetTotalTubes sets the TotalTubes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetLabTestCollectionInstructionsResponse) SetTotalTubes(totalTubes int) {
+	g.TotalTubes = totalTubes
+	g.require(getLabTestCollectionInstructionsResponseFieldTotalTubes)
+}
+
+// SetLab sets the Lab field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetLabTestCollectionInstructionsResponse) SetLab(lab *ClientFacingLab) {
+	g.Lab = lab
+	g.require(getLabTestCollectionInstructionsResponseFieldLab)
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetLabTestCollectionInstructionsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetLabTestCollectionInstructionsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) MarshalJSON() ([]byte, error) {
+	type embed GetLabTestCollectionInstructionsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetLabTestCollectionInstructionsResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
 // Aggregated per-panel pricing, keyed by lab test ID.
 var (
 	getLabTestPricingResponseFieldCurrency = big.NewInt(1 << 0)
@@ -5949,6 +10454,106 @@ func (g *GetLabTestPricingResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetLabTestPricingResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getLabTestVersionHistoryResponseFieldData       = big.NewInt(1 << 0)
+	getLabTestVersionHistoryResponseFieldNextCursor = big.NewInt(1 << 1)
+)
+
+type GetLabTestVersionHistoryResponse struct {
+	Data       []*LabTestVersionSummary `json:"data" url:"data"`
+	NextCursor *string                  `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetLabTestVersionHistoryResponse) GetData() []*LabTestVersionSummary {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetLabTestVersionHistoryResponse) GetNextCursor() *string {
+	if g == nil {
+		return nil
+	}
+	return g.NextCursor
+}
+
+func (g *GetLabTestVersionHistoryResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetLabTestVersionHistoryResponse) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetLabTestVersionHistoryResponse) SetData(data []*LabTestVersionSummary) {
+	g.Data = data
+	g.require(getLabTestVersionHistoryResponseFieldData)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetLabTestVersionHistoryResponse) SetNextCursor(nextCursor *string) {
+	g.NextCursor = nextCursor
+	g.require(getLabTestVersionHistoryResponseFieldNextCursor)
+}
+
+func (g *GetLabTestVersionHistoryResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetLabTestVersionHistoryResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetLabTestVersionHistoryResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetLabTestVersionHistoryResponse) MarshalJSON() ([]byte, error) {
+	type embed GetLabTestVersionHistoryResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetLabTestVersionHistoryResponse) String() string {
 	if g == nil {
 		return "<nil>"
 	}
@@ -6128,6 +10733,226 @@ func (g *GetMarkersResponse) String() string {
 }
 
 var (
+	getOrderClinicalReportResponseFieldOrderId = big.NewInt(1 << 0)
+	getOrderClinicalReportResponseFieldUserId  = big.NewInt(1 << 1)
+	getOrderClinicalReportResponseFieldReport  = big.NewInt(1 << 2)
+)
+
+type GetOrderClinicalReportResponse struct {
+	OrderId string          `json:"order_id" url:"order_id"`
+	UserId  *string         `json:"user_id,omitempty" url:"user_id,omitempty"`
+	Report  *ClinicalReport `json:"report" url:"report"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetOrderClinicalReportResponse) GetOrderId() string {
+	if g == nil {
+		return ""
+	}
+	return g.OrderId
+}
+
+func (g *GetOrderClinicalReportResponse) GetUserId() *string {
+	if g == nil {
+		return nil
+	}
+	return g.UserId
+}
+
+func (g *GetOrderClinicalReportResponse) GetReport() *ClinicalReport {
+	if g == nil {
+		return nil
+	}
+	return g.Report
+}
+
+func (g *GetOrderClinicalReportResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetOrderClinicalReportResponse) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetOrderId sets the OrderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderClinicalReportResponse) SetOrderId(orderId string) {
+	g.OrderId = orderId
+	g.require(getOrderClinicalReportResponseFieldOrderId)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderClinicalReportResponse) SetUserId(userId *string) {
+	g.UserId = userId
+	g.require(getOrderClinicalReportResponseFieldUserId)
+}
+
+// SetReport sets the Report field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderClinicalReportResponse) SetReport(report *ClinicalReport) {
+	g.Report = report
+	g.require(getOrderClinicalReportResponseFieldReport)
+}
+
+func (g *GetOrderClinicalReportResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetOrderClinicalReportResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetOrderClinicalReportResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetOrderClinicalReportResponse) MarshalJSON() ([]byte, error) {
+	type embed GetOrderClinicalReportResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetOrderClinicalReportResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getOrderCommunicationsResponseFieldData       = big.NewInt(1 << 0)
+	getOrderCommunicationsResponseFieldNextCursor = big.NewInt(1 << 1)
+)
+
+type GetOrderCommunicationsResponse struct {
+	Data []*ClientFacingOrderCommunication `json:"data" url:"data"`
+	// The cursor for fetching the next page, or `null` if there is no more data.
+	NextCursor *string `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetOrderCommunicationsResponse) GetData() []*ClientFacingOrderCommunication {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetOrderCommunicationsResponse) GetNextCursor() *string {
+	if g == nil {
+		return nil
+	}
+	return g.NextCursor
+}
+
+func (g *GetOrderCommunicationsResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetOrderCommunicationsResponse) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationsResponse) SetData(data []*ClientFacingOrderCommunication) {
+	g.Data = data
+	g.require(getOrderCommunicationsResponseFieldData)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationsResponse) SetNextCursor(nextCursor *string) {
+	g.NextCursor = nextCursor
+	g.require(getOrderCommunicationsResponseFieldNextCursor)
+}
+
+func (g *GetOrderCommunicationsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetOrderCommunicationsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetOrderCommunicationsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetOrderCommunicationsResponse) MarshalJSON() ([]byte, error) {
+	type embed GetOrderCommunicationsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetOrderCommunicationsResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+// The reasons accepted when cancelling the order's at-home phlebotomy appointment.
+type GetOrderPhlebotomyAppointmentCancellationReasonsResponse = []*ClientFacingPhlebotomyAppointmentCancellationReason
+
+var (
 	getOrdersResponseFieldOrders = big.NewInt(1 << 0)
 	getOrdersResponseFieldTotal  = big.NewInt(1 << 1)
 	getOrdersResponseFieldPage   = big.NewInt(1 << 2)
@@ -6245,415 +11070,6 @@ func (g *GetOrdersResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetOrdersResponse) String() string {
-	if g == nil {
-		return "<nil>"
-	}
-	if len(g.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(g); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", g)
-}
-
-var (
-	getUnmatchedResultResponseFieldId               = big.NewInt(1 << 0)
-	getUnmatchedResultResponseFieldStatus           = big.NewInt(1 << 1)
-	getUnmatchedResultResponseFieldDecisionCode     = big.NewInt(1 << 2)
-	getUnmatchedResultResponseFieldSubReasonCodes   = big.NewInt(1 << 3)
-	getUnmatchedResultResponseFieldReason           = big.NewInt(1 << 4)
-	getUnmatchedResultResponseFieldPatient          = big.NewInt(1 << 5)
-	getUnmatchedResultResponseFieldLab              = big.NewInt(1 << 6)
-	getUnmatchedResultResponseFieldMarkers          = big.NewInt(1 << 7)
-	getUnmatchedResultResponseFieldInterpretation   = big.NewInt(1 << 8)
-	getUnmatchedResultResponseFieldResultStatus     = big.NewInt(1 << 9)
-	getUnmatchedResultResponseFieldNote             = big.NewInt(1 << 10)
-	getUnmatchedResultResponseFieldIsStale          = big.NewInt(1 << 11)
-	getUnmatchedResultResponseFieldResolutionAction = big.NewInt(1 << 12)
-	getUnmatchedResultResponseFieldResolvedUserId   = big.NewInt(1 << 13)
-	getUnmatchedResultResponseFieldResolvedOrderId  = big.NewInt(1 << 14)
-	getUnmatchedResultResponseFieldAllowedActions   = big.NewInt(1 << 15)
-	getUnmatchedResultResponseFieldCandidateGroups  = big.NewInt(1 << 16)
-	getUnmatchedResultResponseFieldCreatedAt        = big.NewInt(1 << 17)
-	getUnmatchedResultResponseFieldUpdatedAt        = big.NewInt(1 << 18)
-	getUnmatchedResultResponseFieldReviewedAt       = big.NewInt(1 << 19)
-)
-
-type GetUnmatchedResultResponse struct {
-	Id string `json:"id" url:"id"`
-	// ℹ️ This enum is non-exhaustive.
-	Status MatchReviewStatus `json:"status" url:"status"`
-	// ℹ️ This enum is non-exhaustive.
-	DecisionCode   MatchDecisionCode    `json:"decision_code" url:"decision_code"`
-	SubReasonCodes []MatchSubReasonCode `json:"sub_reason_codes,omitempty" url:"sub_reason_codes,omitempty"`
-	Reason         string               `json:"reason" url:"reason"`
-	Patient        *MatchReviewPatient  `json:"patient,omitempty" url:"patient,omitempty"`
-	Lab            *MatchReviewLab      `json:"lab" url:"lab"`
-	Markers        []*MatchReviewMarker `json:"markers,omitempty" url:"markers,omitempty"`
-	// ℹ️ This enum is non-exhaustive.
-	Interpretation *Interpretation `json:"interpretation,omitempty" url:"interpretation,omitempty"`
-	// ℹ️ This enum is non-exhaustive.
-	ResultStatus *ResultStatus `json:"result_status,omitempty" url:"result_status,omitempty"`
-	Note         *string       `json:"note,omitempty" url:"note,omitempty"`
-	IsStale      *bool         `json:"is_stale,omitempty" url:"is_stale,omitempty"`
-	// ℹ️ This enum is non-exhaustive.
-	ResolutionAction *MatchReviewResolutionAction  `json:"resolution_action,omitempty" url:"resolution_action,omitempty"`
-	ResolvedUserId   *string                       `json:"resolved_user_id,omitempty" url:"resolved_user_id,omitempty"`
-	ResolvedOrderId  *string                       `json:"resolved_order_id,omitempty" url:"resolved_order_id,omitempty"`
-	AllowedActions   []MatchReviewResolutionAction `json:"allowed_actions,omitempty" url:"allowed_actions,omitempty"`
-	CandidateGroups  []*MatchReviewCandidateGroup  `json:"candidate_groups,omitempty" url:"candidate_groups,omitempty"`
-	CreatedAt        time.Time                     `json:"created_at" url:"created_at"`
-	UpdatedAt        time.Time                     `json:"updated_at" url:"updated_at"`
-	ReviewedAt       *time.Time                    `json:"reviewed_at,omitempty" url:"reviewed_at,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (g *GetUnmatchedResultResponse) GetId() string {
-	if g == nil {
-		return ""
-	}
-	return g.Id
-}
-
-func (g *GetUnmatchedResultResponse) GetStatus() MatchReviewStatus {
-	if g == nil {
-		return ""
-	}
-	return g.Status
-}
-
-func (g *GetUnmatchedResultResponse) GetDecisionCode() MatchDecisionCode {
-	if g == nil {
-		return ""
-	}
-	return g.DecisionCode
-}
-
-func (g *GetUnmatchedResultResponse) GetSubReasonCodes() []MatchSubReasonCode {
-	if g == nil {
-		return nil
-	}
-	return g.SubReasonCodes
-}
-
-func (g *GetUnmatchedResultResponse) GetReason() string {
-	if g == nil {
-		return ""
-	}
-	return g.Reason
-}
-
-func (g *GetUnmatchedResultResponse) GetPatient() *MatchReviewPatient {
-	if g == nil {
-		return nil
-	}
-	return g.Patient
-}
-
-func (g *GetUnmatchedResultResponse) GetLab() *MatchReviewLab {
-	if g == nil {
-		return nil
-	}
-	return g.Lab
-}
-
-func (g *GetUnmatchedResultResponse) GetMarkers() []*MatchReviewMarker {
-	if g == nil {
-		return nil
-	}
-	return g.Markers
-}
-
-func (g *GetUnmatchedResultResponse) GetInterpretation() *Interpretation {
-	if g == nil {
-		return nil
-	}
-	return g.Interpretation
-}
-
-func (g *GetUnmatchedResultResponse) GetResultStatus() *ResultStatus {
-	if g == nil {
-		return nil
-	}
-	return g.ResultStatus
-}
-
-func (g *GetUnmatchedResultResponse) GetNote() *string {
-	if g == nil {
-		return nil
-	}
-	return g.Note
-}
-
-func (g *GetUnmatchedResultResponse) GetIsStale() *bool {
-	if g == nil {
-		return nil
-	}
-	return g.IsStale
-}
-
-func (g *GetUnmatchedResultResponse) GetResolutionAction() *MatchReviewResolutionAction {
-	if g == nil {
-		return nil
-	}
-	return g.ResolutionAction
-}
-
-func (g *GetUnmatchedResultResponse) GetResolvedUserId() *string {
-	if g == nil {
-		return nil
-	}
-	return g.ResolvedUserId
-}
-
-func (g *GetUnmatchedResultResponse) GetResolvedOrderId() *string {
-	if g == nil {
-		return nil
-	}
-	return g.ResolvedOrderId
-}
-
-func (g *GetUnmatchedResultResponse) GetAllowedActions() []MatchReviewResolutionAction {
-	if g == nil {
-		return nil
-	}
-	return g.AllowedActions
-}
-
-func (g *GetUnmatchedResultResponse) GetCandidateGroups() []*MatchReviewCandidateGroup {
-	if g == nil {
-		return nil
-	}
-	return g.CandidateGroups
-}
-
-func (g *GetUnmatchedResultResponse) GetCreatedAt() time.Time {
-	if g == nil {
-		return time.Time{}
-	}
-	return g.CreatedAt
-}
-
-func (g *GetUnmatchedResultResponse) GetUpdatedAt() time.Time {
-	if g == nil {
-		return time.Time{}
-	}
-	return g.UpdatedAt
-}
-
-func (g *GetUnmatchedResultResponse) GetReviewedAt() *time.Time {
-	if g == nil {
-		return nil
-	}
-	return g.ReviewedAt
-}
-
-func (g *GetUnmatchedResultResponse) GetExtraProperties() map[string]interface{} {
-	if g == nil {
-		return nil
-	}
-	return g.extraProperties
-}
-
-func (g *GetUnmatchedResultResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
-	}
-	g.explicitFields.Or(g.explicitFields, field)
-}
-
-// SetId sets the Id field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetId(id string) {
-	g.Id = id
-	g.require(getUnmatchedResultResponseFieldId)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetStatus(status MatchReviewStatus) {
-	g.Status = status
-	g.require(getUnmatchedResultResponseFieldStatus)
-}
-
-// SetDecisionCode sets the DecisionCode field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetDecisionCode(decisionCode MatchDecisionCode) {
-	g.DecisionCode = decisionCode
-	g.require(getUnmatchedResultResponseFieldDecisionCode)
-}
-
-// SetSubReasonCodes sets the SubReasonCodes field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetSubReasonCodes(subReasonCodes []MatchSubReasonCode) {
-	g.SubReasonCodes = subReasonCodes
-	g.require(getUnmatchedResultResponseFieldSubReasonCodes)
-}
-
-// SetReason sets the Reason field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetReason(reason string) {
-	g.Reason = reason
-	g.require(getUnmatchedResultResponseFieldReason)
-}
-
-// SetPatient sets the Patient field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetPatient(patient *MatchReviewPatient) {
-	g.Patient = patient
-	g.require(getUnmatchedResultResponseFieldPatient)
-}
-
-// SetLab sets the Lab field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetLab(lab *MatchReviewLab) {
-	g.Lab = lab
-	g.require(getUnmatchedResultResponseFieldLab)
-}
-
-// SetMarkers sets the Markers field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetMarkers(markers []*MatchReviewMarker) {
-	g.Markers = markers
-	g.require(getUnmatchedResultResponseFieldMarkers)
-}
-
-// SetInterpretation sets the Interpretation field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetInterpretation(interpretation *Interpretation) {
-	g.Interpretation = interpretation
-	g.require(getUnmatchedResultResponseFieldInterpretation)
-}
-
-// SetResultStatus sets the ResultStatus field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetResultStatus(resultStatus *ResultStatus) {
-	g.ResultStatus = resultStatus
-	g.require(getUnmatchedResultResponseFieldResultStatus)
-}
-
-// SetNote sets the Note field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetNote(note *string) {
-	g.Note = note
-	g.require(getUnmatchedResultResponseFieldNote)
-}
-
-// SetIsStale sets the IsStale field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetIsStale(isStale *bool) {
-	g.IsStale = isStale
-	g.require(getUnmatchedResultResponseFieldIsStale)
-}
-
-// SetResolutionAction sets the ResolutionAction field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetResolutionAction(resolutionAction *MatchReviewResolutionAction) {
-	g.ResolutionAction = resolutionAction
-	g.require(getUnmatchedResultResponseFieldResolutionAction)
-}
-
-// SetResolvedUserId sets the ResolvedUserId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetResolvedUserId(resolvedUserId *string) {
-	g.ResolvedUserId = resolvedUserId
-	g.require(getUnmatchedResultResponseFieldResolvedUserId)
-}
-
-// SetResolvedOrderId sets the ResolvedOrderId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetResolvedOrderId(resolvedOrderId *string) {
-	g.ResolvedOrderId = resolvedOrderId
-	g.require(getUnmatchedResultResponseFieldResolvedOrderId)
-}
-
-// SetAllowedActions sets the AllowedActions field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetAllowedActions(allowedActions []MatchReviewResolutionAction) {
-	g.AllowedActions = allowedActions
-	g.require(getUnmatchedResultResponseFieldAllowedActions)
-}
-
-// SetCandidateGroups sets the CandidateGroups field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetCandidateGroups(candidateGroups []*MatchReviewCandidateGroup) {
-	g.CandidateGroups = candidateGroups
-	g.require(getUnmatchedResultResponseFieldCandidateGroups)
-}
-
-// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetCreatedAt(createdAt time.Time) {
-	g.CreatedAt = createdAt
-	g.require(getUnmatchedResultResponseFieldCreatedAt)
-}
-
-// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetUpdatedAt(updatedAt time.Time) {
-	g.UpdatedAt = updatedAt
-	g.require(getUnmatchedResultResponseFieldUpdatedAt)
-}
-
-// SetReviewedAt sets the ReviewedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetUnmatchedResultResponse) SetReviewedAt(reviewedAt *time.Time) {
-	g.ReviewedAt = reviewedAt
-	g.require(getUnmatchedResultResponseFieldReviewedAt)
-}
-
-func (g *GetUnmatchedResultResponse) UnmarshalJSON(data []byte) error {
-	type embed GetUnmatchedResultResponse
-	var unmarshaler = struct {
-		embed
-		CreatedAt  *internal.DateTime `json:"created_at"`
-		UpdatedAt  *internal.DateTime `json:"updated_at"`
-		ReviewedAt *internal.DateTime `json:"reviewed_at,omitempty"`
-	}{
-		embed: embed(*g),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*g = GetUnmatchedResultResponse(unmarshaler.embed)
-	g.CreatedAt = unmarshaler.CreatedAt.Time()
-	g.UpdatedAt = unmarshaler.UpdatedAt.Time()
-	g.ReviewedAt = unmarshaler.ReviewedAt.TimePtr()
-	extraProperties, err := internal.ExtractExtraProperties(data, *g)
-	if err != nil {
-		return err
-	}
-	g.extraProperties = extraProperties
-	g.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (g *GetUnmatchedResultResponse) MarshalJSON() ([]byte, error) {
-	type embed GetUnmatchedResultResponse
-	var marshaler = struct {
-		embed
-		CreatedAt  *internal.DateTime `json:"created_at"`
-		UpdatedAt  *internal.DateTime `json:"updated_at"`
-		ReviewedAt *internal.DateTime `json:"reviewed_at,omitempty"`
-	}{
-		embed:      embed(*g),
-		CreatedAt:  internal.NewDateTime(g.CreatedAt),
-		UpdatedAt:  internal.NewDateTime(g.UpdatedAt),
-		ReviewedAt: internal.NewOptionalDateTime(g.ReviewedAt),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (g *GetUnmatchedResultResponse) String() string {
 	if g == nil {
 		return "<nil>"
 	}
@@ -7724,11 +12140,13 @@ func (l LabTestGenerationMethodFilter) Ptr() *LabTestGenerationMethodFilter {
 var (
 	labTestPanelPricingFieldPricing         = big.NewInt(1 << 0)
 	labTestPanelPricingFieldMarkerBreakdown = big.NewInt(1 << 1)
+	labTestPanelPricingFieldComponents      = big.NewInt(1 << 2)
 )
 
 type LabTestPanelPricing struct {
 	Pricing         *LabTestPanelPricingPricing                         `json:"pricing" url:"pricing"`
 	MarkerBreakdown map[string]*LabTestPanelPricingMarkerBreakdownValue `json:"marker_breakdown,omitempty" url:"marker_breakdown,omitempty"`
+	Components      []*LabTestPanelPricingComponentsItem                `json:"components,omitempty" url:"components,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -7749,6 +12167,13 @@ func (l *LabTestPanelPricing) GetMarkerBreakdown() map[string]*LabTestPanelPrici
 		return nil
 	}
 	return l.MarkerBreakdown
+}
+
+func (l *LabTestPanelPricing) GetComponents() []*LabTestPanelPricingComponentsItem {
+	if l == nil {
+		return nil
+	}
+	return l.Components
 }
 
 func (l *LabTestPanelPricing) GetExtraProperties() map[string]interface{} {
@@ -7777,6 +12202,13 @@ func (l *LabTestPanelPricing) SetPricing(pricing *LabTestPanelPricingPricing) {
 func (l *LabTestPanelPricing) SetMarkerBreakdown(markerBreakdown map[string]*LabTestPanelPricingMarkerBreakdownValue) {
 	l.MarkerBreakdown = markerBreakdown
 	l.require(labTestPanelPricingFieldMarkerBreakdown)
+}
+
+// SetComponents sets the Components field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPanelPricing) SetComponents(components []*LabTestPanelPricingComponentsItem) {
+	l.Components = components
+	l.require(labTestPanelPricingFieldComponents)
 }
 
 func (l *LabTestPanelPricing) UnmarshalJSON(data []byte) error {
@@ -7819,6 +12251,68 @@ func (l *LabTestPanelPricing) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", l)
+}
+
+type LabTestPanelPricingComponentsItem struct {
+	LabChargePricingComponent *LabChargePricingComponent
+	GenericPricingComponent   *GenericPricingComponent
+
+	typ string
+}
+
+func (l *LabTestPanelPricingComponentsItem) GetLabChargePricingComponent() *LabChargePricingComponent {
+	if l == nil {
+		return nil
+	}
+	return l.LabChargePricingComponent
+}
+
+func (l *LabTestPanelPricingComponentsItem) GetGenericPricingComponent() *GenericPricingComponent {
+	if l == nil {
+		return nil
+	}
+	return l.GenericPricingComponent
+}
+
+func (l *LabTestPanelPricingComponentsItem) UnmarshalJSON(data []byte) error {
+	valueLabChargePricingComponent := new(LabChargePricingComponent)
+	if err := json.Unmarshal(data, &valueLabChargePricingComponent); err == nil {
+		l.typ = "LabChargePricingComponent"
+		l.LabChargePricingComponent = valueLabChargePricingComponent
+		return nil
+	}
+	valueGenericPricingComponent := new(GenericPricingComponent)
+	if err := json.Unmarshal(data, &valueGenericPricingComponent); err == nil {
+		l.typ = "GenericPricingComponent"
+		l.GenericPricingComponent = valueGenericPricingComponent
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, l)
+}
+
+func (l LabTestPanelPricingComponentsItem) MarshalJSON() ([]byte, error) {
+	if l.typ == "LabChargePricingComponent" || l.LabChargePricingComponent != nil {
+		return json.Marshal(l.LabChargePricingComponent)
+	}
+	if l.typ == "GenericPricingComponent" || l.GenericPricingComponent != nil {
+		return json.Marshal(l.GenericPricingComponent)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", l)
+}
+
+type LabTestPanelPricingComponentsItemVisitor interface {
+	VisitLabChargePricingComponent(*LabChargePricingComponent) error
+	VisitGenericPricingComponent(*GenericPricingComponent) error
+}
+
+func (l *LabTestPanelPricingComponentsItem) Accept(visitor LabTestPanelPricingComponentsItemVisitor) error {
+	if l.typ == "LabChargePricingComponent" || l.LabChargePricingComponent != nil {
+		return visitor.VisitLabChargePricingComponent(l.LabChargePricingComponent)
+	}
+	if l.typ == "GenericPricingComponent" || l.GenericPricingComponent != nil {
+		return visitor.VisitGenericPricingComponent(l.GenericPricingComponent)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", l)
 }
 
 type LabTestPanelPricingMarkerBreakdownValue struct {
@@ -7946,6 +12440,305 @@ func (l *LabTestPanelPricingPricing) Accept(visitor LabTestPanelPricingPricingVi
 }
 
 var (
+	labTestPromotionFieldSourceSandboxLabTestId = big.NewInt(1 << 0)
+	labTestPromotionFieldProductionLabTestId    = big.NewInt(1 << 1)
+	labTestPromotionFieldStatus                 = big.NewInt(1 << 2)
+)
+
+type LabTestPromotion struct {
+	SourceSandboxLabTestId string `json:"source_sandbox_lab_test_id" url:"source_sandbox_lab_test_id"`
+	ProductionLabTestId    string `json:"production_lab_test_id" url:"production_lab_test_id"`
+	// ℹ️ This enum is non-exhaustive.
+	Status LabTestStatus `json:"status" url:"status"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LabTestPromotion) GetSourceSandboxLabTestId() string {
+	if l == nil {
+		return ""
+	}
+	return l.SourceSandboxLabTestId
+}
+
+func (l *LabTestPromotion) GetProductionLabTestId() string {
+	if l == nil {
+		return ""
+	}
+	return l.ProductionLabTestId
+}
+
+func (l *LabTestPromotion) GetStatus() LabTestStatus {
+	if l == nil {
+		return ""
+	}
+	return l.Status
+}
+
+func (l *LabTestPromotion) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LabTestPromotion) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetSourceSandboxLabTestId sets the SourceSandboxLabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotion) SetSourceSandboxLabTestId(sourceSandboxLabTestId string) {
+	l.SourceSandboxLabTestId = sourceSandboxLabTestId
+	l.require(labTestPromotionFieldSourceSandboxLabTestId)
+}
+
+// SetProductionLabTestId sets the ProductionLabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotion) SetProductionLabTestId(productionLabTestId string) {
+	l.ProductionLabTestId = productionLabTestId
+	l.require(labTestPromotionFieldProductionLabTestId)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotion) SetStatus(status LabTestStatus) {
+	l.Status = status
+	l.require(labTestPromotionFieldStatus)
+}
+
+func (l *LabTestPromotion) UnmarshalJSON(data []byte) error {
+	type unmarshaler LabTestPromotion
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LabTestPromotion(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LabTestPromotion) MarshalJSON() ([]byte, error) {
+	type embed LabTestPromotion
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LabTestPromotion) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	labTestPromotionSourceFieldName                   = big.NewInt(1 << 0)
+	labTestPromotionSourceFieldDescription            = big.NewInt(1 << 1)
+	labTestPromotionSourceFieldMethod                 = big.NewInt(1 << 2)
+	labTestPromotionSourceFieldFasting                = big.NewInt(1 << 3)
+	labTestPromotionSourceFieldLabSlug                = big.NewInt(1 << 4)
+	labTestPromotionSourceFieldProviderIds            = big.NewInt(1 << 5)
+	labTestPromotionSourceFieldSourceSandboxLabTestId = big.NewInt(1 << 6)
+)
+
+type LabTestPromotionSource struct {
+	Name        string `json:"name" url:"name"`
+	Description string `json:"description" url:"description"`
+	// ℹ️ This enum is non-exhaustive.
+	Method  LabTestCollectionMethod `json:"method" url:"method"`
+	Fasting bool                    `json:"fasting" url:"fasting"`
+	// ℹ️ This enum is non-exhaustive.
+	LabSlug                Labs     `json:"lab_slug" url:"lab_slug"`
+	ProviderIds            []string `json:"provider_ids" url:"provider_ids"`
+	SourceSandboxLabTestId string   `json:"source_sandbox_lab_test_id" url:"source_sandbox_lab_test_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LabTestPromotionSource) GetName() string {
+	if l == nil {
+		return ""
+	}
+	return l.Name
+}
+
+func (l *LabTestPromotionSource) GetDescription() string {
+	if l == nil {
+		return ""
+	}
+	return l.Description
+}
+
+func (l *LabTestPromotionSource) GetMethod() LabTestCollectionMethod {
+	if l == nil {
+		return ""
+	}
+	return l.Method
+}
+
+func (l *LabTestPromotionSource) GetFasting() bool {
+	if l == nil {
+		return false
+	}
+	return l.Fasting
+}
+
+func (l *LabTestPromotionSource) GetLabSlug() Labs {
+	if l == nil {
+		return ""
+	}
+	return l.LabSlug
+}
+
+func (l *LabTestPromotionSource) GetProviderIds() []string {
+	if l == nil {
+		return nil
+	}
+	return l.ProviderIds
+}
+
+func (l *LabTestPromotionSource) GetSourceSandboxLabTestId() string {
+	if l == nil {
+		return ""
+	}
+	return l.SourceSandboxLabTestId
+}
+
+func (l *LabTestPromotionSource) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LabTestPromotionSource) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetName(name string) {
+	l.Name = name
+	l.require(labTestPromotionSourceFieldName)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetDescription(description string) {
+	l.Description = description
+	l.require(labTestPromotionSourceFieldDescription)
+}
+
+// SetMethod sets the Method field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetMethod(method LabTestCollectionMethod) {
+	l.Method = method
+	l.require(labTestPromotionSourceFieldMethod)
+}
+
+// SetFasting sets the Fasting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetFasting(fasting bool) {
+	l.Fasting = fasting
+	l.require(labTestPromotionSourceFieldFasting)
+}
+
+// SetLabSlug sets the LabSlug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetLabSlug(labSlug Labs) {
+	l.LabSlug = labSlug
+	l.require(labTestPromotionSourceFieldLabSlug)
+}
+
+// SetProviderIds sets the ProviderIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetProviderIds(providerIds []string) {
+	l.ProviderIds = providerIds
+	l.require(labTestPromotionSourceFieldProviderIds)
+}
+
+// SetSourceSandboxLabTestId sets the SourceSandboxLabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestPromotionSource) SetSourceSandboxLabTestId(sourceSandboxLabTestId string) {
+	l.SourceSandboxLabTestId = sourceSandboxLabTestId
+	l.require(labTestPromotionSourceFieldSourceSandboxLabTestId)
+}
+
+func (l *LabTestPromotionSource) UnmarshalJSON(data []byte) error {
+	type unmarshaler LabTestPromotionSource
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LabTestPromotionSource(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LabTestPromotionSource) MarshalJSON() ([]byte, error) {
+	type embed LabTestPromotionSource
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LabTestPromotionSource) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
 	labTestResourcesResponseFieldData       = big.NewInt(1 << 0)
 	labTestResourcesResponseFieldNextCursor = big.NewInt(1 << 1)
 	labTestResourcesResponseFieldPricing    = big.NewInt(1 << 2)
@@ -8048,6 +12841,362 @@ func (l *LabTestResourcesResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (l *LabTestResourcesResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	labTestVersionMarkerSummaryFieldId         = big.NewInt(1 << 0)
+	labTestVersionMarkerSummaryFieldName       = big.NewInt(1 << 1)
+	labTestVersionMarkerSummaryFieldProviderId = big.NewInt(1 << 2)
+)
+
+type LabTestVersionMarkerSummary struct {
+	Id         int     `json:"id" url:"id"`
+	Name       string  `json:"name" url:"name"`
+	ProviderId *string `json:"provider_id,omitempty" url:"provider_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LabTestVersionMarkerSummary) GetId() int {
+	if l == nil {
+		return 0
+	}
+	return l.Id
+}
+
+func (l *LabTestVersionMarkerSummary) GetName() string {
+	if l == nil {
+		return ""
+	}
+	return l.Name
+}
+
+func (l *LabTestVersionMarkerSummary) GetProviderId() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ProviderId
+}
+
+func (l *LabTestVersionMarkerSummary) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LabTestVersionMarkerSummary) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionMarkerSummary) SetId(id int) {
+	l.Id = id
+	l.require(labTestVersionMarkerSummaryFieldId)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionMarkerSummary) SetName(name string) {
+	l.Name = name
+	l.require(labTestVersionMarkerSummaryFieldName)
+}
+
+// SetProviderId sets the ProviderId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionMarkerSummary) SetProviderId(providerId *string) {
+	l.ProviderId = providerId
+	l.require(labTestVersionMarkerSummaryFieldProviderId)
+}
+
+func (l *LabTestVersionMarkerSummary) UnmarshalJSON(data []byte) error {
+	type unmarshaler LabTestVersionMarkerSummary
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LabTestVersionMarkerSummary(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LabTestVersionMarkerSummary) MarshalJSON() ([]byte, error) {
+	type embed LabTestVersionMarkerSummary
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LabTestVersionMarkerSummary) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	labTestVersionSummaryFieldVersion              = big.NewInt(1 << 0)
+	labTestVersionSummaryFieldCreatedAt            = big.NewInt(1 << 1)
+	labTestVersionSummaryFieldRequiredLabAccountId = big.NewInt(1 << 2)
+	labTestVersionSummaryFieldMarkers              = big.NewInt(1 << 3)
+)
+
+type LabTestVersionSummary struct {
+	Version              int                            `json:"version" url:"version"`
+	CreatedAt            time.Time                      `json:"created_at" url:"created_at"`
+	RequiredLabAccountId *string                        `json:"required_lab_account_id,omitempty" url:"required_lab_account_id,omitempty"`
+	Markers              []*LabTestVersionMarkerSummary `json:"markers" url:"markers"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LabTestVersionSummary) GetVersion() int {
+	if l == nil {
+		return 0
+	}
+	return l.Version
+}
+
+func (l *LabTestVersionSummary) GetCreatedAt() time.Time {
+	if l == nil {
+		return time.Time{}
+	}
+	return l.CreatedAt
+}
+
+func (l *LabTestVersionSummary) GetRequiredLabAccountId() *string {
+	if l == nil {
+		return nil
+	}
+	return l.RequiredLabAccountId
+}
+
+func (l *LabTestVersionSummary) GetMarkers() []*LabTestVersionMarkerSummary {
+	if l == nil {
+		return nil
+	}
+	return l.Markers
+}
+
+func (l *LabTestVersionSummary) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LabTestVersionSummary) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionSummary) SetVersion(version int) {
+	l.Version = version
+	l.require(labTestVersionSummaryFieldVersion)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionSummary) SetCreatedAt(createdAt time.Time) {
+	l.CreatedAt = createdAt
+	l.require(labTestVersionSummaryFieldCreatedAt)
+}
+
+// SetRequiredLabAccountId sets the RequiredLabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionSummary) SetRequiredLabAccountId(requiredLabAccountId *string) {
+	l.RequiredLabAccountId = requiredLabAccountId
+	l.require(labTestVersionSummaryFieldRequiredLabAccountId)
+}
+
+// SetMarkers sets the Markers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LabTestVersionSummary) SetMarkers(markers []*LabTestVersionMarkerSummary) {
+	l.Markers = markers
+	l.require(labTestVersionSummaryFieldMarkers)
+}
+
+func (l *LabTestVersionSummary) UnmarshalJSON(data []byte) error {
+	type embed LabTestVersionSummary
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed: embed(*l),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*l = LabTestVersionSummary(unmarshaler.embed)
+	l.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LabTestVersionSummary) MarshalJSON() ([]byte, error) {
+	type embed LabTestVersionSummary
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed:     embed(*l),
+		CreatedAt: internal.NewDateTime(l.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LabTestVersionSummary) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listUnmatchedResultPhysiciansResponseFieldData       = big.NewInt(1 << 0)
+	listUnmatchedResultPhysiciansResponseFieldNextCursor = big.NewInt(1 << 1)
+)
+
+type ListUnmatchedResultPhysiciansResponse struct {
+	Data       []*UnmatchedResultPhysicianCount `json:"data,omitempty" url:"data,omitempty"`
+	NextCursor *string                          `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) GetData() []*UnmatchedResultPhysicianCount {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultPhysiciansResponse) SetData(data []*UnmatchedResultPhysicianCount) {
+	l.Data = data
+	l.require(listUnmatchedResultPhysiciansResponseFieldData)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultPhysiciansResponse) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listUnmatchedResultPhysiciansResponseFieldNextCursor)
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListUnmatchedResultPhysiciansResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListUnmatchedResultPhysiciansResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) MarshalJSON() ([]byte, error) {
+	type embed ListUnmatchedResultPhysiciansResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListUnmatchedResultPhysiciansResponse) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -8248,6 +13397,106 @@ func (l *ListUnmatchedResultTestCasesResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (l *ListUnmatchedResultTestCasesResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listUnmatchedResultUpdatesResponseFieldData       = big.NewInt(1 << 0)
+	listUnmatchedResultUpdatesResponseFieldNextCursor = big.NewInt(1 << 1)
+)
+
+type ListUnmatchedResultUpdatesResponse struct {
+	Data       []*UnmatchedResultUpdate `json:"data,omitempty" url:"data,omitempty"`
+	NextCursor *string                  `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) GetData() []*UnmatchedResultUpdate {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultUpdatesResponse) SetData(data []*UnmatchedResultUpdate) {
+	l.Data = data
+	l.require(listUnmatchedResultUpdatesResponseFieldData)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListUnmatchedResultUpdatesResponse) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listUnmatchedResultUpdatesResponseFieldNextCursor)
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListUnmatchedResultUpdatesResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListUnmatchedResultUpdatesResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) MarshalJSON() ([]byte, error) {
+	type embed ListUnmatchedResultUpdatesResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListUnmatchedResultUpdatesResponse) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -8617,6 +13866,9 @@ func (m *MarkerPricingResponseDataValue) Accept(visitor MarkerPricingResponseDat
 	}
 	return fmt.Errorf("type %T does not include a non-empty union type", m)
 }
+
+// ℹ️ This enum is non-exhaustive.
+type MarkerRestriction = string
 
 // ℹ️ This enum is non-exhaustive.
 type MatchCandidateConfidenceLevel string
@@ -9299,17 +14551,23 @@ func (m *MatchReviewMarker) String() string {
 }
 
 var (
-	matchReviewPatientFieldFirstName = big.NewInt(1 << 0)
-	matchReviewPatientFieldLastName  = big.NewInt(1 << 1)
-	matchReviewPatientFieldDob       = big.NewInt(1 << 2)
-	matchReviewPatientFieldGender    = big.NewInt(1 << 3)
+	matchReviewPatientFieldFirstName   = big.NewInt(1 << 0)
+	matchReviewPatientFieldLastName    = big.NewInt(1 << 1)
+	matchReviewPatientFieldDob         = big.NewInt(1 << 2)
+	matchReviewPatientFieldGender      = big.NewInt(1 << 3)
+	matchReviewPatientFieldEmail       = big.NewInt(1 << 4)
+	matchReviewPatientFieldPhoneNumber = big.NewInt(1 << 5)
+	matchReviewPatientFieldAddress     = big.NewInt(1 << 6)
 )
 
 type MatchReviewPatient struct {
-	FirstName *string    `json:"first_name,omitempty" url:"first_name,omitempty"`
-	LastName  *string    `json:"last_name,omitempty" url:"last_name,omitempty"`
-	Dob       *time.Time `json:"dob,omitempty" url:"dob,omitempty"`
-	Gender    *string    `json:"gender,omitempty" url:"gender,omitempty"`
+	FirstName   *string                  `json:"first_name,omitempty" url:"first_name,omitempty"`
+	LastName    *string                  `json:"last_name,omitempty" url:"last_name,omitempty"`
+	Dob         *time.Time               `json:"dob,omitempty" url:"dob,omitempty"`
+	Gender      *string                  `json:"gender,omitempty" url:"gender,omitempty"`
+	Email       *string                  `json:"email,omitempty" url:"email,omitempty"`
+	PhoneNumber *string                  `json:"phone_number,omitempty" url:"phone_number,omitempty"`
+	Address     *RawResultPatientAddress `json:"address,omitempty" url:"address,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -9344,6 +14602,27 @@ func (m *MatchReviewPatient) GetGender() *string {
 		return nil
 	}
 	return m.Gender
+}
+
+func (m *MatchReviewPatient) GetEmail() *string {
+	if m == nil {
+		return nil
+	}
+	return m.Email
+}
+
+func (m *MatchReviewPatient) GetPhoneNumber() *string {
+	if m == nil {
+		return nil
+	}
+	return m.PhoneNumber
+}
+
+func (m *MatchReviewPatient) GetAddress() *RawResultPatientAddress {
+	if m == nil {
+		return nil
+	}
+	return m.Address
 }
 
 func (m *MatchReviewPatient) GetExtraProperties() map[string]interface{} {
@@ -9388,6 +14667,27 @@ func (m *MatchReviewPatient) SetGender(gender *string) {
 	m.require(matchReviewPatientFieldGender)
 }
 
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MatchReviewPatient) SetEmail(email *string) {
+	m.Email = email
+	m.require(matchReviewPatientFieldEmail)
+}
+
+// SetPhoneNumber sets the PhoneNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MatchReviewPatient) SetPhoneNumber(phoneNumber *string) {
+	m.PhoneNumber = phoneNumber
+	m.require(matchReviewPatientFieldPhoneNumber)
+}
+
+// SetAddress sets the Address field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MatchReviewPatient) SetAddress(address *RawResultPatientAddress) {
+	m.Address = address
+	m.require(matchReviewPatientFieldAddress)
+}
+
 func (m *MatchReviewPatient) UnmarshalJSON(data []byte) error {
 	type embed MatchReviewPatient
 	var unmarshaler = struct {
@@ -9424,6 +14724,122 @@ func (m *MatchReviewPatient) MarshalJSON() ([]byte, error) {
 }
 
 func (m *MatchReviewPatient) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	matchReviewPhysicianFieldFirstName = big.NewInt(1 << 0)
+	matchReviewPhysicianFieldLastName  = big.NewInt(1 << 1)
+	matchReviewPhysicianFieldNpi       = big.NewInt(1 << 2)
+)
+
+type MatchReviewPhysician struct {
+	FirstName *string `json:"first_name,omitempty" url:"first_name,omitempty"`
+	LastName  *string `json:"last_name,omitempty" url:"last_name,omitempty"`
+	Npi       *string `json:"npi,omitempty" url:"npi,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MatchReviewPhysician) GetFirstName() *string {
+	if m == nil {
+		return nil
+	}
+	return m.FirstName
+}
+
+func (m *MatchReviewPhysician) GetLastName() *string {
+	if m == nil {
+		return nil
+	}
+	return m.LastName
+}
+
+func (m *MatchReviewPhysician) GetNpi() *string {
+	if m == nil {
+		return nil
+	}
+	return m.Npi
+}
+
+func (m *MatchReviewPhysician) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MatchReviewPhysician) require(field *big.Int) {
+	if m.explicitFields == nil {
+		m.explicitFields = big.NewInt(0)
+	}
+	m.explicitFields.Or(m.explicitFields, field)
+}
+
+// SetFirstName sets the FirstName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MatchReviewPhysician) SetFirstName(firstName *string) {
+	m.FirstName = firstName
+	m.require(matchReviewPhysicianFieldFirstName)
+}
+
+// SetLastName sets the LastName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MatchReviewPhysician) SetLastName(lastName *string) {
+	m.LastName = lastName
+	m.require(matchReviewPhysicianFieldLastName)
+}
+
+// SetNpi sets the Npi field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MatchReviewPhysician) SetNpi(npi *string) {
+	m.Npi = npi
+	m.require(matchReviewPhysicianFieldNpi)
+}
+
+func (m *MatchReviewPhysician) UnmarshalJSON(data []byte) error {
+	type unmarshaler MatchReviewPhysician
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = MatchReviewPhysician(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MatchReviewPhysician) MarshalJSON() ([]byte, error) {
+	type embed MatchReviewPhysician
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MatchReviewPhysician) String() string {
 	if m == nil {
 		return "<nil>"
 	}
@@ -9500,15 +14916,18 @@ func (m MatchReviewStatus) Ptr() *MatchReviewStatus {
 type MatchReviewStatusFilter string
 
 const (
-	MatchReviewStatusFilterPendingCustomerReview MatchReviewStatusFilter = "pending_customer_review"
-	MatchReviewStatusFilterPendingOpsReview      MatchReviewStatusFilter = "pending_ops_review"
-	MatchReviewStatusFilterResolved              MatchReviewStatusFilter = "resolved"
+	MatchReviewStatusFilterPendingCustomerReview           MatchReviewStatusFilter = "pending_customer_review"
+	MatchReviewStatusFilterPendingCustomerReviewInProgress MatchReviewStatusFilter = "pending_customer_review:in_progress"
+	MatchReviewStatusFilterPendingOpsReview                MatchReviewStatusFilter = "pending_ops_review"
+	MatchReviewStatusFilterResolved                        MatchReviewStatusFilter = "resolved"
 )
 
 func NewMatchReviewStatusFilterFromString(s string) (MatchReviewStatusFilter, error) {
 	switch s {
 	case "pending_customer_review":
 		return MatchReviewStatusFilterPendingCustomerReview, nil
+	case "pending_customer_review:in_progress":
+		return MatchReviewStatusFilterPendingCustomerReviewInProgress, nil
 	case "pending_ops_review":
 		return MatchReviewStatusFilterPendingOpsReview, nil
 	case "resolved":
@@ -9519,6 +14938,45 @@ func NewMatchReviewStatusFilterFromString(s string) (MatchReviewStatusFilter, er
 }
 
 func (m MatchReviewStatusFilter) Ptr() *MatchReviewStatusFilter {
+	return &m
+}
+
+// Status a raw_result_match_updates row can transition to.
+//
+// Unlike `MatchReviewStatus` this single status tells you the exact decision
+// at each point without looking through other columns (accepted/rejected are
+// baked in here) ℹ️ This enum is non-exhaustive.
+type MatchReviewTransitionStatus string
+
+const (
+	MatchReviewTransitionStatusMatched                         MatchReviewTransitionStatus = "matched"
+	MatchReviewTransitionStatusPendingCustomerReview           MatchReviewTransitionStatus = "pending_customer_review"
+	MatchReviewTransitionStatusPendingCustomerReviewInProgress MatchReviewTransitionStatus = "pending_customer_review:in_progress"
+	MatchReviewTransitionStatusPendingOpsReview                MatchReviewTransitionStatus = "pending_ops_review"
+	MatchReviewTransitionStatusResolvedAccepted                MatchReviewTransitionStatus = "resolved:accepted"
+	MatchReviewTransitionStatusResolvedRejected                MatchReviewTransitionStatus = "resolved:rejected"
+)
+
+func NewMatchReviewTransitionStatusFromString(s string) (MatchReviewTransitionStatus, error) {
+	switch s {
+	case "matched":
+		return MatchReviewTransitionStatusMatched, nil
+	case "pending_customer_review":
+		return MatchReviewTransitionStatusPendingCustomerReview, nil
+	case "pending_customer_review:in_progress":
+		return MatchReviewTransitionStatusPendingCustomerReviewInProgress, nil
+	case "pending_ops_review":
+		return MatchReviewTransitionStatusPendingOpsReview, nil
+	case "resolved:accepted":
+		return MatchReviewTransitionStatusResolvedAccepted, nil
+	case "resolved:rejected":
+		return MatchReviewTransitionStatusResolvedRejected, nil
+	}
+	var t MatchReviewTransitionStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (m MatchReviewTransitionStatus) Ptr() *MatchReviewTransitionStatus {
 	return &m
 }
 
@@ -9549,6 +15007,158 @@ func (o OrderActivationType) Ptr() *OrderActivationType {
 }
 
 // ℹ️ This enum is non-exhaustive.
+type OrderCommunicationFailureReason string
+
+const (
+	OrderCommunicationFailureReasonInvalidDestination  OrderCommunicationFailureReason = "invalid_destination"
+	OrderCommunicationFailureReasonRecipientSuppressed OrderCommunicationFailureReason = "recipient_suppressed"
+	OrderCommunicationFailureReasonProviderRejected    OrderCommunicationFailureReason = "provider_rejected"
+	OrderCommunicationFailureReasonDeliveryFailed      OrderCommunicationFailureReason = "delivery_failed"
+)
+
+func NewOrderCommunicationFailureReasonFromString(s string) (OrderCommunicationFailureReason, error) {
+	switch s {
+	case "invalid_destination":
+		return OrderCommunicationFailureReasonInvalidDestination, nil
+	case "recipient_suppressed":
+		return OrderCommunicationFailureReasonRecipientSuppressed, nil
+	case "provider_rejected":
+		return OrderCommunicationFailureReasonProviderRejected, nil
+	case "delivery_failed":
+		return OrderCommunicationFailureReasonDeliveryFailed, nil
+	}
+	var t OrderCommunicationFailureReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OrderCommunicationFailureReason) Ptr() *OrderCommunicationFailureReason {
+	return &o
+}
+
+// ℹ️ This enum is non-exhaustive.
+type OrderCommunicationMessageType string
+
+const (
+	OrderCommunicationMessageTypeOrderPlaced                OrderCommunicationMessageType = "order_placed"
+	OrderCommunicationMessageTypeRequisitionReady           OrderCommunicationMessageType = "requisition_ready"
+	OrderCommunicationMessageTypeKitShipped                 OrderCommunicationMessageType = "kit_shipped"
+	OrderCommunicationMessageTypeKitOutForDelivery          OrderCommunicationMessageType = "kit_out_for_delivery"
+	OrderCommunicationMessageTypeKitReturnReminder          OrderCommunicationMessageType = "kit_return_reminder"
+	OrderCommunicationMessageTypeSampleReceived             OrderCommunicationMessageType = "sample_received"
+	OrderCommunicationMessageTypeAppointmentRequested       OrderCommunicationMessageType = "appointment_requested"
+	OrderCommunicationMessageTypeAppointmentBookingReminder OrderCommunicationMessageType = "appointment_booking_reminder"
+	OrderCommunicationMessageTypeAppointmentScheduled       OrderCommunicationMessageType = "appointment_scheduled"
+	OrderCommunicationMessageTypeAppointmentRescheduled     OrderCommunicationMessageType = "appointment_rescheduled"
+	OrderCommunicationMessageTypeAppointmentReminder        OrderCommunicationMessageType = "appointment_reminder"
+	OrderCommunicationMessageTypeAppointmentCancelled       OrderCommunicationMessageType = "appointment_cancelled"
+	OrderCommunicationMessageTypeSampleCollected            OrderCommunicationMessageType = "sample_collected"
+	OrderCommunicationMessageTypeRedrawRequired             OrderCommunicationMessageType = "redraw_required"
+	OrderCommunicationMessageTypeResultsReady               OrderCommunicationMessageType = "results_ready"
+	OrderCommunicationMessageTypeOrderCancelled             OrderCommunicationMessageType = "order_cancelled"
+	OrderCommunicationMessageTypeCriticalResultNotification OrderCommunicationMessageType = "critical_result_notification"
+	OrderCommunicationMessageTypeUnknown                    OrderCommunicationMessageType = "unknown"
+)
+
+func NewOrderCommunicationMessageTypeFromString(s string) (OrderCommunicationMessageType, error) {
+	switch s {
+	case "order_placed":
+		return OrderCommunicationMessageTypeOrderPlaced, nil
+	case "requisition_ready":
+		return OrderCommunicationMessageTypeRequisitionReady, nil
+	case "kit_shipped":
+		return OrderCommunicationMessageTypeKitShipped, nil
+	case "kit_out_for_delivery":
+		return OrderCommunicationMessageTypeKitOutForDelivery, nil
+	case "kit_return_reminder":
+		return OrderCommunicationMessageTypeKitReturnReminder, nil
+	case "sample_received":
+		return OrderCommunicationMessageTypeSampleReceived, nil
+	case "appointment_requested":
+		return OrderCommunicationMessageTypeAppointmentRequested, nil
+	case "appointment_booking_reminder":
+		return OrderCommunicationMessageTypeAppointmentBookingReminder, nil
+	case "appointment_scheduled":
+		return OrderCommunicationMessageTypeAppointmentScheduled, nil
+	case "appointment_rescheduled":
+		return OrderCommunicationMessageTypeAppointmentRescheduled, nil
+	case "appointment_reminder":
+		return OrderCommunicationMessageTypeAppointmentReminder, nil
+	case "appointment_cancelled":
+		return OrderCommunicationMessageTypeAppointmentCancelled, nil
+	case "sample_collected":
+		return OrderCommunicationMessageTypeSampleCollected, nil
+	case "redraw_required":
+		return OrderCommunicationMessageTypeRedrawRequired, nil
+	case "results_ready":
+		return OrderCommunicationMessageTypeResultsReady, nil
+	case "order_cancelled":
+		return OrderCommunicationMessageTypeOrderCancelled, nil
+	case "critical_result_notification":
+		return OrderCommunicationMessageTypeCriticalResultNotification, nil
+	case "unknown":
+		return OrderCommunicationMessageTypeUnknown, nil
+	}
+	var t OrderCommunicationMessageType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OrderCommunicationMessageType) Ptr() *OrderCommunicationMessageType {
+	return &o
+}
+
+// ℹ️ This enum is non-exhaustive.
+type OrderCommunicationStatus string
+
+const (
+	OrderCommunicationStatusAccepted  OrderCommunicationStatus = "accepted"
+	OrderCommunicationStatusDelivered OrderCommunicationStatus = "delivered"
+	OrderCommunicationStatusFailed    OrderCommunicationStatus = "failed"
+	OrderCommunicationStatusUnknown   OrderCommunicationStatus = "unknown"
+)
+
+func NewOrderCommunicationStatusFromString(s string) (OrderCommunicationStatus, error) {
+	switch s {
+	case "accepted":
+		return OrderCommunicationStatusAccepted, nil
+	case "delivered":
+		return OrderCommunicationStatusDelivered, nil
+	case "failed":
+		return OrderCommunicationStatusFailed, nil
+	case "unknown":
+		return OrderCommunicationStatusUnknown, nil
+	}
+	var t OrderCommunicationStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OrderCommunicationStatus) Ptr() *OrderCommunicationStatus {
+	return &o
+}
+
+// ℹ️ This enum is non-exhaustive.
+type OrderCommunicationType string
+
+const (
+	OrderCommunicationTypeSms   OrderCommunicationType = "sms"
+	OrderCommunicationTypeEmail OrderCommunicationType = "email"
+)
+
+func NewOrderCommunicationTypeFromString(s string) (OrderCommunicationType, error) {
+	switch s {
+	case "sms":
+		return OrderCommunicationTypeSms, nil
+	case "email":
+		return OrderCommunicationTypeEmail, nil
+	}
+	var t OrderCommunicationType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OrderCommunicationType) Ptr() *OrderCommunicationType {
+	return &o
+}
+
+// ℹ️ This enum is non-exhaustive.
 type OrderMarkerTrackingStatus string
 
 const (
@@ -9572,6 +15182,114 @@ func NewOrderMarkerTrackingStatusFromString(s string) (OrderMarkerTrackingStatus
 
 func (o OrderMarkerTrackingStatus) Ptr() *OrderMarkerTrackingStatus {
 	return &o
+}
+
+// ℹ️ This enum is non-exhaustive.
+type OrderSetFastingRequirement string
+
+const (
+	OrderSetFastingRequirementFastingNotRequired OrderSetFastingRequirement = "fasting_not_required"
+	OrderSetFastingRequirementFastingRequired    OrderSetFastingRequirement = "fasting_required"
+)
+
+func NewOrderSetFastingRequirementFromString(s string) (OrderSetFastingRequirement, error) {
+	switch s {
+	case "fasting_not_required":
+		return OrderSetFastingRequirementFastingNotRequired, nil
+	case "fasting_required":
+		return OrderSetFastingRequirementFastingRequired, nil
+	}
+	var t OrderSetFastingRequirement
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OrderSetFastingRequirement) Ptr() *OrderSetFastingRequirement {
+	return &o
+}
+
+var (
+	orderSetParametersFieldFasting = big.NewInt(1 << 0)
+)
+
+type OrderSetParameters struct {
+	// ℹ️ This enum is non-exhaustive.
+	Fasting *OrderSetFastingRequirement `json:"fasting,omitempty" url:"fasting,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OrderSetParameters) GetFasting() *OrderSetFastingRequirement {
+	if o == nil {
+		return nil
+	}
+	return o.Fasting
+}
+
+func (o *OrderSetParameters) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OrderSetParameters) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetFasting sets the Fasting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OrderSetParameters) SetFasting(fasting *OrderSetFastingRequirement) {
+	o.Fasting = fasting
+	o.require(orderSetParametersFieldFasting)
+}
+
+func (o *OrderSetParameters) UnmarshalJSON(data []byte) error {
+	type unmarshaler OrderSetParameters
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OrderSetParameters(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OrderSetParameters) MarshalJSON() ([]byte, error) {
+	type embed OrderSetParameters
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OrderSetParameters) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
 }
 
 var (
@@ -9796,6 +15514,138 @@ func (o *OrderSetPricingComponentsItem) Accept(visitor OrderSetPricingComponents
 		return visitor.VisitGenericPricingComponent(o.GenericPricingComponent)
 	}
 	return fmt.Errorf("type %T does not include a non-empty union type", o)
+}
+
+var (
+	orderSetRequestFieldLabTestIds   = big.NewInt(1 << 0)
+	orderSetRequestFieldAddOn        = big.NewInt(1 << 1)
+	orderSetRequestFieldLabAccountId = big.NewInt(1 << 2)
+	orderSetRequestFieldParameters   = big.NewInt(1 << 3)
+)
+
+type OrderSetRequest struct {
+	LabTestIds   []string            `json:"lab_test_ids,omitempty" url:"lab_test_ids,omitempty"`
+	AddOn        *AddOnOrder         `json:"add_on,omitempty" url:"add_on,omitempty"`
+	LabAccountId *string             `json:"lab_account_id,omitempty" url:"lab_account_id,omitempty"`
+	Parameters   *OrderSetParameters `json:"parameters,omitempty" url:"parameters,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OrderSetRequest) GetLabTestIds() []string {
+	if o == nil {
+		return nil
+	}
+	return o.LabTestIds
+}
+
+func (o *OrderSetRequest) GetAddOn() *AddOnOrder {
+	if o == nil {
+		return nil
+	}
+	return o.AddOn
+}
+
+func (o *OrderSetRequest) GetLabAccountId() *string {
+	if o == nil {
+		return nil
+	}
+	return o.LabAccountId
+}
+
+func (o *OrderSetRequest) GetParameters() *OrderSetParameters {
+	if o == nil {
+		return nil
+	}
+	return o.Parameters
+}
+
+func (o *OrderSetRequest) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OrderSetRequest) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetLabTestIds sets the LabTestIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OrderSetRequest) SetLabTestIds(labTestIds []string) {
+	o.LabTestIds = labTestIds
+	o.require(orderSetRequestFieldLabTestIds)
+}
+
+// SetAddOn sets the AddOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OrderSetRequest) SetAddOn(addOn *AddOnOrder) {
+	o.AddOn = addOn
+	o.require(orderSetRequestFieldAddOn)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OrderSetRequest) SetLabAccountId(labAccountId *string) {
+	o.LabAccountId = labAccountId
+	o.require(orderSetRequestFieldLabAccountId)
+}
+
+// SetParameters sets the Parameters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OrderSetRequest) SetParameters(parameters *OrderSetParameters) {
+	o.Parameters = parameters
+	o.require(orderSetRequestFieldParameters)
+}
+
+func (o *OrderSetRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler OrderSetRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OrderSetRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OrderSetRequest) MarshalJSON() ([]byte, error) {
+	type embed OrderSetRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OrderSetRequest) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
 }
 
 var (
@@ -11069,6 +16919,53 @@ func (p *PatientAddress) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+// ℹ️ This enum is non-exhaustive.
+type PhlebotomyAppointmentCancellationReasonCode string
+
+const (
+	PhlebotomyAppointmentCancellationReasonCodeDidNotFast                 PhlebotomyAppointmentCancellationReasonCode = "did_not_fast"
+	PhlebotomyAppointmentCancellationReasonCodeDoNotTrustCompany          PhlebotomyAppointmentCancellationReasonCode = "do_not_trust_company"
+	PhlebotomyAppointmentCancellationReasonCodeNoLongerInterested         PhlebotomyAppointmentCancellationReasonCode = "no_longer_interested"
+	PhlebotomyAppointmentCancellationReasonCodeProviderAskedToCancel      PhlebotomyAppointmentCancellationReasonCode = "provider_asked_to_cancel"
+	PhlebotomyAppointmentCancellationReasonCodeScheduledForWrongPatient   PhlebotomyAppointmentCancellationReasonCode = "scheduled_for_wrong_patient"
+	PhlebotomyAppointmentCancellationReasonCodeScheduledTimeNoLongerWorks PhlebotomyAppointmentCancellationReasonCode = "scheduled_time_no_longer_works"
+	PhlebotomyAppointmentCancellationReasonCodeUnableToGetLabOrder        PhlebotomyAppointmentCancellationReasonCode = "unable_to_get_lab_order"
+	PhlebotomyAppointmentCancellationReasonCodeWantedInPersonAppointment  PhlebotomyAppointmentCancellationReasonCode = "wanted_in_person_appointment"
+	PhlebotomyAppointmentCancellationReasonCodeWentToLab                  PhlebotomyAppointmentCancellationReasonCode = "went_to_lab"
+	PhlebotomyAppointmentCancellationReasonCodeOther                      PhlebotomyAppointmentCancellationReasonCode = "other"
+)
+
+func NewPhlebotomyAppointmentCancellationReasonCodeFromString(s string) (PhlebotomyAppointmentCancellationReasonCode, error) {
+	switch s {
+	case "did_not_fast":
+		return PhlebotomyAppointmentCancellationReasonCodeDidNotFast, nil
+	case "do_not_trust_company":
+		return PhlebotomyAppointmentCancellationReasonCodeDoNotTrustCompany, nil
+	case "no_longer_interested":
+		return PhlebotomyAppointmentCancellationReasonCodeNoLongerInterested, nil
+	case "provider_asked_to_cancel":
+		return PhlebotomyAppointmentCancellationReasonCodeProviderAskedToCancel, nil
+	case "scheduled_for_wrong_patient":
+		return PhlebotomyAppointmentCancellationReasonCodeScheduledForWrongPatient, nil
+	case "scheduled_time_no_longer_works":
+		return PhlebotomyAppointmentCancellationReasonCodeScheduledTimeNoLongerWorks, nil
+	case "unable_to_get_lab_order":
+		return PhlebotomyAppointmentCancellationReasonCodeUnableToGetLabOrder, nil
+	case "wanted_in_person_appointment":
+		return PhlebotomyAppointmentCancellationReasonCodeWantedInPersonAppointment, nil
+	case "went_to_lab":
+		return PhlebotomyAppointmentCancellationReasonCodeWentToLab, nil
+	case "other":
+		return PhlebotomyAppointmentCancellationReasonCodeOther, nil
+	}
+	var t PhlebotomyAppointmentCancellationReasonCode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PhlebotomyAppointmentCancellationReasonCode) Ptr() *PhlebotomyAppointmentCancellationReasonCode {
+	return &p
+}
+
 var (
 	phlebotomyAreaInfoFieldIsServed  = big.NewInt(1 << 0)
 	phlebotomyAreaInfoFieldProviders = big.NewInt(1 << 1)
@@ -11273,18 +17170,18 @@ func (p *PhlebotomyProviderInfo) String() string {
 var (
 	physicianCreateRequestFieldFirstName      = big.NewInt(1 << 0)
 	physicianCreateRequestFieldLastName       = big.NewInt(1 << 1)
-	physicianCreateRequestFieldEmail          = big.NewInt(1 << 2)
-	physicianCreateRequestFieldNpi            = big.NewInt(1 << 3)
-	physicianCreateRequestFieldLicensedStates = big.NewInt(1 << 4)
+	physicianCreateRequestFieldNpi            = big.NewInt(1 << 2)
+	physicianCreateRequestFieldLicensedStates = big.NewInt(1 << 3)
+	physicianCreateRequestFieldEmail          = big.NewInt(1 << 4)
 	physicianCreateRequestFieldSignatureImage = big.NewInt(1 << 5)
 )
 
 type PhysicianCreateRequest struct {
 	FirstName      string   `json:"first_name" url:"first_name"`
 	LastName       string   `json:"last_name" url:"last_name"`
-	Email          *string  `json:"email,omitempty" url:"email,omitempty"`
 	Npi            string   `json:"npi" url:"npi"`
 	LicensedStates []string `json:"licensed_states,omitempty" url:"licensed_states,omitempty"`
+	Email          *string  `json:"email,omitempty" url:"email,omitempty"`
 	// An image of the physician signature for health insurance billing
 	SignatureImage *PhysicianCreateRequestSignatureImage `json:"signature_image,omitempty" url:"signature_image,omitempty"`
 
@@ -11309,13 +17206,6 @@ func (p *PhysicianCreateRequest) GetLastName() string {
 	return p.LastName
 }
 
-func (p *PhysicianCreateRequest) GetEmail() *string {
-	if p == nil {
-		return nil
-	}
-	return p.Email
-}
-
 func (p *PhysicianCreateRequest) GetNpi() string {
 	if p == nil {
 		return ""
@@ -11328,6 +17218,13 @@ func (p *PhysicianCreateRequest) GetLicensedStates() []string {
 		return nil
 	}
 	return p.LicensedStates
+}
+
+func (p *PhysicianCreateRequest) GetEmail() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Email
 }
 
 func (p *PhysicianCreateRequest) GetSignatureImage() *PhysicianCreateRequestSignatureImage {
@@ -11365,13 +17262,6 @@ func (p *PhysicianCreateRequest) SetLastName(lastName string) {
 	p.require(physicianCreateRequestFieldLastName)
 }
 
-// SetEmail sets the Email field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PhysicianCreateRequest) SetEmail(email *string) {
-	p.Email = email
-	p.require(physicianCreateRequestFieldEmail)
-}
-
 // SetNpi sets the Npi field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PhysicianCreateRequest) SetNpi(npi string) {
@@ -11384,6 +17274,13 @@ func (p *PhysicianCreateRequest) SetNpi(npi string) {
 func (p *PhysicianCreateRequest) SetLicensedStates(licensedStates []string) {
 	p.LicensedStates = licensedStates
 	p.require(physicianCreateRequestFieldLicensedStates)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PhysicianCreateRequest) SetEmail(email *string) {
+	p.Email = email
+	p.require(physicianCreateRequestFieldEmail)
 }
 
 // SetSignatureImage sets the SignatureImage field and marks it as non-optional;
@@ -12369,6 +18266,170 @@ func (p *PscInfo) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+var (
+	rawResultPatientAddressFieldFirstLine  = big.NewInt(1 << 0)
+	rawResultPatientAddressFieldSecondLine = big.NewInt(1 << 1)
+	rawResultPatientAddressFieldCity       = big.NewInt(1 << 2)
+	rawResultPatientAddressFieldState      = big.NewInt(1 << 3)
+	rawResultPatientAddressFieldZip        = big.NewInt(1 << 4)
+	rawResultPatientAddressFieldCountry    = big.NewInt(1 << 5)
+)
+
+type RawResultPatientAddress struct {
+	FirstLine  *string `json:"first_line,omitempty" url:"first_line,omitempty"`
+	SecondLine *string `json:"second_line,omitempty" url:"second_line,omitempty"`
+	City       *string `json:"city,omitempty" url:"city,omitempty"`
+	State      *string `json:"state,omitempty" url:"state,omitempty"`
+	Zip        *string `json:"zip,omitempty" url:"zip,omitempty"`
+	Country    *string `json:"country,omitempty" url:"country,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RawResultPatientAddress) GetFirstLine() *string {
+	if r == nil {
+		return nil
+	}
+	return r.FirstLine
+}
+
+func (r *RawResultPatientAddress) GetSecondLine() *string {
+	if r == nil {
+		return nil
+	}
+	return r.SecondLine
+}
+
+func (r *RawResultPatientAddress) GetCity() *string {
+	if r == nil {
+		return nil
+	}
+	return r.City
+}
+
+func (r *RawResultPatientAddress) GetState() *string {
+	if r == nil {
+		return nil
+	}
+	return r.State
+}
+
+func (r *RawResultPatientAddress) GetZip() *string {
+	if r == nil {
+		return nil
+	}
+	return r.Zip
+}
+
+func (r *RawResultPatientAddress) GetCountry() *string {
+	if r == nil {
+		return nil
+	}
+	return r.Country
+}
+
+func (r *RawResultPatientAddress) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RawResultPatientAddress) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetFirstLine sets the FirstLine field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RawResultPatientAddress) SetFirstLine(firstLine *string) {
+	r.FirstLine = firstLine
+	r.require(rawResultPatientAddressFieldFirstLine)
+}
+
+// SetSecondLine sets the SecondLine field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RawResultPatientAddress) SetSecondLine(secondLine *string) {
+	r.SecondLine = secondLine
+	r.require(rawResultPatientAddressFieldSecondLine)
+}
+
+// SetCity sets the City field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RawResultPatientAddress) SetCity(city *string) {
+	r.City = city
+	r.require(rawResultPatientAddressFieldCity)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RawResultPatientAddress) SetState(state *string) {
+	r.State = state
+	r.require(rawResultPatientAddressFieldState)
+}
+
+// SetZip sets the Zip field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RawResultPatientAddress) SetZip(zip *string) {
+	r.Zip = zip
+	r.require(rawResultPatientAddressFieldZip)
+}
+
+// SetCountry sets the Country field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RawResultPatientAddress) SetCountry(country *string) {
+	r.Country = country
+	r.require(rawResultPatientAddressFieldCountry)
+}
+
+func (r *RawResultPatientAddress) UnmarshalJSON(data []byte) error {
+	type unmarshaler RawResultPatientAddress
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RawResultPatientAddress(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RawResultPatientAddress) MarshalJSON() ([]byte, error) {
+	type embed RawResultPatientAddress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RawResultPatientAddress) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
 type ReflexPricingCondition struct {
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -12434,6 +18495,131 @@ func (r *ReflexPricingCondition) String() string {
 	return fmt.Sprintf("%#v", r)
 }
 
+var (
+	resolveLabTestTemplateResponseFieldTemplateId           = big.NewInt(1 << 0)
+	resolveLabTestTemplateResponseFieldLabTestId            = big.NewInt(1 << 1)
+	resolveLabTestTemplateResponseFieldTemplateVersion      = big.NewInt(1 << 2)
+	resolveLabTestTemplateResponseFieldManagedByOrgTemplate = big.NewInt(1 << 3)
+)
+
+type ResolveLabTestTemplateResponse struct {
+	TemplateId           string `json:"template_id" url:"template_id"`
+	LabTestId            string `json:"lab_test_id" url:"lab_test_id"`
+	TemplateVersion      int    `json:"template_version" url:"template_version"`
+	ManagedByOrgTemplate *bool  `json:"managed_by_org_template,omitempty" url:"managed_by_org_template,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *ResolveLabTestTemplateResponse) GetTemplateId() string {
+	if r == nil {
+		return ""
+	}
+	return r.TemplateId
+}
+
+func (r *ResolveLabTestTemplateResponse) GetLabTestId() string {
+	if r == nil {
+		return ""
+	}
+	return r.LabTestId
+}
+
+func (r *ResolveLabTestTemplateResponse) GetTemplateVersion() int {
+	if r == nil {
+		return 0
+	}
+	return r.TemplateVersion
+}
+
+func (r *ResolveLabTestTemplateResponse) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *ResolveLabTestTemplateResponse) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetTemplateId sets the TemplateId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ResolveLabTestTemplateResponse) SetTemplateId(templateId string) {
+	r.TemplateId = templateId
+	r.require(resolveLabTestTemplateResponseFieldTemplateId)
+}
+
+// SetLabTestId sets the LabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ResolveLabTestTemplateResponse) SetLabTestId(labTestId string) {
+	r.LabTestId = labTestId
+	r.require(resolveLabTestTemplateResponseFieldLabTestId)
+}
+
+// SetTemplateVersion sets the TemplateVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ResolveLabTestTemplateResponse) SetTemplateVersion(templateVersion int) {
+	r.TemplateVersion = templateVersion
+	r.require(resolveLabTestTemplateResponseFieldTemplateVersion)
+}
+
+// SetManagedByOrgTemplate sets the ManagedByOrgTemplate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ResolveLabTestTemplateResponse) SetManagedByOrgTemplate(managedByOrgTemplate *bool) {
+	r.ManagedByOrgTemplate = managedByOrgTemplate
+	r.require(resolveLabTestTemplateResponseFieldManagedByOrgTemplate)
+}
+
+func (r *ResolveLabTestTemplateResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ResolveLabTestTemplateResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = ResolveLabTestTemplateResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *ResolveLabTestTemplateResponse) MarshalJSON() ([]byte, error) {
+	type embed ResolveLabTestTemplateResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *ResolveLabTestTemplateResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
 // ℹ️ This enum is non-exhaustive.
 type ResultStatus string
 
@@ -12457,10 +18643,34 @@ func (r ResultStatus) Ptr() *ResultStatus {
 	return &r
 }
 
+// ℹ️ This enum is non-exhaustive.
+type SimulationDataSource string
+
+const (
+	SimulationDataSourceSynthetic SimulationDataSource = "synthetic"
+	SimulationDataSourceObserved  SimulationDataSource = "observed"
+)
+
+func NewSimulationDataSourceFromString(s string) (SimulationDataSource, error) {
+	switch s {
+	case "synthetic":
+		return SimulationDataSourceSynthetic, nil
+	case "observed":
+		return SimulationDataSourceObserved, nil
+	}
+	var t SimulationDataSource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SimulationDataSource) Ptr() *SimulationDataSource {
+	return &s
+}
+
 var (
 	simulationFlagsFieldInterpretation    = big.NewInt(1 << 0)
 	simulationFlagsFieldResultTypes       = big.NewInt(1 << 1)
 	simulationFlagsFieldHasMissingResults = big.NewInt(1 << 2)
+	simulationFlagsFieldDataSource        = big.NewInt(1 << 3)
 )
 
 type SimulationFlags struct {
@@ -12468,6 +18678,8 @@ type SimulationFlags struct {
 	Interpretation    *Interpretation `json:"interpretation,omitempty" url:"interpretation,omitempty"`
 	ResultTypes       []ResultType    `json:"result_types,omitempty" url:"result_types,omitempty"`
 	HasMissingResults *bool           `json:"has_missing_results,omitempty" url:"has_missing_results,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	DataSource *SimulationDataSource `json:"data_source,omitempty" url:"data_source,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -12495,6 +18707,13 @@ func (s *SimulationFlags) GetHasMissingResults() *bool {
 		return nil
 	}
 	return s.HasMissingResults
+}
+
+func (s *SimulationFlags) GetDataSource() *SimulationDataSource {
+	if s == nil {
+		return nil
+	}
+	return s.DataSource
 }
 
 func (s *SimulationFlags) GetExtraProperties() map[string]interface{} {
@@ -12530,6 +18749,13 @@ func (s *SimulationFlags) SetResultTypes(resultTypes []ResultType) {
 func (s *SimulationFlags) SetHasMissingResults(hasMissingResults *bool) {
 	s.HasMissingResults = hasMissingResults
 	s.require(simulationFlagsFieldHasMissingResults)
+}
+
+// SetDataSource sets the DataSource field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SimulationFlags) SetDataSource(dataSource *SimulationDataSource) {
+	s.DataSource = dataSource
+	s.require(simulationFlagsFieldDataSource)
 }
 
 func (s *SimulationFlags) UnmarshalJSON(data []byte) error {
@@ -12575,14 +18801,18 @@ func (s *SimulationFlags) String() string {
 }
 
 var (
-	specifiedPricingComponentPricingConditionsFieldBaseAmountMinor = big.NewInt(1 << 0)
-	specifiedPricingComponentPricingConditionsFieldModifiers       = big.NewInt(1 << 1)
+	specifiedPricingComponentPricingConditionsFieldBaseAmountMinor  = big.NewInt(1 << 0)
+	specifiedPricingComponentPricingConditionsFieldModifiers        = big.NewInt(1 << 1)
+	specifiedPricingComponentPricingConditionsFieldVolumeAssumption = big.NewInt(1 << 2)
+	specifiedPricingComponentPricingConditionsFieldVolumePricing    = big.NewInt(1 << 3)
 )
 
 type SpecifiedPricingComponentPricingConditions struct {
 	// Amount chargeable in the smallest denomination of the currency, e.g. cents for USD.
-	BaseAmountMinor int                                          `json:"base_amount_minor" url:"base_amount_minor"`
-	Modifiers       []*PricingModifierComponentPricingConditions `json:"modifiers,omitempty" url:"modifiers,omitempty"`
+	BaseAmountMinor  int                                          `json:"base_amount_minor" url:"base_amount_minor"`
+	Modifiers        []*PricingModifierComponentPricingConditions `json:"modifiers,omitempty" url:"modifiers,omitempty"`
+	VolumeAssumption *VolumeAssumption                            `json:"volume_assumption,omitempty" url:"volume_assumption,omitempty"`
+	VolumePricing    []*VolumePricingTier                         `json:"volume_pricing,omitempty" url:"volume_pricing,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -12603,6 +18833,20 @@ func (s *SpecifiedPricingComponentPricingConditions) GetModifiers() []*PricingMo
 		return nil
 	}
 	return s.Modifiers
+}
+
+func (s *SpecifiedPricingComponentPricingConditions) GetVolumeAssumption() *VolumeAssumption {
+	if s == nil {
+		return nil
+	}
+	return s.VolumeAssumption
+}
+
+func (s *SpecifiedPricingComponentPricingConditions) GetVolumePricing() []*VolumePricingTier {
+	if s == nil {
+		return nil
+	}
+	return s.VolumePricing
 }
 
 func (s *SpecifiedPricingComponentPricingConditions) GetExtraProperties() map[string]interface{} {
@@ -12631,6 +18875,20 @@ func (s *SpecifiedPricingComponentPricingConditions) SetBaseAmountMinor(baseAmou
 func (s *SpecifiedPricingComponentPricingConditions) SetModifiers(modifiers []*PricingModifierComponentPricingConditions) {
 	s.Modifiers = modifiers
 	s.require(specifiedPricingComponentPricingConditionsFieldModifiers)
+}
+
+// SetVolumeAssumption sets the VolumeAssumption field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpecifiedPricingComponentPricingConditions) SetVolumeAssumption(volumeAssumption *VolumeAssumption) {
+	s.VolumeAssumption = volumeAssumption
+	s.require(specifiedPricingComponentPricingConditionsFieldVolumeAssumption)
+}
+
+// SetVolumePricing sets the VolumePricing field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpecifiedPricingComponentPricingConditions) SetVolumePricing(volumePricing []*VolumePricingTier) {
+	s.VolumePricing = volumePricing
+	s.require(specifiedPricingComponentPricingConditionsFieldVolumePricing)
 }
 
 func (s *SpecifiedPricingComponentPricingConditions) UnmarshalJSON(data []byte) error {
@@ -12676,14 +18934,18 @@ func (s *SpecifiedPricingComponentPricingConditions) String() string {
 }
 
 var (
-	specifiedPricingMarkerPricingConditionsFieldBaseAmountMinor = big.NewInt(1 << 0)
-	specifiedPricingMarkerPricingConditionsFieldModifiers       = big.NewInt(1 << 1)
+	specifiedPricingMarkerPricingConditionsFieldBaseAmountMinor  = big.NewInt(1 << 0)
+	specifiedPricingMarkerPricingConditionsFieldModifiers        = big.NewInt(1 << 1)
+	specifiedPricingMarkerPricingConditionsFieldVolumeAssumption = big.NewInt(1 << 2)
+	specifiedPricingMarkerPricingConditionsFieldVolumePricing    = big.NewInt(1 << 3)
 )
 
 type SpecifiedPricingMarkerPricingConditions struct {
 	// Amount chargeable in the smallest denomination of the currency, e.g. cents for USD.
-	BaseAmountMinor int                                       `json:"base_amount_minor" url:"base_amount_minor"`
-	Modifiers       []*PricingModifierMarkerPricingConditions `json:"modifiers,omitempty" url:"modifiers,omitempty"`
+	BaseAmountMinor  int                                       `json:"base_amount_minor" url:"base_amount_minor"`
+	Modifiers        []*PricingModifierMarkerPricingConditions `json:"modifiers,omitempty" url:"modifiers,omitempty"`
+	VolumeAssumption *VolumeAssumption                         `json:"volume_assumption,omitempty" url:"volume_assumption,omitempty"`
+	VolumePricing    []*VolumePricingTier                      `json:"volume_pricing,omitempty" url:"volume_pricing,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -12704,6 +18966,20 @@ func (s *SpecifiedPricingMarkerPricingConditions) GetModifiers() []*PricingModif
 		return nil
 	}
 	return s.Modifiers
+}
+
+func (s *SpecifiedPricingMarkerPricingConditions) GetVolumeAssumption() *VolumeAssumption {
+	if s == nil {
+		return nil
+	}
+	return s.VolumeAssumption
+}
+
+func (s *SpecifiedPricingMarkerPricingConditions) GetVolumePricing() []*VolumePricingTier {
+	if s == nil {
+		return nil
+	}
+	return s.VolumePricing
 }
 
 func (s *SpecifiedPricingMarkerPricingConditions) GetExtraProperties() map[string]interface{} {
@@ -12732,6 +19008,20 @@ func (s *SpecifiedPricingMarkerPricingConditions) SetBaseAmountMinor(baseAmountM
 func (s *SpecifiedPricingMarkerPricingConditions) SetModifiers(modifiers []*PricingModifierMarkerPricingConditions) {
 	s.Modifiers = modifiers
 	s.require(specifiedPricingMarkerPricingConditionsFieldModifiers)
+}
+
+// SetVolumeAssumption sets the VolumeAssumption field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpecifiedPricingMarkerPricingConditions) SetVolumeAssumption(volumeAssumption *VolumeAssumption) {
+	s.VolumeAssumption = volumeAssumption
+	s.require(specifiedPricingMarkerPricingConditionsFieldVolumeAssumption)
+}
+
+// SetVolumePricing sets the VolumePricing field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpecifiedPricingMarkerPricingConditions) SetVolumePricing(volumePricing []*VolumePricingTier) {
+	s.VolumePricing = volumePricing
+	s.require(specifiedPricingMarkerPricingConditionsFieldVolumePricing)
 }
 
 func (s *SpecifiedPricingMarkerPricingConditions) UnmarshalJSON(data []byte) error {
@@ -12791,11 +19081,12 @@ type TimeSlot struct {
 	// Time is in UTC
 	Start time.Time `json:"start" url:"start"`
 	// Time is in UTC
-	End                      time.Time  `json:"end" url:"end"`
-	ExpiresAt                *time.Time `json:"expires_at,omitempty" url:"expires_at,omitempty"`
-	Price                    float64    `json:"price" url:"price"`
-	IsPriority               bool       `json:"is_priority" url:"is_priority"`
-	NumAppointmentsAvailable int        `json:"num_appointments_available" url:"num_appointments_available"`
+	End       time.Time  `json:"end" url:"end"`
+	ExpiresAt *time.Time `json:"expires_at,omitempty" url:"expires_at,omitempty"`
+	// Returns non-zero value only when customers bring their own at-home phlebotomy provider accounts. Otherwise, refer to the Estimate Order Set Pricing API for draw fees.
+	Price                    float64 `json:"price" url:"price"`
+	IsPriority               bool    `json:"is_priority" url:"is_priority"`
+	NumAppointmentsAvailable int     `json:"num_appointments_available" url:"num_appointments_available"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -12975,26 +19266,33 @@ func (t *TimeSlot) String() string {
 }
 
 var (
-	unmatchedResultFieldId               = big.NewInt(1 << 0)
-	unmatchedResultFieldStatus           = big.NewInt(1 << 1)
-	unmatchedResultFieldDecisionCode     = big.NewInt(1 << 2)
-	unmatchedResultFieldSubReasonCodes   = big.NewInt(1 << 3)
-	unmatchedResultFieldReason           = big.NewInt(1 << 4)
-	unmatchedResultFieldPatient          = big.NewInt(1 << 5)
-	unmatchedResultFieldLab              = big.NewInt(1 << 6)
-	unmatchedResultFieldMarkers          = big.NewInt(1 << 7)
-	unmatchedResultFieldInterpretation   = big.NewInt(1 << 8)
-	unmatchedResultFieldResultStatus     = big.NewInt(1 << 9)
-	unmatchedResultFieldNote             = big.NewInt(1 << 10)
-	unmatchedResultFieldIsStale          = big.NewInt(1 << 11)
-	unmatchedResultFieldResolutionAction = big.NewInt(1 << 12)
-	unmatchedResultFieldResolvedUserId   = big.NewInt(1 << 13)
-	unmatchedResultFieldResolvedOrderId  = big.NewInt(1 << 14)
-	unmatchedResultFieldAllowedActions   = big.NewInt(1 << 15)
-	unmatchedResultFieldCandidateGroups  = big.NewInt(1 << 16)
-	unmatchedResultFieldCreatedAt        = big.NewInt(1 << 17)
-	unmatchedResultFieldUpdatedAt        = big.NewInt(1 << 18)
-	unmatchedResultFieldReviewedAt       = big.NewInt(1 << 19)
+	unmatchedResultFieldId                       = big.NewInt(1 << 0)
+	unmatchedResultFieldStatus                   = big.NewInt(1 << 1)
+	unmatchedResultFieldDecisionCode             = big.NewInt(1 << 2)
+	unmatchedResultFieldSubReasonCodes           = big.NewInt(1 << 3)
+	unmatchedResultFieldReason                   = big.NewInt(1 << 4)
+	unmatchedResultFieldPatient                  = big.NewInt(1 << 5)
+	unmatchedResultFieldPhysician                = big.NewInt(1 << 6)
+	unmatchedResultFieldLab                      = big.NewInt(1 << 7)
+	unmatchedResultFieldLabAccountId             = big.NewInt(1 << 8)
+	unmatchedResultFieldMarkers                  = big.NewInt(1 << 9)
+	unmatchedResultFieldCritical                 = big.NewInt(1 << 10)
+	unmatchedResultFieldInterpretation           = big.NewInt(1 << 11)
+	unmatchedResultFieldResultStatus             = big.NewInt(1 << 12)
+	unmatchedResultFieldNote                     = big.NewInt(1 << 13)
+	unmatchedResultFieldResolutionAction         = big.NewInt(1 << 14)
+	unmatchedResultFieldResolvedUserId           = big.NewInt(1 << 15)
+	unmatchedResultFieldResolvedOrderId          = big.NewInt(1 << 16)
+	unmatchedResultFieldAllowedActions           = big.NewInt(1 << 17)
+	unmatchedResultFieldCandidateGroups          = big.NewInt(1 << 18)
+	unmatchedResultFieldCreatedAt                = big.NewInt(1 << 19)
+	unmatchedResultFieldUpdatedAt                = big.NewInt(1 << 20)
+	unmatchedResultFieldReviewedAt               = big.NewInt(1 << 21)
+	unmatchedResultFieldLatestActivityActorId    = big.NewInt(1 << 22)
+	unmatchedResultFieldLatestActivityActorType  = big.NewInt(1 << 23)
+	unmatchedResultFieldLatestActivityAt         = big.NewInt(1 << 24)
+	unmatchedResultFieldAccessionNumbers         = big.NewInt(1 << 25)
+	unmatchedResultFieldRawResultCollectionDates = big.NewInt(1 << 26)
 )
 
 type UnmatchedResult struct {
@@ -13002,27 +19300,35 @@ type UnmatchedResult struct {
 	// ℹ️ This enum is non-exhaustive.
 	Status MatchReviewStatus `json:"status" url:"status"`
 	// ℹ️ This enum is non-exhaustive.
-	DecisionCode   MatchDecisionCode    `json:"decision_code" url:"decision_code"`
-	SubReasonCodes []MatchSubReasonCode `json:"sub_reason_codes,omitempty" url:"sub_reason_codes,omitempty"`
-	Reason         string               `json:"reason" url:"reason"`
-	Patient        *MatchReviewPatient  `json:"patient,omitempty" url:"patient,omitempty"`
-	Lab            *MatchReviewLab      `json:"lab" url:"lab"`
-	Markers        []*MatchReviewMarker `json:"markers,omitempty" url:"markers,omitempty"`
+	DecisionCode   MatchDecisionCode           `json:"decision_code" url:"decision_code"`
+	SubReasonCodes []MatchSubReasonCode        `json:"sub_reason_codes,omitempty" url:"sub_reason_codes,omitempty"`
+	Reason         string                      `json:"reason" url:"reason"`
+	Patient        *MatchReviewPatient         `json:"patient,omitempty" url:"patient,omitempty"`
+	Physician      *MatchReviewPhysician       `json:"physician,omitempty" url:"physician,omitempty"`
+	Lab            *MatchReviewLab             `json:"lab" url:"lab"`
+	LabAccountId   *string                     `json:"lab_account_id,omitempty" url:"lab_account_id,omitempty"`
+	Markers        []*MatchReviewMarker        `json:"markers,omitempty" url:"markers,omitempty"`
+	Critical       *CriticalMatchReviewDetails `json:"critical,omitempty" url:"critical,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
 	Interpretation *Interpretation `json:"interpretation,omitempty" url:"interpretation,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
 	ResultStatus *ResultStatus `json:"result_status,omitempty" url:"result_status,omitempty"`
 	Note         *string       `json:"note,omitempty" url:"note,omitempty"`
-	IsStale      *bool         `json:"is_stale,omitempty" url:"is_stale,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
-	ResolutionAction *MatchReviewResolutionAction  `json:"resolution_action,omitempty" url:"resolution_action,omitempty"`
-	ResolvedUserId   *string                       `json:"resolved_user_id,omitempty" url:"resolved_user_id,omitempty"`
-	ResolvedOrderId  *string                       `json:"resolved_order_id,omitempty" url:"resolved_order_id,omitempty"`
-	AllowedActions   []MatchReviewResolutionAction `json:"allowed_actions,omitempty" url:"allowed_actions,omitempty"`
-	CandidateGroups  []*MatchReviewCandidateGroup  `json:"candidate_groups,omitempty" url:"candidate_groups,omitempty"`
-	CreatedAt        time.Time                     `json:"created_at" url:"created_at"`
-	UpdatedAt        time.Time                     `json:"updated_at" url:"updated_at"`
-	ReviewedAt       *time.Time                    `json:"reviewed_at,omitempty" url:"reviewed_at,omitempty"`
+	ResolutionAction      *MatchReviewResolutionAction  `json:"resolution_action,omitempty" url:"resolution_action,omitempty"`
+	ResolvedUserId        *string                       `json:"resolved_user_id,omitempty" url:"resolved_user_id,omitempty"`
+	ResolvedOrderId       *string                       `json:"resolved_order_id,omitempty" url:"resolved_order_id,omitempty"`
+	AllowedActions        []MatchReviewResolutionAction `json:"allowed_actions,omitempty" url:"allowed_actions,omitempty"`
+	CandidateGroups       []*MatchReviewCandidateGroup  `json:"candidate_groups,omitempty" url:"candidate_groups,omitempty"`
+	CreatedAt             time.Time                     `json:"created_at" url:"created_at"`
+	UpdatedAt             time.Time                     `json:"updated_at" url:"updated_at"`
+	ReviewedAt            *time.Time                    `json:"reviewed_at,omitempty" url:"reviewed_at,omitempty"`
+	LatestActivityActorId *string                       `json:"latest_activity_actor_id,omitempty" url:"latest_activity_actor_id,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	LatestActivityActorType  *UnmatchedResultLatestActivityActorType `json:"latest_activity_actor_type,omitempty" url:"latest_activity_actor_type,omitempty"`
+	LatestActivityAt         *time.Time                              `json:"latest_activity_at,omitempty" url:"latest_activity_at,omitempty"`
+	AccessionNumbers         []string                                `json:"accession_numbers,omitempty" url:"accession_numbers,omitempty"`
+	RawResultCollectionDates []time.Time                             `json:"raw_result_collection_dates,omitempty" url:"raw_result_collection_dates,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -13073,6 +19379,13 @@ func (u *UnmatchedResult) GetPatient() *MatchReviewPatient {
 	return u.Patient
 }
 
+func (u *UnmatchedResult) GetPhysician() *MatchReviewPhysician {
+	if u == nil {
+		return nil
+	}
+	return u.Physician
+}
+
 func (u *UnmatchedResult) GetLab() *MatchReviewLab {
 	if u == nil {
 		return nil
@@ -13080,11 +19393,25 @@ func (u *UnmatchedResult) GetLab() *MatchReviewLab {
 	return u.Lab
 }
 
+func (u *UnmatchedResult) GetLabAccountId() *string {
+	if u == nil {
+		return nil
+	}
+	return u.LabAccountId
+}
+
 func (u *UnmatchedResult) GetMarkers() []*MatchReviewMarker {
 	if u == nil {
 		return nil
 	}
 	return u.Markers
+}
+
+func (u *UnmatchedResult) GetCritical() *CriticalMatchReviewDetails {
+	if u == nil {
+		return nil
+	}
+	return u.Critical
 }
 
 func (u *UnmatchedResult) GetInterpretation() *Interpretation {
@@ -13106,13 +19433,6 @@ func (u *UnmatchedResult) GetNote() *string {
 		return nil
 	}
 	return u.Note
-}
-
-func (u *UnmatchedResult) GetIsStale() *bool {
-	if u == nil {
-		return nil
-	}
-	return u.IsStale
 }
 
 func (u *UnmatchedResult) GetResolutionAction() *MatchReviewResolutionAction {
@@ -13171,6 +19491,41 @@ func (u *UnmatchedResult) GetReviewedAt() *time.Time {
 	return u.ReviewedAt
 }
 
+func (u *UnmatchedResult) GetLatestActivityActorId() *string {
+	if u == nil {
+		return nil
+	}
+	return u.LatestActivityActorId
+}
+
+func (u *UnmatchedResult) GetLatestActivityActorType() *UnmatchedResultLatestActivityActorType {
+	if u == nil {
+		return nil
+	}
+	return u.LatestActivityActorType
+}
+
+func (u *UnmatchedResult) GetLatestActivityAt() *time.Time {
+	if u == nil {
+		return nil
+	}
+	return u.LatestActivityAt
+}
+
+func (u *UnmatchedResult) GetAccessionNumbers() []string {
+	if u == nil {
+		return nil
+	}
+	return u.AccessionNumbers
+}
+
+func (u *UnmatchedResult) GetRawResultCollectionDates() []time.Time {
+	if u == nil {
+		return nil
+	}
+	return u.RawResultCollectionDates
+}
+
 func (u *UnmatchedResult) GetExtraProperties() map[string]interface{} {
 	if u == nil {
 		return nil
@@ -13227,6 +19582,13 @@ func (u *UnmatchedResult) SetPatient(patient *MatchReviewPatient) {
 	u.require(unmatchedResultFieldPatient)
 }
 
+// SetPhysician sets the Physician field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetPhysician(physician *MatchReviewPhysician) {
+	u.Physician = physician
+	u.require(unmatchedResultFieldPhysician)
+}
+
 // SetLab sets the Lab field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (u *UnmatchedResult) SetLab(lab *MatchReviewLab) {
@@ -13234,11 +19596,25 @@ func (u *UnmatchedResult) SetLab(lab *MatchReviewLab) {
 	u.require(unmatchedResultFieldLab)
 }
 
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetLabAccountId(labAccountId *string) {
+	u.LabAccountId = labAccountId
+	u.require(unmatchedResultFieldLabAccountId)
+}
+
 // SetMarkers sets the Markers field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (u *UnmatchedResult) SetMarkers(markers []*MatchReviewMarker) {
 	u.Markers = markers
 	u.require(unmatchedResultFieldMarkers)
+}
+
+// SetCritical sets the Critical field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetCritical(critical *CriticalMatchReviewDetails) {
+	u.Critical = critical
+	u.require(unmatchedResultFieldCritical)
 }
 
 // SetInterpretation sets the Interpretation field and marks it as non-optional;
@@ -13260,13 +19636,6 @@ func (u *UnmatchedResult) SetResultStatus(resultStatus *ResultStatus) {
 func (u *UnmatchedResult) SetNote(note *string) {
 	u.Note = note
 	u.require(unmatchedResultFieldNote)
-}
-
-// SetIsStale sets the IsStale field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UnmatchedResult) SetIsStale(isStale *bool) {
-	u.IsStale = isStale
-	u.require(unmatchedResultFieldIsStale)
 }
 
 // SetResolutionAction sets the ResolutionAction field and marks it as non-optional;
@@ -13325,13 +19694,49 @@ func (u *UnmatchedResult) SetReviewedAt(reviewedAt *time.Time) {
 	u.require(unmatchedResultFieldReviewedAt)
 }
 
+// SetLatestActivityActorId sets the LatestActivityActorId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetLatestActivityActorId(latestActivityActorId *string) {
+	u.LatestActivityActorId = latestActivityActorId
+	u.require(unmatchedResultFieldLatestActivityActorId)
+}
+
+// SetLatestActivityActorType sets the LatestActivityActorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetLatestActivityActorType(latestActivityActorType *UnmatchedResultLatestActivityActorType) {
+	u.LatestActivityActorType = latestActivityActorType
+	u.require(unmatchedResultFieldLatestActivityActorType)
+}
+
+// SetLatestActivityAt sets the LatestActivityAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetLatestActivityAt(latestActivityAt *time.Time) {
+	u.LatestActivityAt = latestActivityAt
+	u.require(unmatchedResultFieldLatestActivityAt)
+}
+
+// SetAccessionNumbers sets the AccessionNumbers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetAccessionNumbers(accessionNumbers []string) {
+	u.AccessionNumbers = accessionNumbers
+	u.require(unmatchedResultFieldAccessionNumbers)
+}
+
+// SetRawResultCollectionDates sets the RawResultCollectionDates field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResult) SetRawResultCollectionDates(rawResultCollectionDates []time.Time) {
+	u.RawResultCollectionDates = rawResultCollectionDates
+	u.require(unmatchedResultFieldRawResultCollectionDates)
+}
+
 func (u *UnmatchedResult) UnmarshalJSON(data []byte) error {
 	type embed UnmatchedResult
 	var unmarshaler = struct {
 		embed
-		CreatedAt  *internal.DateTime `json:"created_at"`
-		UpdatedAt  *internal.DateTime `json:"updated_at"`
-		ReviewedAt *internal.DateTime `json:"reviewed_at,omitempty"`
+		CreatedAt        *internal.DateTime `json:"created_at"`
+		UpdatedAt        *internal.DateTime `json:"updated_at"`
+		ReviewedAt       *internal.DateTime `json:"reviewed_at,omitempty"`
+		LatestActivityAt *internal.DateTime `json:"latest_activity_at,omitempty"`
 	}{
 		embed: embed(*u),
 	}
@@ -13342,6 +19747,7 @@ func (u *UnmatchedResult) UnmarshalJSON(data []byte) error {
 	u.CreatedAt = unmarshaler.CreatedAt.Time()
 	u.UpdatedAt = unmarshaler.UpdatedAt.Time()
 	u.ReviewedAt = unmarshaler.ReviewedAt.TimePtr()
+	u.LatestActivityAt = unmarshaler.LatestActivityAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *u)
 	if err != nil {
 		return err
@@ -13355,20 +19761,176 @@ func (u *UnmatchedResult) MarshalJSON() ([]byte, error) {
 	type embed UnmatchedResult
 	var marshaler = struct {
 		embed
-		CreatedAt  *internal.DateTime `json:"created_at"`
-		UpdatedAt  *internal.DateTime `json:"updated_at"`
-		ReviewedAt *internal.DateTime `json:"reviewed_at,omitempty"`
+		CreatedAt        *internal.DateTime `json:"created_at"`
+		UpdatedAt        *internal.DateTime `json:"updated_at"`
+		ReviewedAt       *internal.DateTime `json:"reviewed_at,omitempty"`
+		LatestActivityAt *internal.DateTime `json:"latest_activity_at,omitempty"`
 	}{
-		embed:      embed(*u),
-		CreatedAt:  internal.NewDateTime(u.CreatedAt),
-		UpdatedAt:  internal.NewDateTime(u.UpdatedAt),
-		ReviewedAt: internal.NewOptionalDateTime(u.ReviewedAt),
+		embed:            embed(*u),
+		CreatedAt:        internal.NewDateTime(u.CreatedAt),
+		UpdatedAt:        internal.NewDateTime(u.UpdatedAt),
+		ReviewedAt:       internal.NewOptionalDateTime(u.ReviewedAt),
+		LatestActivityAt: internal.NewOptionalDateTime(u.LatestActivityAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
 	return json.Marshal(explicitMarshaler)
 }
 
 func (u *UnmatchedResult) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+type UnmatchedResultLatestActivityActorType string
+
+const (
+	UnmatchedResultLatestActivityActorTypeCustomer UnmatchedResultLatestActivityActorType = "customer"
+	UnmatchedResultLatestActivityActorTypeApi      UnmatchedResultLatestActivityActorType = "api"
+)
+
+func NewUnmatchedResultLatestActivityActorTypeFromString(s string) (UnmatchedResultLatestActivityActorType, error) {
+	switch s {
+	case "customer":
+		return UnmatchedResultLatestActivityActorTypeCustomer, nil
+	case "api":
+		return UnmatchedResultLatestActivityActorTypeApi, nil
+	}
+	var t UnmatchedResultLatestActivityActorType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UnmatchedResultLatestActivityActorType) Ptr() *UnmatchedResultLatestActivityActorType {
+	return &u
+}
+
+var (
+	unmatchedResultPhysicianCountFieldNpi       = big.NewInt(1 << 0)
+	unmatchedResultPhysicianCountFieldFirstName = big.NewInt(1 << 1)
+	unmatchedResultPhysicianCountFieldLastName  = big.NewInt(1 << 2)
+	unmatchedResultPhysicianCountFieldCount     = big.NewInt(1 << 3)
+)
+
+type UnmatchedResultPhysicianCount struct {
+	Npi       string  `json:"npi" url:"npi"`
+	FirstName *string `json:"first_name,omitempty" url:"first_name,omitempty"`
+	LastName  *string `json:"last_name,omitempty" url:"last_name,omitempty"`
+	Count     int     `json:"count" url:"count"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UnmatchedResultPhysicianCount) GetNpi() string {
+	if u == nil {
+		return ""
+	}
+	return u.Npi
+}
+
+func (u *UnmatchedResultPhysicianCount) GetFirstName() *string {
+	if u == nil {
+		return nil
+	}
+	return u.FirstName
+}
+
+func (u *UnmatchedResultPhysicianCount) GetLastName() *string {
+	if u == nil {
+		return nil
+	}
+	return u.LastName
+}
+
+func (u *UnmatchedResultPhysicianCount) GetCount() int {
+	if u == nil {
+		return 0
+	}
+	return u.Count
+}
+
+func (u *UnmatchedResultPhysicianCount) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UnmatchedResultPhysicianCount) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetNpi sets the Npi field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultPhysicianCount) SetNpi(npi string) {
+	u.Npi = npi
+	u.require(unmatchedResultPhysicianCountFieldNpi)
+}
+
+// SetFirstName sets the FirstName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultPhysicianCount) SetFirstName(firstName *string) {
+	u.FirstName = firstName
+	u.require(unmatchedResultPhysicianCountFieldFirstName)
+}
+
+// SetLastName sets the LastName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultPhysicianCount) SetLastName(lastName *string) {
+	u.LastName = lastName
+	u.require(unmatchedResultPhysicianCountFieldLastName)
+}
+
+// SetCount sets the Count field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultPhysicianCount) SetCount(count int) {
+	u.Count = count
+	u.require(unmatchedResultPhysicianCountFieldCount)
+}
+
+func (u *UnmatchedResultPhysicianCount) UnmarshalJSON(data []byte) error {
+	type unmarshaler UnmatchedResultPhysicianCount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UnmatchedResultPhysicianCount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UnmatchedResultPhysicianCount) MarshalJSON() ([]byte, error) {
+	type embed UnmatchedResultPhysicianCount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UnmatchedResultPhysicianCount) String() string {
 	if u == nil {
 		return "<nil>"
 	}
@@ -13896,6 +20458,227 @@ func (u UnmatchedResultTestStage) Ptr() *UnmatchedResultTestStage {
 }
 
 var (
+	unmatchedResultUpdateFieldFromStatus = big.NewInt(1 << 0)
+	unmatchedResultUpdateFieldToStatus   = big.NewInt(1 << 1)
+	unmatchedResultUpdateFieldNote       = big.NewInt(1 << 2)
+	unmatchedResultUpdateFieldActorId    = big.NewInt(1 << 3)
+	unmatchedResultUpdateFieldActorType  = big.NewInt(1 << 4)
+	unmatchedResultUpdateFieldCreatedAt  = big.NewInt(1 << 5)
+)
+
+type UnmatchedResultUpdate struct {
+	// ℹ️ This enum is non-exhaustive.
+	FromStatus *MatchReviewTransitionStatus `json:"from_status,omitempty" url:"from_status,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	ToStatus MatchReviewTransitionStatus `json:"to_status" url:"to_status"`
+	Note     *string                     `json:"note,omitempty" url:"note,omitempty"`
+	ActorId  *string                     `json:"actor_id,omitempty" url:"actor_id,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	ActorType UnmatchedResultUpdateActorType `json:"actor_type" url:"actor_type"`
+	CreatedAt time.Time                      `json:"created_at" url:"created_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UnmatchedResultUpdate) GetFromStatus() *MatchReviewTransitionStatus {
+	if u == nil {
+		return nil
+	}
+	return u.FromStatus
+}
+
+func (u *UnmatchedResultUpdate) GetToStatus() MatchReviewTransitionStatus {
+	if u == nil {
+		return ""
+	}
+	return u.ToStatus
+}
+
+func (u *UnmatchedResultUpdate) GetNote() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Note
+}
+
+func (u *UnmatchedResultUpdate) GetActorId() *string {
+	if u == nil {
+		return nil
+	}
+	return u.ActorId
+}
+
+func (u *UnmatchedResultUpdate) GetActorType() UnmatchedResultUpdateActorType {
+	if u == nil {
+		return ""
+	}
+	return u.ActorType
+}
+
+func (u *UnmatchedResultUpdate) GetCreatedAt() time.Time {
+	if u == nil {
+		return time.Time{}
+	}
+	return u.CreatedAt
+}
+
+func (u *UnmatchedResultUpdate) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UnmatchedResultUpdate) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetFromStatus sets the FromStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultUpdate) SetFromStatus(fromStatus *MatchReviewTransitionStatus) {
+	u.FromStatus = fromStatus
+	u.require(unmatchedResultUpdateFieldFromStatus)
+}
+
+// SetToStatus sets the ToStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultUpdate) SetToStatus(toStatus MatchReviewTransitionStatus) {
+	u.ToStatus = toStatus
+	u.require(unmatchedResultUpdateFieldToStatus)
+}
+
+// SetNote sets the Note field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultUpdate) SetNote(note *string) {
+	u.Note = note
+	u.require(unmatchedResultUpdateFieldNote)
+}
+
+// SetActorId sets the ActorId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultUpdate) SetActorId(actorId *string) {
+	u.ActorId = actorId
+	u.require(unmatchedResultUpdateFieldActorId)
+}
+
+// SetActorType sets the ActorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultUpdate) SetActorType(actorType UnmatchedResultUpdateActorType) {
+	u.ActorType = actorType
+	u.require(unmatchedResultUpdateFieldActorType)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnmatchedResultUpdate) SetCreatedAt(createdAt time.Time) {
+	u.CreatedAt = createdAt
+	u.require(unmatchedResultUpdateFieldCreatedAt)
+}
+
+func (u *UnmatchedResultUpdate) UnmarshalJSON(data []byte) error {
+	type embed UnmatchedResultUpdate
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed: embed(*u),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*u = UnmatchedResultUpdate(unmarshaler.embed)
+	u.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UnmatchedResultUpdate) MarshalJSON() ([]byte, error) {
+	type embed UnmatchedResultUpdate
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed:     embed(*u),
+		CreatedAt: internal.NewDateTime(u.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UnmatchedResultUpdate) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type UnmatchedResultUpdateActorType string
+
+const (
+	UnmatchedResultUpdateActorTypeCustomer UnmatchedResultUpdateActorType = "customer"
+	UnmatchedResultUpdateActorTypeApi      UnmatchedResultUpdateActorType = "api"
+)
+
+func NewUnmatchedResultUpdateActorTypeFromString(s string) (UnmatchedResultUpdateActorType, error) {
+	switch s {
+	case "customer":
+		return UnmatchedResultUpdateActorTypeCustomer, nil
+	case "api":
+		return UnmatchedResultUpdateActorTypeApi, nil
+	}
+	var t UnmatchedResultUpdateActorType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UnmatchedResultUpdateActorType) Ptr() *UnmatchedResultUpdateActorType {
+	return &u
+}
+
+// Subset of `MatchReviewTransitionStatus` a customer may move a result to. ℹ️ This enum is non-exhaustive.
+type UnmatchedResultUpdateStatus string
+
+const (
+	UnmatchedResultUpdateStatusPendingCustomerReview           UnmatchedResultUpdateStatus = "pending_customer_review"
+	UnmatchedResultUpdateStatusPendingCustomerReviewInProgress UnmatchedResultUpdateStatus = "pending_customer_review:in_progress"
+)
+
+func NewUnmatchedResultUpdateStatusFromString(s string) (UnmatchedResultUpdateStatus, error) {
+	switch s {
+	case "pending_customer_review":
+		return UnmatchedResultUpdateStatusPendingCustomerReview, nil
+	case "pending_customer_review:in_progress":
+		return UnmatchedResultUpdateStatusPendingCustomerReviewInProgress, nil
+	}
+	var t UnmatchedResultUpdateStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UnmatchedResultUpdateStatus) Ptr() *UnmatchedResultUpdateStatus {
+	return &u
+}
+
+var (
 	unspecifiedPricingFieldUnspecified = big.NewInt(1 << 0)
 )
 
@@ -14400,6 +21183,206 @@ func (v *ValidateIcdCodesResponse) String() string {
 	return fmt.Sprintf("%#v", v)
 }
 
+var (
+	volumeAssumptionFieldTier = big.NewInt(1 << 0)
+)
+
+type VolumeAssumption struct {
+	Tier int `json:"tier" url:"tier"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *VolumeAssumption) GetTier() int {
+	if v == nil {
+		return 0
+	}
+	return v.Tier
+}
+
+func (v *VolumeAssumption) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *VolumeAssumption) require(field *big.Int) {
+	if v.explicitFields == nil {
+		v.explicitFields = big.NewInt(0)
+	}
+	v.explicitFields.Or(v.explicitFields, field)
+}
+
+// SetTier sets the Tier field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAssumption) SetTier(tier int) {
+	v.Tier = tier
+	v.require(volumeAssumptionFieldTier)
+}
+
+func (v *VolumeAssumption) UnmarshalJSON(data []byte) error {
+	type unmarshaler VolumeAssumption
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*v = VolumeAssumption(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	v.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (v *VolumeAssumption) MarshalJSON() ([]byte, error) {
+	type embed VolumeAssumption
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*v),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *VolumeAssumption) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
+}
+
+var (
+	volumePricingTierFieldTier            = big.NewInt(1 << 0)
+	volumePricingTierFieldUpToUnits       = big.NewInt(1 << 1)
+	volumePricingTierFieldRateAmountMinor = big.NewInt(1 << 2)
+)
+
+type VolumePricingTier struct {
+	Tier            int  `json:"tier" url:"tier"`
+	UpToUnits       *int `json:"up_to_units,omitempty" url:"up_to_units,omitempty"`
+	RateAmountMinor int  `json:"rate_amount_minor" url:"rate_amount_minor"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *VolumePricingTier) GetTier() int {
+	if v == nil {
+		return 0
+	}
+	return v.Tier
+}
+
+func (v *VolumePricingTier) GetUpToUnits() *int {
+	if v == nil {
+		return nil
+	}
+	return v.UpToUnits
+}
+
+func (v *VolumePricingTier) GetRateAmountMinor() int {
+	if v == nil {
+		return 0
+	}
+	return v.RateAmountMinor
+}
+
+func (v *VolumePricingTier) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *VolumePricingTier) require(field *big.Int) {
+	if v.explicitFields == nil {
+		v.explicitFields = big.NewInt(0)
+	}
+	v.explicitFields.Or(v.explicitFields, field)
+}
+
+// SetTier sets the Tier field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumePricingTier) SetTier(tier int) {
+	v.Tier = tier
+	v.require(volumePricingTierFieldTier)
+}
+
+// SetUpToUnits sets the UpToUnits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumePricingTier) SetUpToUnits(upToUnits *int) {
+	v.UpToUnits = upToUnits
+	v.require(volumePricingTierFieldUpToUnits)
+}
+
+// SetRateAmountMinor sets the RateAmountMinor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumePricingTier) SetRateAmountMinor(rateAmountMinor int) {
+	v.RateAmountMinor = rateAmountMinor
+	v.require(volumePricingTierFieldRateAmountMinor)
+}
+
+func (v *VolumePricingTier) UnmarshalJSON(data []byte) error {
+	type unmarshaler VolumePricingTier
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*v = VolumePricingTier(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	v.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (v *VolumePricingTier) MarshalJSON() ([]byte, error) {
+	type embed VolumePricingTier
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*v),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *VolumePricingTier) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
+}
+
 type GetLabTestsRequestOrderDirection string
 
 const (
@@ -14541,16 +21524,49 @@ func (g GetPaginatedLabTestsRequestOrderKey) Ptr() *GetPaginatedLabTestsRequestO
 	return &g
 }
 
+type GetPaginatedLabTestsRequestVisibility string
+
+const (
+	GetPaginatedLabTestsRequestVisibilityTeam     GetPaginatedLabTestsRequestVisibility = "team"
+	GetPaginatedLabTestsRequestVisibilityStandard GetPaginatedLabTestsRequestVisibility = "standard"
+	GetPaginatedLabTestsRequestVisibilityAccount  GetPaginatedLabTestsRequestVisibility = "account"
+)
+
+func NewGetPaginatedLabTestsRequestVisibilityFromString(s string) (GetPaginatedLabTestsRequestVisibility, error) {
+	switch s {
+	case "team":
+		return GetPaginatedLabTestsRequestVisibilityTeam, nil
+	case "standard":
+		return GetPaginatedLabTestsRequestVisibilityStandard, nil
+	case "account":
+		return GetPaginatedLabTestsRequestVisibilityAccount, nil
+	}
+	var t GetPaginatedLabTestsRequestVisibility
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetPaginatedLabTestsRequestVisibility) Ptr() *GetPaginatedLabTestsRequestVisibility {
+	return &g
+}
+
 var (
-	updateLabTestRequestFieldLabTestId = big.NewInt(1 << 0)
-	updateLabTestRequestFieldName      = big.NewInt(1 << 1)
-	updateLabTestRequestFieldActive    = big.NewInt(1 << 2)
+	updateLabTestRequestFieldLabTestId    = big.NewInt(1 << 0)
+	updateLabTestRequestFieldName         = big.NewInt(1 << 1)
+	updateLabTestRequestFieldActive       = big.NewInt(1 << 2)
+	updateLabTestRequestFieldLabAccountId = big.NewInt(1 << 3)
+	updateLabTestRequestFieldMarkerIds    = big.NewInt(1 << 4)
+	updateLabTestRequestFieldProviderIds  = big.NewInt(1 << 5)
 )
 
 type UpdateLabTestRequest struct {
-	LabTestId string  `json:"-" url:"-"`
-	Name      *string `json:"name,omitempty" url:"-"`
-	Active    *bool   `json:"active,omitempty" url:"-"`
+	LabTestId    string  `json:"-" url:"-"`
+	Name         *string `json:"name,omitempty" url:"-"`
+	Active       *bool   `json:"active,omitempty" url:"-"`
+	LabAccountId *string `json:"lab_account_id,omitempty" url:"-"`
+	// Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+	MarkerIds []int `json:"marker_ids,omitempty" url:"-"`
+	// Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
+	ProviderIds []string `json:"provider_ids,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -14582,6 +21598,27 @@ func (u *UpdateLabTestRequest) SetName(name *string) {
 func (u *UpdateLabTestRequest) SetActive(active *bool) {
 	u.Active = active
 	u.require(updateLabTestRequestFieldActive)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateLabTestRequest) SetLabAccountId(labAccountId *string) {
+	u.LabAccountId = labAccountId
+	u.require(updateLabTestRequestFieldLabAccountId)
+}
+
+// SetMarkerIds sets the MarkerIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateLabTestRequest) SetMarkerIds(markerIds []int) {
+	u.MarkerIds = markerIds
+	u.require(updateLabTestRequestFieldMarkerIds)
+}
+
+// SetProviderIds sets the ProviderIds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateLabTestRequest) SetProviderIds(providerIds []string) {
+	u.ProviderIds = providerIds
+	u.require(updateLabTestRequestFieldProviderIds)
 }
 
 func (u *UpdateLabTestRequest) UnmarshalJSON(data []byte) error {

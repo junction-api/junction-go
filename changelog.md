@@ -1,3 +1,32 @@
+## v3.0.0 - 2026-12-18
+
+### Added
+
+* **Test-kit fulfillment** — added `testkitfulfillment.Client` methods for creating, retrieving, listing, and cancelling fulfillments and listing their orders, with types and webhook events for unregistered test kits.
+* **Unassigned order lifecycle** — added assigned and unassigned order webhook variants so orders created before registration can be represented without user identifiers.
+* **Lab operations** — added methods for clinical reports, collection instructions, ABNs, labels, requisitions, result files, order communications, promotions, test version history, phlebotomy cancellation reasons, unmatched-result activity and physicians, and organization-template resolution.
+* **Typed service errors** — added conflict, internal-server-error, and service-unavailable response types.
+* **Historical-pull progress** — added in-progress webhook types for supported timeseries resources.
+
+### Changed
+
+* **Module path** — import v3 from `github.com/junction-api/junction-go/v3`; update all SDK imports to include `/v3`.
+* **Orders awaiting registration** — `ClientFacingOrder.UserId` is now optional and is nil until an unregistered test-kit order is assigned to a user.
+* **Order webhook typing** — `ClientFacingOrderChanged` now represents assigned and unassigned variants. Assigned-order webhook payloads retain their existing fields; inspect the event variant before reading user identifiers.
+* **Unmatched results** — `labtests.Client.GetUnmatchedResult()` now returns `UnmatchedResult`; the type adds physician, lab-account, critical-review, activity, accession-number, and collection-date details.
+* **Returned lab data** — lab-test, communication-settings, lab-account, and team lab-account responses include newly required metadata fields.
+
+### Removed
+
+* **Unmatched-result staleness flag** — removed `UnmatchedResult.IsStale`; use the result's current review and activity state.
+
+### Beta
+
+* **Checkout payments** — replaced payment `Method` with `Flow` and moved hosted-checkout URLs and PaymentIntent secrets into a payment handoff. Added patient-experience and shared-payment-token controls, receipt URLs, and appointment and payee details.
+* **Checkout quotes** — replaced quote-level collection and pricing fields with condition-keyed `Variants`, added `LabAccountId`, and narrowed `OrderSet` to a discriminated single-lab-test order set.
+* **Aggregate, lab-report, and bulk-link methods** — regenerated return and request types for the current beta APIs; these changes do not affect the stable-surface SemVer calculation.
+
+
 ## v2.0.0 - 2026-09-24
 
 ### Added

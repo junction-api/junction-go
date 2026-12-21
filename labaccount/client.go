@@ -5,10 +5,10 @@ package labaccount
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) GetTeamLabAccounts(
 	ctx context.Context,
-	request *junctiongo.GetTeamLabAccountsLabAccountRequest,
+	request *v3.GetTeamLabAccountsLabAccountRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GetTeamLabAccountsResponse, error) {
+) (*v3.GetTeamLabAccountsResponse, error) {
 	response, err := c.WithRawResponse.GetTeamLabAccounts(
 		ctx,
 		request,

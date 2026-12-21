@@ -5,110 +5,10 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 	time "time"
 )
-
-var (
-	addOnOrderFieldMarkerIds   = big.NewInt(1 << 0)
-	addOnOrderFieldProviderIds = big.NewInt(1 << 1)
-)
-
-type AddOnOrder struct {
-	MarkerIds   []int    `json:"marker_ids,omitempty" url:"marker_ids,omitempty"`
-	ProviderIds []string `json:"provider_ids,omitempty" url:"provider_ids,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (a *AddOnOrder) GetMarkerIds() []int {
-	if a == nil {
-		return nil
-	}
-	return a.MarkerIds
-}
-
-func (a *AddOnOrder) GetProviderIds() []string {
-	if a == nil {
-		return nil
-	}
-	return a.ProviderIds
-}
-
-func (a *AddOnOrder) GetExtraProperties() map[string]interface{} {
-	if a == nil {
-		return nil
-	}
-	return a.extraProperties
-}
-
-func (a *AddOnOrder) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
-	}
-	a.explicitFields.Or(a.explicitFields, field)
-}
-
-// SetMarkerIds sets the MarkerIds field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AddOnOrder) SetMarkerIds(markerIds []int) {
-	a.MarkerIds = markerIds
-	a.require(addOnOrderFieldMarkerIds)
-}
-
-// SetProviderIds sets the ProviderIds field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AddOnOrder) SetProviderIds(providerIds []string) {
-	a.ProviderIds = providerIds
-	a.require(addOnOrderFieldProviderIds)
-}
-
-func (a *AddOnOrder) UnmarshalJSON(data []byte) error {
-	type unmarshaler AddOnOrder
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*a = AddOnOrder(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *a)
-	if err != nil {
-		return err
-	}
-	a.extraProperties = extraProperties
-	a.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (a *AddOnOrder) MarshalJSON() ([]byte, error) {
-	type embed AddOnOrder
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*a),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (a *AddOnOrder) String() string {
-	if a == nil {
-		return "<nil>"
-	}
-	if len(a.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(a); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", a)
-}
 
 var (
 	addressFieldFirstLine   = big.NewInt(1 << 0)
@@ -488,6 +388,44 @@ func (a *AoE) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", a)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type AppointmentProvider string
+
+const (
+	AppointmentProviderGetlabs      AppointmentProvider = "getlabs"
+	AppointmentProviderPhlebfinders AppointmentProvider = "phlebfinders"
+	AppointmentProviderTravalab     AppointmentProvider = "travalab"
+	AppointmentProviderQuest        AppointmentProvider = "quest"
+	AppointmentProviderSonoraQuest  AppointmentProvider = "sonora_quest"
+	AppointmentProviderLabcorp      AppointmentProvider = "labcorp"
+	AppointmentProviderMoms         AppointmentProvider = "moms"
+)
+
+func NewAppointmentProviderFromString(s string) (AppointmentProvider, error) {
+	switch s {
+	case "getlabs":
+		return AppointmentProviderGetlabs, nil
+	case "phlebfinders":
+		return AppointmentProviderPhlebfinders, nil
+	case "travalab":
+		return AppointmentProviderTravalab, nil
+	case "quest":
+		return AppointmentProviderQuest, nil
+	case "sonora_quest":
+		return AppointmentProviderSonoraQuest, nil
+	case "labcorp":
+		return AppointmentProviderLabcorp, nil
+	case "moms":
+		return AppointmentProviderMoms, nil
+	}
+	var t AppointmentProvider
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AppointmentProvider) Ptr() *AppointmentProvider {
+	return &a
 }
 
 // ℹ️ This enum is non-exhaustive.
@@ -1239,6 +1177,154 @@ func (c *ClientFacingActivityHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingActivityHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingActivityHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingActivityHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingActivityHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingActivityHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingActivityHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingActivityHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingActivityHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingActivityHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingActivityHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingActivityHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingActivityHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingActivityHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingActivityHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingActivityHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.activity.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.activity.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingActivityHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.activity.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingActivityHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingAfibBurdenChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingAfibBurdenChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingAfibBurdenChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -1557,6 +1643,154 @@ func (c *ClientFacingAfibBurdenHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingAfibBurdenHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingAfibBurdenHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingAfibBurdenHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingAfibBurdenHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingAfibBurdenHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingAfibBurdenHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingAfibBurdenHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingAfibBurdenHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingAfibBurdenHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingAfibBurdenHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingAfibBurdenHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.afib_burden.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.afib_burden.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingAfibBurdenHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.afib_burden.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingAfibBurdenHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingAppointmentChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingAppointmentChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingAppointmentChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -1726,6 +1960,809 @@ func (c ClientFacingAppointmentChangedEventType) Ptr() *ClientFacingAppointmentC
 	return &c
 }
 
+var (
+	clientFacingAssignedOrderChangedFieldEventType    = big.NewInt(1 << 0)
+	clientFacingAssignedOrderChangedFieldUserId       = big.NewInt(1 << 1)
+	clientFacingAssignedOrderChangedFieldClientUserId = big.NewInt(1 << 2)
+	clientFacingAssignedOrderChangedFieldTeamId       = big.NewInt(1 << 3)
+	clientFacingAssignedOrderChangedFieldData         = big.NewInt(1 << 4)
+)
+
+type ClientFacingAssignedOrderChanged struct {
+	EventType    ClientFacingAssignedOrderChangedEventType `json:"event_type" url:"event_type"`
+	UserId       string                                    `json:"user_id" url:"user_id"`
+	ClientUserId string                                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                                    `json:"team_id" url:"team_id"`
+	Data         *ClientFacingAssignedOrderChangedData     `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingAssignedOrderChanged) GetEventType() ClientFacingAssignedOrderChangedEventType {
+	if c == nil {
+		return ""
+	}
+	return c.EventType
+}
+
+func (c *ClientFacingAssignedOrderChanged) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingAssignedOrderChanged) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingAssignedOrderChanged) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingAssignedOrderChanged) GetData() *ClientFacingAssignedOrderChangedData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingAssignedOrderChanged) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingAssignedOrderChanged) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetEventType sets the EventType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChanged) SetEventType(eventType ClientFacingAssignedOrderChangedEventType) {
+	c.EventType = eventType
+	c.require(clientFacingAssignedOrderChangedFieldEventType)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChanged) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingAssignedOrderChangedFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChanged) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingAssignedOrderChangedFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChanged) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingAssignedOrderChangedFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChanged) SetData(data *ClientFacingAssignedOrderChangedData) {
+	c.Data = data
+	c.require(clientFacingAssignedOrderChangedFieldData)
+}
+
+func (c *ClientFacingAssignedOrderChanged) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClientFacingAssignedOrderChanged
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClientFacingAssignedOrderChanged(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingAssignedOrderChanged) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingAssignedOrderChanged
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingAssignedOrderChanged) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingAssignedOrderChangedDataFieldUserId                       = big.NewInt(1 << 0)
+	clientFacingAssignedOrderChangedDataFieldId                           = big.NewInt(1 << 1)
+	clientFacingAssignedOrderChangedDataFieldTeamId                       = big.NewInt(1 << 2)
+	clientFacingAssignedOrderChangedDataFieldLabAccountId                 = big.NewInt(1 << 3)
+	clientFacingAssignedOrderChangedDataFieldPatientDetails               = big.NewInt(1 << 4)
+	clientFacingAssignedOrderChangedDataFieldPatientAddress               = big.NewInt(1 << 5)
+	clientFacingAssignedOrderChangedDataFieldLabTest                      = big.NewInt(1 << 6)
+	clientFacingAssignedOrderChangedDataFieldDetails                      = big.NewInt(1 << 7)
+	clientFacingAssignedOrderChangedDataFieldSampleId                     = big.NewInt(1 << 8)
+	clientFacingAssignedOrderChangedDataFieldNotes                        = big.NewInt(1 << 9)
+	clientFacingAssignedOrderChangedDataFieldClinicalNotes                = big.NewInt(1 << 10)
+	clientFacingAssignedOrderChangedDataFieldPatientCommunicationOverride = big.NewInt(1 << 11)
+	clientFacingAssignedOrderChangedDataFieldCreatedAt                    = big.NewInt(1 << 12)
+	clientFacingAssignedOrderChangedDataFieldUpdatedAt                    = big.NewInt(1 << 13)
+	clientFacingAssignedOrderChangedDataFieldEvents                       = big.NewInt(1 << 14)
+	clientFacingAssignedOrderChangedDataFieldStatus                       = big.NewInt(1 << 15)
+	clientFacingAssignedOrderChangedDataFieldLastEvent                    = big.NewInt(1 << 16)
+	clientFacingAssignedOrderChangedDataFieldPhysician                    = big.NewInt(1 << 17)
+	clientFacingAssignedOrderChangedDataFieldHealthInsuranceId            = big.NewInt(1 << 18)
+	clientFacingAssignedOrderChangedDataFieldRequisitionFormUrl           = big.NewInt(1 << 19)
+	clientFacingAssignedOrderChangedDataFieldPriority                     = big.NewInt(1 << 20)
+	clientFacingAssignedOrderChangedDataFieldShippingDetails              = big.NewInt(1 << 21)
+	clientFacingAssignedOrderChangedDataFieldActivateBy                   = big.NewInt(1 << 22)
+	clientFacingAssignedOrderChangedDataFieldPassthrough                  = big.NewInt(1 << 23)
+	clientFacingAssignedOrderChangedDataFieldBillingType                  = big.NewInt(1 << 24)
+	clientFacingAssignedOrderChangedDataFieldIcdCodes                     = big.NewInt(1 << 25)
+	clientFacingAssignedOrderChangedDataFieldHasAbn                       = big.NewInt(1 << 26)
+	clientFacingAssignedOrderChangedDataFieldInterpretation               = big.NewInt(1 << 27)
+	clientFacingAssignedOrderChangedDataFieldHasMissingResults            = big.NewInt(1 << 28)
+	clientFacingAssignedOrderChangedDataFieldExpectedResultByDate         = big.NewInt(1 << 29)
+	clientFacingAssignedOrderChangedDataFieldWorstCaseResultByDate        = big.NewInt(1 << 30)
+	clientFacingAssignedOrderChangedDataFieldOrigin                       = big.NewInt(1 << 31)
+	clientFacingAssignedOrderChangedDataFieldOrderTransaction             = big.NewInt(1 << 32)
+)
+
+type ClientFacingAssignedOrderChangedData struct {
+	// Junction user ID. Null for orders awaiting user assignment.
+	UserId string `json:"user_id" url:"user_id"`
+	// The Junction Order ID
+	Id string `json:"id" url:"id"`
+	// Your team id.
+	TeamId       string  `json:"team_id" url:"team_id"`
+	LabAccountId *string `json:"lab_account_id,omitempty" url:"lab_account_id,omitempty"`
+	// Patient Details
+	PatientDetails *ClientFacingPatientDetailsCompatible `json:"patient_details,omitempty" url:"patient_details,omitempty"`
+	// Patient Address
+	PatientAddress *PatientAddressCompatible `json:"patient_address,omitempty" url:"patient_address,omitempty"`
+	// The Junction Test associated with the order
+	LabTest *ClientFacingLabTest      `json:"lab_test" url:"lab_test"`
+	Details *ClientFacingOrderDetails `json:"details" url:"details"`
+	// Sample ID
+	SampleId *string `json:"sample_id,omitempty" url:"sample_id,omitempty"`
+	// Notes associated with the order
+	Notes         *string `json:"notes,omitempty" url:"notes,omitempty"`
+	ClinicalNotes *string `json:"clinical_notes,omitempty" url:"clinical_notes,omitempty"`
+	// Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+	PatientCommunicationOverride *PatientCommunicationOverride `json:"patient_communication_override,omitempty" url:"patient_communication_override,omitempty"`
+	// When your order was created
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+	// When your order was last updated.
+	UpdatedAt time.Time                 `json:"updated_at" url:"updated_at"`
+	Events    []*ClientFacingOrderEvent `json:"events" url:"events"`
+	// The top-level status of the latest event for this order. This field is deprecated. Please use `last_event` instead. ℹ️ This enum is non-exhaustive.
+	Status *OrderTopLevelStatus `json:"status,omitempty" url:"status,omitempty"`
+	// The latest event in the order's lifecycle.
+	LastEvent *ClientFacingOrderEvent `json:"last_event" url:"last_event"`
+	Physician *ClientFacingPhysician  `json:"physician,omitempty" url:"physician,omitempty"`
+	// Junction ID of the health insurance.
+	HealthInsuranceId *string `json:"health_insurance_id,omitempty" url:"health_insurance_id,omitempty"`
+	// DEPRECATED. Requistion form url.
+	RequisitionFormUrl *string `json:"requisition_form_url,omitempty" url:"requisition_form_url,omitempty"`
+	// Defines whether order is priority or not. For some labs, this refers to a STAT order.
+	Priority *bool `json:"priority,omitempty" url:"priority,omitempty"`
+	// Shipping Details. For unregistered testkit orders.
+	ShippingDetails *ShippingAddress `json:"shipping_details,omitempty" url:"shipping_details,omitempty"`
+	// Schedule an Order to be processed in a future date.
+	ActivateBy  *string `json:"activate_by,omitempty" url:"activate_by,omitempty"`
+	Passthrough *string `json:"passthrough,omitempty" url:"passthrough,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	BillingType *Billing `json:"billing_type,omitempty" url:"billing_type,omitempty"`
+	IcdCodes    []string `json:"icd_codes,omitempty" url:"icd_codes,omitempty"`
+	// Defines whether the order has an Advanced Beneficiary Notice (ABN) form or not.
+	HasAbn bool `json:"has_abn" url:"has_abn"`
+	// Interpretation of the order result. Can be one of (normal, abnormal, critical). ℹ️ This enum is non-exhaustive.
+	Interpretation *Interpretation `json:"interpretation,omitempty" url:"interpretation,omitempty"`
+	// Defines whether the order result has missing biomarkers.
+	HasMissingResults *bool `json:"has_missing_results,omitempty" url:"has_missing_results,omitempty"`
+	// The common-case date by which the order result is expected to be available.
+	ExpectedResultByDate *string `json:"expected_result_by_date,omitempty" url:"expected_result_by_date,omitempty"`
+	// The latest date by which the order result is expected to be available.
+	WorstCaseResultByDate *string `json:"worst_case_result_by_date,omitempty" url:"worst_case_result_by_date,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	Origin           *OrderOrigin                  `json:"origin,omitempty" url:"origin,omitempty"`
+	OrderTransaction *ClientFacingOrderTransaction `json:"order_transaction,omitempty" url:"order_transaction,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetId() string {
+	if c == nil {
+		return ""
+	}
+	return c.Id
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetLabAccountId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LabAccountId
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetPatientDetails() *ClientFacingPatientDetailsCompatible {
+	if c == nil {
+		return nil
+	}
+	return c.PatientDetails
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetPatientAddress() *PatientAddressCompatible {
+	if c == nil {
+		return nil
+	}
+	return c.PatientAddress
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetLabTest() *ClientFacingLabTest {
+	if c == nil {
+		return nil
+	}
+	return c.LabTest
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetDetails() *ClientFacingOrderDetails {
+	if c == nil {
+		return nil
+	}
+	return c.Details
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetSampleId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SampleId
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetNotes() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetClinicalNotes() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ClinicalNotes
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetPatientCommunicationOverride() *PatientCommunicationOverride {
+	if c == nil {
+		return nil
+	}
+	return c.PatientCommunicationOverride
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetCreatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.CreatedAt
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.UpdatedAt
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetEvents() []*ClientFacingOrderEvent {
+	if c == nil {
+		return nil
+	}
+	return c.Events
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetStatus() *OrderTopLevelStatus {
+	if c == nil {
+		return nil
+	}
+	return c.Status
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetLastEvent() *ClientFacingOrderEvent {
+	if c == nil {
+		return nil
+	}
+	return c.LastEvent
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetPhysician() *ClientFacingPhysician {
+	if c == nil {
+		return nil
+	}
+	return c.Physician
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetHealthInsuranceId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.HealthInsuranceId
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetRequisitionFormUrl() *string {
+	if c == nil {
+		return nil
+	}
+	return c.RequisitionFormUrl
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetPriority() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Priority
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetShippingDetails() *ShippingAddress {
+	if c == nil {
+		return nil
+	}
+	return c.ShippingDetails
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetActivateBy() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ActivateBy
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetPassthrough() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Passthrough
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetBillingType() *Billing {
+	if c == nil {
+		return nil
+	}
+	return c.BillingType
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetIcdCodes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.IcdCodes
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetHasAbn() bool {
+	if c == nil {
+		return false
+	}
+	return c.HasAbn
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetInterpretation() *Interpretation {
+	if c == nil {
+		return nil
+	}
+	return c.Interpretation
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetHasMissingResults() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.HasMissingResults
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetExpectedResultByDate() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ExpectedResultByDate
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetWorstCaseResultByDate() *string {
+	if c == nil {
+		return nil
+	}
+	return c.WorstCaseResultByDate
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetOrigin() *OrderOrigin {
+	if c == nil {
+		return nil
+	}
+	return c.Origin
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetOrderTransaction() *ClientFacingOrderTransaction {
+	if c == nil {
+		return nil
+	}
+	return c.OrderTransaction
+}
+
+func (c *ClientFacingAssignedOrderChangedData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingAssignedOrderChangedData) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingAssignedOrderChangedDataFieldUserId)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetId(id string) {
+	c.Id = id
+	c.require(clientFacingAssignedOrderChangedDataFieldId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingAssignedOrderChangedDataFieldTeamId)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetLabAccountId(labAccountId *string) {
+	c.LabAccountId = labAccountId
+	c.require(clientFacingAssignedOrderChangedDataFieldLabAccountId)
+}
+
+// SetPatientDetails sets the PatientDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetPatientDetails(patientDetails *ClientFacingPatientDetailsCompatible) {
+	c.PatientDetails = patientDetails
+	c.require(clientFacingAssignedOrderChangedDataFieldPatientDetails)
+}
+
+// SetPatientAddress sets the PatientAddress field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetPatientAddress(patientAddress *PatientAddressCompatible) {
+	c.PatientAddress = patientAddress
+	c.require(clientFacingAssignedOrderChangedDataFieldPatientAddress)
+}
+
+// SetLabTest sets the LabTest field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetLabTest(labTest *ClientFacingLabTest) {
+	c.LabTest = labTest
+	c.require(clientFacingAssignedOrderChangedDataFieldLabTest)
+}
+
+// SetDetails sets the Details field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetDetails(details *ClientFacingOrderDetails) {
+	c.Details = details
+	c.require(clientFacingAssignedOrderChangedDataFieldDetails)
+}
+
+// SetSampleId sets the SampleId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetSampleId(sampleId *string) {
+	c.SampleId = sampleId
+	c.require(clientFacingAssignedOrderChangedDataFieldSampleId)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetNotes(notes *string) {
+	c.Notes = notes
+	c.require(clientFacingAssignedOrderChangedDataFieldNotes)
+}
+
+// SetClinicalNotes sets the ClinicalNotes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetClinicalNotes(clinicalNotes *string) {
+	c.ClinicalNotes = clinicalNotes
+	c.require(clientFacingAssignedOrderChangedDataFieldClinicalNotes)
+}
+
+// SetPatientCommunicationOverride sets the PatientCommunicationOverride field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetPatientCommunicationOverride(patientCommunicationOverride *PatientCommunicationOverride) {
+	c.PatientCommunicationOverride = patientCommunicationOverride
+	c.require(clientFacingAssignedOrderChangedDataFieldPatientCommunicationOverride)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetCreatedAt(createdAt time.Time) {
+	c.CreatedAt = createdAt
+	c.require(clientFacingAssignedOrderChangedDataFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetUpdatedAt(updatedAt time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(clientFacingAssignedOrderChangedDataFieldUpdatedAt)
+}
+
+// SetEvents sets the Events field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetEvents(events []*ClientFacingOrderEvent) {
+	c.Events = events
+	c.require(clientFacingAssignedOrderChangedDataFieldEvents)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetStatus(status *OrderTopLevelStatus) {
+	c.Status = status
+	c.require(clientFacingAssignedOrderChangedDataFieldStatus)
+}
+
+// SetLastEvent sets the LastEvent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetLastEvent(lastEvent *ClientFacingOrderEvent) {
+	c.LastEvent = lastEvent
+	c.require(clientFacingAssignedOrderChangedDataFieldLastEvent)
+}
+
+// SetPhysician sets the Physician field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetPhysician(physician *ClientFacingPhysician) {
+	c.Physician = physician
+	c.require(clientFacingAssignedOrderChangedDataFieldPhysician)
+}
+
+// SetHealthInsuranceId sets the HealthInsuranceId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetHealthInsuranceId(healthInsuranceId *string) {
+	c.HealthInsuranceId = healthInsuranceId
+	c.require(clientFacingAssignedOrderChangedDataFieldHealthInsuranceId)
+}
+
+// SetRequisitionFormUrl sets the RequisitionFormUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetRequisitionFormUrl(requisitionFormUrl *string) {
+	c.RequisitionFormUrl = requisitionFormUrl
+	c.require(clientFacingAssignedOrderChangedDataFieldRequisitionFormUrl)
+}
+
+// SetPriority sets the Priority field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetPriority(priority *bool) {
+	c.Priority = priority
+	c.require(clientFacingAssignedOrderChangedDataFieldPriority)
+}
+
+// SetShippingDetails sets the ShippingDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetShippingDetails(shippingDetails *ShippingAddress) {
+	c.ShippingDetails = shippingDetails
+	c.require(clientFacingAssignedOrderChangedDataFieldShippingDetails)
+}
+
+// SetActivateBy sets the ActivateBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetActivateBy(activateBy *string) {
+	c.ActivateBy = activateBy
+	c.require(clientFacingAssignedOrderChangedDataFieldActivateBy)
+}
+
+// SetPassthrough sets the Passthrough field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetPassthrough(passthrough *string) {
+	c.Passthrough = passthrough
+	c.require(clientFacingAssignedOrderChangedDataFieldPassthrough)
+}
+
+// SetBillingType sets the BillingType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetBillingType(billingType *Billing) {
+	c.BillingType = billingType
+	c.require(clientFacingAssignedOrderChangedDataFieldBillingType)
+}
+
+// SetIcdCodes sets the IcdCodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetIcdCodes(icdCodes []string) {
+	c.IcdCodes = icdCodes
+	c.require(clientFacingAssignedOrderChangedDataFieldIcdCodes)
+}
+
+// SetHasAbn sets the HasAbn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetHasAbn(hasAbn bool) {
+	c.HasAbn = hasAbn
+	c.require(clientFacingAssignedOrderChangedDataFieldHasAbn)
+}
+
+// SetInterpretation sets the Interpretation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetInterpretation(interpretation *Interpretation) {
+	c.Interpretation = interpretation
+	c.require(clientFacingAssignedOrderChangedDataFieldInterpretation)
+}
+
+// SetHasMissingResults sets the HasMissingResults field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetHasMissingResults(hasMissingResults *bool) {
+	c.HasMissingResults = hasMissingResults
+	c.require(clientFacingAssignedOrderChangedDataFieldHasMissingResults)
+}
+
+// SetExpectedResultByDate sets the ExpectedResultByDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetExpectedResultByDate(expectedResultByDate *string) {
+	c.ExpectedResultByDate = expectedResultByDate
+	c.require(clientFacingAssignedOrderChangedDataFieldExpectedResultByDate)
+}
+
+// SetWorstCaseResultByDate sets the WorstCaseResultByDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetWorstCaseResultByDate(worstCaseResultByDate *string) {
+	c.WorstCaseResultByDate = worstCaseResultByDate
+	c.require(clientFacingAssignedOrderChangedDataFieldWorstCaseResultByDate)
+}
+
+// SetOrigin sets the Origin field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetOrigin(origin *OrderOrigin) {
+	c.Origin = origin
+	c.require(clientFacingAssignedOrderChangedDataFieldOrigin)
+}
+
+// SetOrderTransaction sets the OrderTransaction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAssignedOrderChangedData) SetOrderTransaction(orderTransaction *ClientFacingOrderTransaction) {
+	c.OrderTransaction = orderTransaction
+	c.require(clientFacingAssignedOrderChangedDataFieldOrderTransaction)
+}
+
+func (c *ClientFacingAssignedOrderChangedData) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingAssignedOrderChangedData
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingAssignedOrderChangedData(unmarshaler.embed)
+	c.CreatedAt = unmarshaler.CreatedAt.Time()
+	c.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingAssignedOrderChangedData) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingAssignedOrderChangedData
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed:     embed(*c),
+		CreatedAt: internal.NewDateTime(c.CreatedAt),
+		UpdatedAt: internal.NewDateTime(c.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingAssignedOrderChangedData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ClientFacingAssignedOrderChangedEventType string
+
+const (
+	ClientFacingAssignedOrderChangedEventTypeLabtestOrderCreated ClientFacingAssignedOrderChangedEventType = "labtest.order.created"
+	ClientFacingAssignedOrderChangedEventTypeLabtestOrderUpdated ClientFacingAssignedOrderChangedEventType = "labtest.order.updated"
+)
+
+func NewClientFacingAssignedOrderChangedEventTypeFromString(s string) (ClientFacingAssignedOrderChangedEventType, error) {
+	switch s {
+	case "labtest.order.created":
+		return ClientFacingAssignedOrderChangedEventTypeLabtestOrderCreated, nil
+	case "labtest.order.updated":
+		return ClientFacingAssignedOrderChangedEventTypeLabtestOrderUpdated, nil
+	}
+	var t ClientFacingAssignedOrderChangedEventType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClientFacingAssignedOrderChangedEventType) Ptr() *ClientFacingAssignedOrderChangedEventType {
+	return &c
+}
+
 // Schema for a at-home-phlebotomy test order in the client facing API.
 //
 // To be used as part of a ClientFacingOrder.
@@ -1737,7 +2774,7 @@ var (
 )
 
 type ClientFacingAtHomePhlebotomyOrder struct {
-	// The Vital at-home phlebotomy Order ID
+	// The Junction at-home phlebotomy Order ID
 	Id            string    `json:"id" url:"id"`
 	AppointmentId *string   `json:"appointment_id,omitempty" url:"appointment_id,omitempty"`
 	CreatedAt     time.Time `json:"created_at" url:"created_at"`
@@ -2277,6 +3314,154 @@ func (c *ClientFacingBasalBodyTemperatureHistoricalPullCompleted) String() strin
 }
 
 var (
+	clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBasalBodyTemperatureHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBasalBodyTemperatureHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBasalBodyTemperatureHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBasalBodyTemperatureHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.basal_body_temperature.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.basal_body_temperature.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBasalBodyTemperatureHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.basal_body_temperature.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBasalBodyTemperatureHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingBloodOxygenChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingBloodOxygenChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingBloodOxygenChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -2580,6 +3765,154 @@ func (c *ClientFacingBloodOxygenHistoricalPullCompleted) MarshalJSON() ([]byte, 
 }
 
 func (c *ClientFacingBloodOxygenHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingBloodOxygenHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBloodOxygenHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBloodOxygenHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBloodOxygenHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBloodOxygenHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBloodOxygenHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBloodOxygenHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBloodOxygenHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBloodOxygenHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBloodOxygenHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBloodOxygenHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.blood_oxygen.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.blood_oxygen.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBloodOxygenHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.blood_oxygen.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBloodOxygenHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -2913,6 +4246,154 @@ func (c *ClientFacingBloodPressureHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingBloodPressureHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBloodPressureHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBloodPressureHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBloodPressureHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBloodPressureHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBloodPressureHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBloodPressureHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBloodPressureHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBloodPressureHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBloodPressureHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBloodPressureHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.blood_pressure.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.blood_pressure.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBloodPressureHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.blood_pressure.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBloodPressureHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingBodyChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingBodyChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingBodyChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -3231,6 +4712,154 @@ func (c *ClientFacingBodyHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingBodyHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBodyHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBodyHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBodyHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBodyHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBodyHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBodyHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBodyHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBodyHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBodyHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBodyHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.body.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.body.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBodyHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.body.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBodyHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingBodyMassIndexChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingBodyMassIndexChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingBodyMassIndexChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -3534,6 +5163,154 @@ func (c *ClientFacingBodyMassIndexHistoricalPullCompleted) MarshalJSON() ([]byte
 }
 
 func (c *ClientFacingBodyMassIndexHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingBodyMassIndexHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBodyMassIndexHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBodyMassIndexHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBodyMassIndexHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBodyMassIndexHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBodyMassIndexHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBodyMassIndexHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBodyMassIndexHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBodyMassIndexHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBodyMassIndexHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBodyMassIndexHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.body_mass_index.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.body_mass_index.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBodyMassIndexHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.body_mass_index.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBodyMassIndexHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -4037,6 +5814,154 @@ func (c *ClientFacingBodyTemperatureDeltaHistoricalPullCompleted) String() strin
 }
 
 var (
+	clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBodyTemperatureDeltaHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBodyTemperatureDeltaHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBodyTemperatureDeltaHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBodyTemperatureDeltaHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.body_temperature_delta.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.body_temperature_delta.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBodyTemperatureDeltaHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.body_temperature_delta.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBodyTemperatureDeltaHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingBodyTemperatureHistoricalPullCompletedFieldUserId       = big.NewInt(1 << 0)
 	clientFacingBodyTemperatureHistoricalPullCompletedFieldClientUserId = big.NewInt(1 << 1)
 	clientFacingBodyTemperatureHistoricalPullCompletedFieldTeamId       = big.NewInt(1 << 2)
@@ -4170,6 +6095,154 @@ func (c *ClientFacingBodyTemperatureHistoricalPullCompleted) MarshalJSON() ([]by
 }
 
 func (c *ClientFacingBodyTemperatureHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingBodyTemperatureHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingBodyTemperatureHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingBodyTemperatureHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingBodyTemperatureHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingBodyTemperatureHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingBodyTemperatureHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingBodyTemperatureHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingBodyTemperatureHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingBodyTemperatureHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingBodyTemperatureHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingBodyTemperatureHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.body_temperature.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.body_temperature.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingBodyTemperatureHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.body_temperature.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingBodyTemperatureHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -4503,6 +6576,154 @@ func (c *ClientFacingCaffeineHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingCaffeineHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingCaffeineHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingCaffeineHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingCaffeineHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingCaffeineHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaffeineHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingCaffeineHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaffeineHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingCaffeineHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaffeineHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingCaffeineHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaffeineHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingCaffeineHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingCaffeineHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingCaffeineHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.caffeine.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.caffeine.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingCaffeineHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.caffeine.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingCaffeineHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingCaloriesActiveChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingCaloriesActiveChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingCaloriesActiveChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -4806,6 +7027,154 @@ func (c *ClientFacingCaloriesActiveHistoricalPullCompleted) MarshalJSON() ([]byt
 }
 
 func (c *ClientFacingCaloriesActiveHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingCaloriesActiveHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingCaloriesActiveHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingCaloriesActiveHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingCaloriesActiveHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingCaloriesActiveHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingCaloriesActiveHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingCaloriesActiveHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingCaloriesActiveHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingCaloriesActiveHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingCaloriesActiveHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingCaloriesActiveHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.calories_active.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.calories_active.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingCaloriesActiveHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.calories_active.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingCaloriesActiveHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -5139,6 +7508,154 @@ func (c *ClientFacingCaloriesBasalHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingCaloriesBasalHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingCaloriesBasalHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingCaloriesBasalHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingCaloriesBasalHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingCaloriesBasalHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingCaloriesBasalHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingCaloriesBasalHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingCaloriesBasalHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingCaloriesBasalHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingCaloriesBasalHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingCaloriesBasalHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.calories_basal.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.calories_basal.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingCaloriesBasalHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.calories_basal.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingCaloriesBasalHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingCarbohydratesChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingCarbohydratesChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingCarbohydratesChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -5442,6 +7959,154 @@ func (c *ClientFacingCarbohydratesHistoricalPullCompleted) MarshalJSON() ([]byte
 }
 
 func (c *ClientFacingCarbohydratesHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingCarbohydratesHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingCarbohydratesHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingCarbohydratesHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingCarbohydratesHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingCarbohydratesHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingCarbohydratesHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingCarbohydratesHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingCarbohydratesHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingCarbohydratesHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingCarbohydratesHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingCarbohydratesHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.carbohydrates.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.carbohydrates.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingCarbohydratesHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.carbohydrates.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingCarbohydratesHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -6123,6 +8788,154 @@ func (c *ClientFacingCholesterolHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingCholesterolHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingCholesterolHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingCholesterolHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingCholesterolHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingCholesterolHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCholesterolHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingCholesterolHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCholesterolHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingCholesterolHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCholesterolHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingCholesterolHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingCholesterolHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingCholesterolHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingCholesterolHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingCholesterolHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.cholesterol.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.cholesterol.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingCholesterolHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.cholesterol.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingCholesterolHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingContinuousQueryResultTableChangedFieldUserId       = big.NewInt(1 << 0)
 	clientFacingContinuousQueryResultTableChangedFieldClientUserId = big.NewInt(1 << 1)
 	clientFacingContinuousQueryResultTableChangedFieldTeamId       = big.NewInt(1 << 2)
@@ -6282,7 +9095,7 @@ var (
 )
 
 type ClientFacingCriticalResult struct {
-	// The Vital Order ID
+	// The Junction Order ID
 	OrderId string `json:"order_id" url:"order_id"`
 	// Sample ID
 	SampleId string `json:"sample_id" url:"sample_id"`
@@ -6952,6 +9765,154 @@ func (c *ClientFacingDaylightExposureHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingDaylightExposureHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingDaylightExposureHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingDaylightExposureHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingDaylightExposureHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingDaylightExposureHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingDaylightExposureHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingDaylightExposureHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingDaylightExposureHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingDaylightExposureHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingDaylightExposureHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingDaylightExposureHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.daylight_exposure.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.daylight_exposure.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingDaylightExposureHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.daylight_exposure.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingDaylightExposureHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingDeviceChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingDeviceChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingDeviceChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -7119,6 +10080,154 @@ func NewClientFacingDeviceChangedEventTypeFromString(s string) (ClientFacingDevi
 
 func (c ClientFacingDeviceChangedEventType) Ptr() *ClientFacingDeviceChangedEventType {
 	return &c
+}
+
+var (
+	clientFacingDeviceLegacyHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingDeviceLegacyHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingDeviceLegacyHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingDeviceLegacyHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingDeviceLegacyHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingDeviceLegacyHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingDeviceLegacyHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingDeviceLegacyHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingDeviceLegacyHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingDeviceLegacyHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingDeviceLegacyHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.device_legacy.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.device_legacy.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingDeviceLegacyHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.device_legacy.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingDeviceLegacyHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
 }
 
 var (
@@ -7425,6 +10534,154 @@ func (c *ClientFacingDistanceHistoricalPullCompleted) MarshalJSON() ([]byte, err
 }
 
 func (c *ClientFacingDistanceHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingDistanceHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingDistanceHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingDistanceHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingDistanceHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingDistanceHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDistanceHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingDistanceHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDistanceHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingDistanceHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDistanceHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingDistanceHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingDistanceHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingDistanceHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingDistanceHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingDistanceHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.distance.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.distance.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingDistanceHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.distance.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingDistanceHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -7758,6 +11015,154 @@ func (c *ClientFacingElectrocardiogramHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingElectrocardiogramHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingElectrocardiogramHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingElectrocardiogramHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingElectrocardiogramHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingElectrocardiogramHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingElectrocardiogramHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingElectrocardiogramHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingElectrocardiogramHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingElectrocardiogramHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingElectrocardiogramHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingElectrocardiogramHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.electrocardiogram.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.electrocardiogram.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingElectrocardiogramHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.electrocardiogram.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingElectrocardiogramHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingElectrocardiogramVoltageChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingElectrocardiogramVoltageChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingElectrocardiogramVoltageChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -8061,6 +11466,154 @@ func (c *ClientFacingElectrocardiogramVoltageHistoricalPullCompleted) MarshalJSO
 }
 
 func (c *ClientFacingElectrocardiogramVoltageHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingElectrocardiogramVoltageHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingElectrocardiogramVoltageHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingElectrocardiogramVoltageHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingElectrocardiogramVoltageHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.electrocardiogram_voltage.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.electrocardiogram_voltage.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingElectrocardiogramVoltageHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.electrocardiogram_voltage.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingElectrocardiogramVoltageHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -8394,6 +11947,154 @@ func (c *ClientFacingFallHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingFallHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingFallHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingFallHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingFallHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingFallHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFallHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingFallHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFallHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingFallHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFallHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingFallHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFallHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingFallHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingFallHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingFallHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.fall.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.fall.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingFallHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.fall.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingFallHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingFatChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingFatChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingFatChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -8697,6 +12398,154 @@ func (c *ClientFacingFatHistoricalPullCompleted) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ClientFacingFatHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingFatHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingFatHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingFatHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingFatHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingFatHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFatHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingFatHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFatHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingFatHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFatHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingFatHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFatHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingFatHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingFatHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingFatHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.fat.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.fat.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingFatHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.fat.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingFatHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -9030,6 +12879,154 @@ func (c *ClientFacingFloorsClimbedHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingFloorsClimbedHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingFloorsClimbedHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingFloorsClimbedHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingFloorsClimbedHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingFloorsClimbedHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingFloorsClimbedHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingFloorsClimbedHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingFloorsClimbedHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingFloorsClimbedHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingFloorsClimbedHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingFloorsClimbedHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.floors_climbed.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.floors_climbed.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingFloorsClimbedHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.floors_climbed.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingFloorsClimbedHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingForcedExpiratoryVolume1ChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingForcedExpiratoryVolume1ChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingForcedExpiratoryVolume1ChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -9333,6 +13330,154 @@ func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullCompleted) MarshalJSON
 }
 
 func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingForcedExpiratoryVolume1HistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.forced_expiratory_volume_1.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.forced_expiratory_volume_1.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.forced_expiratory_volume_1.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -9666,6 +13811,154 @@ func (c *ClientFacingForcedVitalCapacityHistoricalPullCompleted) String() string
 }
 
 var (
+	clientFacingForcedVitalCapacityHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingForcedVitalCapacityHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingForcedVitalCapacityHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingForcedVitalCapacityHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingForcedVitalCapacityHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingForcedVitalCapacityHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingForcedVitalCapacityHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingForcedVitalCapacityHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingForcedVitalCapacityHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingForcedVitalCapacityHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingForcedVitalCapacityHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.forced_vital_capacity.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.forced_vital_capacity.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingForcedVitalCapacityHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.forced_vital_capacity.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingForcedVitalCapacityHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingGlucoseChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingGlucoseChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingGlucoseChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -9969,6 +14262,154 @@ func (c *ClientFacingGlucoseHistoricalPullCompleted) MarshalJSON() ([]byte, erro
 }
 
 func (c *ClientFacingGlucoseHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingGlucoseHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingGlucoseHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingGlucoseHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingGlucoseHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingGlucoseHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingGlucoseHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingGlucoseHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingGlucoseHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingGlucoseHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingGlucoseHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingGlucoseHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingGlucoseHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingGlucoseHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingGlucoseHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingGlucoseHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.glucose.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.glucose.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingGlucoseHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.glucose.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingGlucoseHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -10302,6 +14743,154 @@ func (c *ClientFacingHandwashingHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingHandwashingHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingHandwashingHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingHandwashingHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingHandwashingHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingHandwashingHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHandwashingHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingHandwashingHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHandwashingHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingHandwashingHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHandwashingHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingHandwashingHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHandwashingHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingHandwashingHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingHandwashingHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingHandwashingHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.handwashing.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.handwashing.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingHandwashingHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.handwashing.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingHandwashingHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingHeartRateAlertChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingHeartRateAlertChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingHeartRateAlertChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -10620,6 +15209,154 @@ func (c *ClientFacingHeartRateAlertHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingHeartRateAlertHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingHeartRateAlertHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingHeartRateAlertHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingHeartRateAlertHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingHeartRateAlertHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingHeartRateAlertHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingHeartRateAlertHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingHeartRateAlertHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingHeartRateAlertHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingHeartRateAlertHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingHeartRateAlertHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.heart_rate_alert.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.heart_rate_alert.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingHeartRateAlertHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.heart_rate_alert.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingHeartRateAlertHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingHeartRateRecoveryOneMinuteChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingHeartRateRecoveryOneMinuteChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingHeartRateRecoveryOneMinuteChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -10923,6 +15660,154 @@ func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullCompleted) MarshalJ
 }
 
 func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.heart_rate_recovery_one_minute.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.heart_rate_recovery_one_minute.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.heart_rate_recovery_one_minute.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -11434,6 +16319,154 @@ func (c *ClientFacingHeartrateHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingHeartrateHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingHeartrateHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingHeartrateHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingHeartrateHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingHeartrateHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartrateHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingHeartrateHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartrateHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingHeartrateHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartrateHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingHeartrateHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHeartrateHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingHeartrateHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingHeartrateHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingHeartrateHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.heartrate.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.heartrate.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingHeartrateHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.heartrate.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingHeartrateHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingHrvChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingHrvChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingHrvChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -11752,6 +16785,154 @@ func (c *ClientFacingHrvHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingHrvHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingHrvHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingHrvHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingHrvHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingHrvHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHrvHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingHrvHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHrvHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingHrvHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHrvHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingHrvHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingHrvHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingHrvHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingHrvHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingHrvHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.hrv.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.hrv.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingHrvHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.hrv.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingHrvHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingHrvTimeseriesFieldId             = big.NewInt(1 << 0)
 	clientFacingHrvTimeseriesFieldTimezoneOffset = big.NewInt(1 << 1)
 	clientFacingHrvTimeseriesFieldType           = big.NewInt(1 << 2)
@@ -11767,11 +16948,11 @@ type ClientFacingHrvTimeseries struct {
 	TimezoneOffset *int `json:"timezone_offset,omitempty" url:"timezone_offset,omitempty"`
 	// Type is always null for this resource.
 	Type *string `json:"type,omitempty" url:"type,omitempty"`
-	// Measured in rmssd.
+	// HRV method: sdnn for Apple HealthKit, rmssd for other providers. Values are measured in milliseconds.
 	Unit string `json:"unit" url:"unit"`
 	// The timestamp of the measurement.
 	Timestamp time.Time `json:"timestamp" url:"timestamp"`
-	// HRV calculated using rmssd during sleep
+	// Heart rate variability in milliseconds.
 	Value float64 `json:"value" url:"value"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -12248,6 +17429,154 @@ func (c *ClientFacingIgeHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingIgeHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingIgeHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingIgeHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingIgeHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingIgeHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIgeHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingIgeHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIgeHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingIgeHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIgeHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingIgeHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIgeHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingIgeHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingIgeHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingIgeHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.ige.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.ige.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingIgeHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.ige.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingIgeHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingIggChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingIggChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingIggChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -12551,6 +17880,154 @@ func (c *ClientFacingIggHistoricalPullCompleted) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ClientFacingIggHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingIggHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingIggHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingIggHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingIggHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingIggHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIggHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingIggHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIggHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingIggHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIggHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingIggHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingIggHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingIggHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingIggHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingIggHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.igg.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.igg.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingIggHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.igg.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingIggHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -12884,6 +18361,154 @@ func (c *ClientFacingInhalerUsageHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingInhalerUsageHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingInhalerUsageHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingInhalerUsageHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingInhalerUsageHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingInhalerUsageHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingInhalerUsageHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingInhalerUsageHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingInhalerUsageHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingInhalerUsageHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingInhalerUsageHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingInhalerUsageHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.inhaler_usage.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.inhaler_usage.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingInhalerUsageHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.inhaler_usage.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingInhalerUsageHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingInsulinInjectionChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingInsulinInjectionChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingInsulinInjectionChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -13202,27 +18827,177 @@ func (c *ClientFacingInsulinInjectionHistoricalPullCompleted) String() string {
 }
 
 var (
-	clientFacingLabFieldId                = big.NewInt(1 << 0)
-	clientFacingLabFieldSlug              = big.NewInt(1 << 1)
-	clientFacingLabFieldName              = big.NewInt(1 << 2)
-	clientFacingLabFieldFirstLineAddress  = big.NewInt(1 << 3)
-	clientFacingLabFieldCity              = big.NewInt(1 << 4)
-	clientFacingLabFieldZipcode           = big.NewInt(1 << 5)
-	clientFacingLabFieldCollectionMethods = big.NewInt(1 << 6)
-	clientFacingLabFieldSampleTypes       = big.NewInt(1 << 7)
-	clientFacingLabFieldLogoUrl           = big.NewInt(1 << 8)
+	clientFacingInsulinInjectionHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingInsulinInjectionHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingInsulinInjectionHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingInsulinInjectionHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingInsulinInjectionHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingInsulinInjectionHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingInsulinInjectionHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingInsulinInjectionHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingInsulinInjectionHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingInsulinInjectionHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingInsulinInjectionHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.insulin_injection.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.insulin_injection.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingInsulinInjectionHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.insulin_injection.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingInsulinInjectionHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingLabFieldId                        = big.NewInt(1 << 0)
+	clientFacingLabFieldSlug                      = big.NewInt(1 << 1)
+	clientFacingLabFieldName                      = big.NewInt(1 << 2)
+	clientFacingLabFieldFirstLineAddress          = big.NewInt(1 << 3)
+	clientFacingLabFieldCity                      = big.NewInt(1 << 4)
+	clientFacingLabFieldZipcode                   = big.NewInt(1 << 5)
+	clientFacingLabFieldCollectionMethods         = big.NewInt(1 << 6)
+	clientFacingLabFieldSampleTypes               = big.NewInt(1 << 7)
+	clientFacingLabFieldSupportsStructuredResults = big.NewInt(1 << 8)
+	clientFacingLabFieldLogoUrl                   = big.NewInt(1 << 9)
 )
 
 type ClientFacingLab struct {
-	Id                int                       `json:"id" url:"id"`
-	Slug              string                    `json:"slug" url:"slug"`
-	Name              string                    `json:"name" url:"name"`
-	FirstLineAddress  string                    `json:"first_line_address" url:"first_line_address"`
-	City              string                    `json:"city" url:"city"`
-	Zipcode           string                    `json:"zipcode" url:"zipcode"`
-	CollectionMethods []LabTestCollectionMethod `json:"collection_methods" url:"collection_methods"`
-	SampleTypes       []LabTestSampleType       `json:"sample_types" url:"sample_types"`
-	LogoUrl           *string                   `json:"logo_url,omitempty" url:"logo_url,omitempty"`
+	Id                        int                       `json:"id" url:"id"`
+	Slug                      string                    `json:"slug" url:"slug"`
+	Name                      string                    `json:"name" url:"name"`
+	FirstLineAddress          string                    `json:"first_line_address" url:"first_line_address"`
+	City                      string                    `json:"city" url:"city"`
+	Zipcode                   string                    `json:"zipcode" url:"zipcode"`
+	CollectionMethods         []LabTestCollectionMethod `json:"collection_methods" url:"collection_methods"`
+	SampleTypes               []LabTestSampleType       `json:"sample_types" url:"sample_types"`
+	SupportsStructuredResults *bool                     `json:"supports_structured_results,omitempty" url:"supports_structured_results,omitempty"`
+	LogoUrl                   *string                   `json:"logo_url,omitempty" url:"logo_url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -13285,6 +19060,13 @@ func (c *ClientFacingLab) GetSampleTypes() []LabTestSampleType {
 		return nil
 	}
 	return c.SampleTypes
+}
+
+func (c *ClientFacingLab) GetSupportsStructuredResults() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.SupportsStructuredResults
 }
 
 func (c *ClientFacingLab) GetLogoUrl() *string {
@@ -13362,6 +19144,13 @@ func (c *ClientFacingLab) SetCollectionMethods(collectionMethods []LabTestCollec
 func (c *ClientFacingLab) SetSampleTypes(sampleTypes []LabTestSampleType) {
 	c.SampleTypes = sampleTypes
 	c.require(clientFacingLabFieldSampleTypes)
+}
+
+// SetSupportsStructuredResults sets the SupportsStructuredResults field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLab) SetSupportsStructuredResults(supportsStructuredResults *bool) {
+	c.SupportsStructuredResults = supportsStructuredResults
+	c.require(clientFacingLabFieldSupportsStructuredResults)
 }
 
 // SetLogoUrl sets the LogoUrl field and marks it as non-optional;
@@ -13711,27 +19500,36 @@ func (c *ClientFacingLabReportParsingJobUpdatedEvent) String() string {
 
 var (
 	clientFacingLabTestFieldId                        = big.NewInt(1 << 0)
-	clientFacingLabTestFieldSlug                      = big.NewInt(1 << 1)
-	clientFacingLabTestFieldName                      = big.NewInt(1 << 2)
-	clientFacingLabTestFieldSampleType                = big.NewInt(1 << 3)
-	clientFacingLabTestFieldMethod                    = big.NewInt(1 << 4)
-	clientFacingLabTestFieldPrice                     = big.NewInt(1 << 5)
-	clientFacingLabTestFieldIsActive                  = big.NewInt(1 << 6)
-	clientFacingLabTestFieldStatus                    = big.NewInt(1 << 7)
-	clientFacingLabTestFieldFasting                   = big.NewInt(1 << 8)
-	clientFacingLabTestFieldLab                       = big.NewInt(1 << 9)
-	clientFacingLabTestFieldMarkers                   = big.NewInt(1 << 10)
-	clientFacingLabTestFieldIsDelegated               = big.NewInt(1 << 11)
-	clientFacingLabTestFieldAutoGenerated             = big.NewInt(1 << 12)
-	clientFacingLabTestFieldHasCollectionInstructions = big.NewInt(1 << 13)
-	clientFacingLabTestFieldCommonTatDays             = big.NewInt(1 << 14)
-	clientFacingLabTestFieldWorstCaseTatDays          = big.NewInt(1 << 15)
+	clientFacingLabTestFieldVersion                   = big.NewInt(1 << 1)
+	clientFacingLabTestFieldRequiredLabAccountId      = big.NewInt(1 << 2)
+	clientFacingLabTestFieldSlug                      = big.NewInt(1 << 3)
+	clientFacingLabTestFieldName                      = big.NewInt(1 << 4)
+	clientFacingLabTestFieldSampleType                = big.NewInt(1 << 5)
+	clientFacingLabTestFieldMethod                    = big.NewInt(1 << 6)
+	clientFacingLabTestFieldPrice                     = big.NewInt(1 << 7)
+	clientFacingLabTestFieldIsActive                  = big.NewInt(1 << 8)
+	clientFacingLabTestFieldStatus                    = big.NewInt(1 << 9)
+	clientFacingLabTestFieldFasting                   = big.NewInt(1 << 10)
+	clientFacingLabTestFieldLab                       = big.NewInt(1 << 11)
+	clientFacingLabTestFieldMarkers                   = big.NewInt(1 << 12)
+	clientFacingLabTestFieldIsDelegated               = big.NewInt(1 << 13)
+	clientFacingLabTestFieldAutoGenerated             = big.NewInt(1 << 14)
+	clientFacingLabTestFieldSourceSandboxLabTestId    = big.NewInt(1 << 15)
+	clientFacingLabTestFieldHasCollectionInstructions = big.NewInt(1 << 16)
+	clientFacingLabTestFieldCommonTatDays             = big.NewInt(1 << 17)
+	clientFacingLabTestFieldWorstCaseTatDays          = big.NewInt(1 << 18)
+	clientFacingLabTestFieldUpdatedAt                 = big.NewInt(1 << 19)
+	clientFacingLabTestFieldManagedByOrgTemplate      = big.NewInt(1 << 20)
 )
 
 type ClientFacingLabTest struct {
-	Id   string `json:"id" url:"id"`
-	Slug string `json:"slug" url:"slug"`
-	Name string `json:"name" url:"name"`
+	Id string `json:"id" url:"id"`
+	// Immutable marker-set version represented by this response.
+	Version *int `json:"version,omitempty" url:"version,omitempty"`
+	// Lab account required by this marker-set version, or null for an account-neutral panel.
+	RequiredLabAccountId *string `json:"required_lab_account_id,omitempty" url:"required_lab_account_id,omitempty"`
+	Slug                 string  `json:"slug" url:"slug"`
+	Name                 string  `json:"name" url:"name"`
 	// ℹ️ This enum is non-exhaustive.
 	SampleType LabTestSampleType `json:"sample_type" url:"sample_type"`
 	// ℹ️ This enum is non-exhaustive.
@@ -13745,16 +19543,19 @@ type ClientFacingLabTest struct {
 	Fasting *bool                 `json:"fasting,omitempty" url:"fasting,omitempty"`
 	Lab     *ClientFacingLab      `json:"lab,omitempty" url:"lab,omitempty"`
 	Markers []*ClientFacingMarker `json:"markers,omitempty" url:"markers,omitempty"`
-	// Deprecated and always false. Delegation is now at the lab account level. Used to denote whether a lab test requires using non-Vital physician networks.
+	// Deprecated and always false. Delegation is now at the lab account level. Used to denote whether a lab test requires using non-Junction physician networks.
 	IsDelegated *bool `json:"is_delegated,omitempty" url:"is_delegated,omitempty"`
-	// Whether the lab test was auto-generated by Vital
-	AutoGenerated *bool `json:"auto_generated,omitempty" url:"auto_generated,omitempty"`
+	// Whether the lab test was auto-generated by Junction
+	AutoGenerated          *bool   `json:"auto_generated,omitempty" url:"auto_generated,omitempty"`
+	SourceSandboxLabTestId *string `json:"source_sandbox_lab_test_id,omitempty" url:"source_sandbox_lab_test_id,omitempty"`
 	// Whether or not the lab test has collection instructions.
 	HasCollectionInstructions *bool `json:"has_collection_instructions,omitempty" url:"has_collection_instructions,omitempty"`
-	// The common turnaround time in days for the lab test. This is the expected time for the lab to process the test and return results.
+	// The common turnaround time in days for the lab test. This is the expected time for the lab to process the test and return results. Uses their legacy or percentile-based values. Null if any included marker lacks a common or worst-case estimate.
 	CommonTatDays *int `json:"common_tat_days,omitempty" url:"common_tat_days,omitempty"`
-	// The worst-case turnaround time in days for the lab test. This is the maximum time the lab may take to process the test and return results.
-	WorstCaseTatDays *int `json:"worst_case_tat_days,omitempty" url:"worst_case_tat_days,omitempty"`
+	// The worst-case turnaround time in days for the lab test. This is the maximum time the lab may take to process the test and return results. Uses their legacy or percentile-based values. Null if any included marker lacks a common or worst-case estimate.
+	WorstCaseTatDays     *int      `json:"worst_case_tat_days,omitempty" url:"worst_case_tat_days,omitempty"`
+	UpdatedAt            time.Time `json:"updated_at" url:"updated_at"`
+	ManagedByOrgTemplate *bool     `json:"managed_by_org_template,omitempty" url:"managed_by_org_template,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -13768,6 +19569,20 @@ func (c *ClientFacingLabTest) GetId() string {
 		return ""
 	}
 	return c.Id
+}
+
+func (c *ClientFacingLabTest) GetVersion() *int {
+	if c == nil {
+		return nil
+	}
+	return c.Version
+}
+
+func (c *ClientFacingLabTest) GetRequiredLabAccountId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.RequiredLabAccountId
 }
 
 func (c *ClientFacingLabTest) GetSlug() string {
@@ -13854,6 +19669,13 @@ func (c *ClientFacingLabTest) GetAutoGenerated() *bool {
 	return c.AutoGenerated
 }
 
+func (c *ClientFacingLabTest) GetSourceSandboxLabTestId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SourceSandboxLabTestId
+}
+
 func (c *ClientFacingLabTest) GetHasCollectionInstructions() *bool {
 	if c == nil {
 		return nil
@@ -13875,6 +19697,20 @@ func (c *ClientFacingLabTest) GetWorstCaseTatDays() *int {
 	return c.WorstCaseTatDays
 }
 
+func (c *ClientFacingLabTest) GetUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.UpdatedAt
+}
+
+func (c *ClientFacingLabTest) GetManagedByOrgTemplate() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.ManagedByOrgTemplate
+}
+
 func (c *ClientFacingLabTest) GetExtraProperties() map[string]interface{} {
 	if c == nil {
 		return nil
@@ -13894,6 +19730,20 @@ func (c *ClientFacingLabTest) require(field *big.Int) {
 func (c *ClientFacingLabTest) SetId(id string) {
 	c.Id = id
 	c.require(clientFacingLabTestFieldId)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLabTest) SetVersion(version *int) {
+	c.Version = version
+	c.require(clientFacingLabTestFieldVersion)
+}
+
+// SetRequiredLabAccountId sets the RequiredLabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLabTest) SetRequiredLabAccountId(requiredLabAccountId *string) {
+	c.RequiredLabAccountId = requiredLabAccountId
+	c.require(clientFacingLabTestFieldRequiredLabAccountId)
 }
 
 // SetSlug sets the Slug field and marks it as non-optional;
@@ -13980,6 +19830,13 @@ func (c *ClientFacingLabTest) SetAutoGenerated(autoGenerated *bool) {
 	c.require(clientFacingLabTestFieldAutoGenerated)
 }
 
+// SetSourceSandboxLabTestId sets the SourceSandboxLabTestId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLabTest) SetSourceSandboxLabTestId(sourceSandboxLabTestId *string) {
+	c.SourceSandboxLabTestId = sourceSandboxLabTestId
+	c.require(clientFacingLabTestFieldSourceSandboxLabTestId)
+}
+
 // SetHasCollectionInstructions sets the HasCollectionInstructions field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClientFacingLabTest) SetHasCollectionInstructions(hasCollectionInstructions *bool) {
@@ -14001,13 +19858,33 @@ func (c *ClientFacingLabTest) SetWorstCaseTatDays(worstCaseTatDays *int) {
 	c.require(clientFacingLabTestFieldWorstCaseTatDays)
 }
 
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLabTest) SetUpdatedAt(updatedAt time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(clientFacingLabTestFieldUpdatedAt)
+}
+
+// SetManagedByOrgTemplate sets the ManagedByOrgTemplate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLabTest) SetManagedByOrgTemplate(managedByOrgTemplate *bool) {
+	c.ManagedByOrgTemplate = managedByOrgTemplate
+	c.require(clientFacingLabTestFieldManagedByOrgTemplate)
+}
+
 func (c *ClientFacingLabTest) UnmarshalJSON(data []byte) error {
-	type unmarshaler ClientFacingLabTest
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed ClientFacingLabTest
+	var unmarshaler = struct {
+		embed
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = ClientFacingLabTest(value)
+	*c = ClientFacingLabTest(unmarshaler.embed)
+	c.UpdatedAt = unmarshaler.UpdatedAt.Time()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -14021,8 +19898,10 @@ func (c *ClientFacingLabTest) MarshalJSON() ([]byte, error) {
 	type embed ClientFacingLabTest
 	var marshaler = struct {
 		embed
+		UpdatedAt *internal.DateTime `json:"updated_at"`
 	}{
-		embed: embed(*c),
+		embed:     embed(*c),
+		UpdatedAt: internal.NewDateTime(c.UpdatedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -14362,38 +20241,208 @@ func (c *ClientFacingLeanBodyMassHistoricalPullCompleted) String() string {
 }
 
 var (
-	clientFacingMarkerFieldId               = big.NewInt(1 << 0)
-	clientFacingMarkerFieldName             = big.NewInt(1 << 1)
-	clientFacingMarkerFieldSlug             = big.NewInt(1 << 2)
-	clientFacingMarkerFieldDescription      = big.NewInt(1 << 3)
-	clientFacingMarkerFieldLabId            = big.NewInt(1 << 4)
-	clientFacingMarkerFieldProviderId       = big.NewInt(1 << 5)
-	clientFacingMarkerFieldType             = big.NewInt(1 << 6)
-	clientFacingMarkerFieldUnit             = big.NewInt(1 << 7)
-	clientFacingMarkerFieldPrice            = big.NewInt(1 << 8)
-	clientFacingMarkerFieldAoe              = big.NewInt(1 << 9)
-	clientFacingMarkerFieldALaCarteEnabled  = big.NewInt(1 << 10)
-	clientFacingMarkerFieldCommonTatDays    = big.NewInt(1 << 11)
-	clientFacingMarkerFieldWorstCaseTatDays = big.NewInt(1 << 12)
-	clientFacingMarkerFieldIsOrderable      = big.NewInt(1 << 13)
+	clientFacingLeanBodyMassHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingLeanBodyMassHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingLeanBodyMassHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingLeanBodyMassHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingLeanBodyMassHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingLeanBodyMassHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingLeanBodyMassHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingLeanBodyMassHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingLeanBodyMassHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingLeanBodyMassHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingLeanBodyMassHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.lean_body_mass.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.lean_body_mass.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingLeanBodyMassHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.lean_body_mass.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingLeanBodyMassHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingMarkerFieldId                   = big.NewInt(1 << 0)
+	clientFacingMarkerFieldName                 = big.NewInt(1 << 1)
+	clientFacingMarkerFieldSlug                 = big.NewInt(1 << 2)
+	clientFacingMarkerFieldDescription          = big.NewInt(1 << 3)
+	clientFacingMarkerFieldLabId                = big.NewInt(1 << 4)
+	clientFacingMarkerFieldProviderId           = big.NewInt(1 << 5)
+	clientFacingMarkerFieldRequiredLabAccountId = big.NewInt(1 << 6)
+	clientFacingMarkerFieldType                 = big.NewInt(1 << 7)
+	clientFacingMarkerFieldUnit                 = big.NewInt(1 << 8)
+	clientFacingMarkerFieldPrice                = big.NewInt(1 << 9)
+	clientFacingMarkerFieldAoe                  = big.NewInt(1 << 10)
+	clientFacingMarkerFieldALaCarteEnabled      = big.NewInt(1 << 11)
+	clientFacingMarkerFieldCommonTatDays        = big.NewInt(1 << 12)
+	clientFacingMarkerFieldWorstCaseTatDays     = big.NewInt(1 << 13)
+	clientFacingMarkerFieldP50TatDaysPast7Days  = big.NewInt(1 << 14)
+	clientFacingMarkerFieldP50TatDaysPast90Days = big.NewInt(1 << 15)
+	clientFacingMarkerFieldP90TatDaysPast7Days  = big.NewInt(1 << 16)
+	clientFacingMarkerFieldP90TatDaysPast90Days = big.NewInt(1 << 17)
+	clientFacingMarkerFieldP95TatDaysPast7Days  = big.NewInt(1 << 18)
+	clientFacingMarkerFieldP95TatDaysPast90Days = big.NewInt(1 << 19)
+	clientFacingMarkerFieldIsOrderable          = big.NewInt(1 << 20)
 )
 
 type ClientFacingMarker struct {
-	Id          int     `json:"id" url:"id"`
-	Name        string  `json:"name" url:"name"`
-	Slug        string  `json:"slug" url:"slug"`
-	Description *string `json:"description,omitempty" url:"description,omitempty"`
-	LabId       *int    `json:"lab_id,omitempty" url:"lab_id,omitempty"`
-	ProviderId  *string `json:"provider_id,omitempty" url:"provider_id,omitempty"`
+	Id                   int     `json:"id" url:"id"`
+	Name                 string  `json:"name" url:"name"`
+	Slug                 string  `json:"slug" url:"slug"`
+	Description          *string `json:"description,omitempty" url:"description,omitempty"`
+	LabId                *int    `json:"lab_id,omitempty" url:"lab_id,omitempty"`
+	ProviderId           *string `json:"provider_id,omitempty" url:"provider_id,omitempty"`
+	RequiredLabAccountId *string `json:"required_lab_account_id,omitempty" url:"required_lab_account_id,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
-	Type             *MarkerType `json:"type,omitempty" url:"type,omitempty"`
-	Unit             *string     `json:"unit,omitempty" url:"unit,omitempty"`
-	Price            *string     `json:"price,omitempty" url:"price,omitempty"`
-	Aoe              *AoE        `json:"aoe,omitempty" url:"aoe,omitempty"`
-	ALaCarteEnabled  *bool       `json:"a_la_carte_enabled,omitempty" url:"a_la_carte_enabled,omitempty"`
-	CommonTatDays    *int        `json:"common_tat_days,omitempty" url:"common_tat_days,omitempty"`
-	WorstCaseTatDays *int        `json:"worst_case_tat_days,omitempty" url:"worst_case_tat_days,omitempty"`
-	IsOrderable      *bool       `json:"is_orderable,omitempty" url:"is_orderable,omitempty"`
+	Type            *MarkerType `json:"type,omitempty" url:"type,omitempty"`
+	Unit            *string     `json:"unit,omitempty" url:"unit,omitempty"`
+	Price           *string     `json:"price,omitempty" url:"price,omitempty"`
+	Aoe             *AoE        `json:"aoe,omitempty" url:"aoe,omitempty"`
+	ALaCarteEnabled *bool       `json:"a_la_carte_enabled,omitempty" url:"a_la_carte_enabled,omitempty"`
+	// Common turnaround time for this marker, in days. Uses the legacy estimate, or `p90_tat_days_past_90_days` when percentile fields are included. Null when unavailable.
+	CommonTatDays *int `json:"common_tat_days,omitempty" url:"common_tat_days,omitempty"`
+	// Worst-case turnaround time for this marker, in days. Uses the legacy estimate, or `p95_tat_days_past_90_days` when percentile fields are included. Null when unavailable.
+	WorstCaseTatDays *int `json:"worst_case_tat_days,omitempty" url:"worst_case_tat_days,omitempty"`
+	// 50th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P50TatDaysPast7Days *int `json:"p50_tat_days_past_7_days,omitempty" url:"p50_tat_days_past_7_days,omitempty"`
+	// 50th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P50TatDaysPast90Days *int `json:"p50_tat_days_past_90_days,omitempty" url:"p50_tat_days_past_90_days,omitempty"`
+	// 90th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P90TatDaysPast7Days *int `json:"p90_tat_days_past_7_days,omitempty" url:"p90_tat_days_past_7_days,omitempty"`
+	// 90th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P90TatDaysPast90Days *int `json:"p90_tat_days_past_90_days,omitempty" url:"p90_tat_days_past_90_days,omitempty"`
+	// 95th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P95TatDaysPast7Days *int `json:"p95_tat_days_past_7_days,omitempty" url:"p95_tat_days_past_7_days,omitempty"`
+	// 95th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+	P95TatDaysPast90Days *int  `json:"p95_tat_days_past_90_days,omitempty" url:"p95_tat_days_past_90_days,omitempty"`
+	IsOrderable          *bool `json:"is_orderable,omitempty" url:"is_orderable,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -14444,6 +20493,13 @@ func (c *ClientFacingMarker) GetProviderId() *string {
 	return c.ProviderId
 }
 
+func (c *ClientFacingMarker) GetRequiredLabAccountId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.RequiredLabAccountId
+}
+
 func (c *ClientFacingMarker) GetType() *MarkerType {
 	if c == nil {
 		return nil
@@ -14491,6 +20547,48 @@ func (c *ClientFacingMarker) GetWorstCaseTatDays() *int {
 		return nil
 	}
 	return c.WorstCaseTatDays
+}
+
+func (c *ClientFacingMarker) GetP50TatDaysPast7Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P50TatDaysPast7Days
+}
+
+func (c *ClientFacingMarker) GetP50TatDaysPast90Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P50TatDaysPast90Days
+}
+
+func (c *ClientFacingMarker) GetP90TatDaysPast7Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P90TatDaysPast7Days
+}
+
+func (c *ClientFacingMarker) GetP90TatDaysPast90Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P90TatDaysPast90Days
+}
+
+func (c *ClientFacingMarker) GetP95TatDaysPast7Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P95TatDaysPast7Days
+}
+
+func (c *ClientFacingMarker) GetP95TatDaysPast90Days() *int {
+	if c == nil {
+		return nil
+	}
+	return c.P95TatDaysPast90Days
 }
 
 func (c *ClientFacingMarker) GetIsOrderable() *bool {
@@ -14556,6 +20654,13 @@ func (c *ClientFacingMarker) SetProviderId(providerId *string) {
 	c.require(clientFacingMarkerFieldProviderId)
 }
 
+// SetRequiredLabAccountId sets the RequiredLabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetRequiredLabAccountId(requiredLabAccountId *string) {
+	c.RequiredLabAccountId = requiredLabAccountId
+	c.require(clientFacingMarkerFieldRequiredLabAccountId)
+}
+
 // SetType sets the Type field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClientFacingMarker) SetType(type_ *MarkerType) {
@@ -14603,6 +20708,48 @@ func (c *ClientFacingMarker) SetCommonTatDays(commonTatDays *int) {
 func (c *ClientFacingMarker) SetWorstCaseTatDays(worstCaseTatDays *int) {
 	c.WorstCaseTatDays = worstCaseTatDays
 	c.require(clientFacingMarkerFieldWorstCaseTatDays)
+}
+
+// SetP50TatDaysPast7Days sets the P50TatDaysPast7Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetP50TatDaysPast7Days(p50TatDaysPast7Days *int) {
+	c.P50TatDaysPast7Days = p50TatDaysPast7Days
+	c.require(clientFacingMarkerFieldP50TatDaysPast7Days)
+}
+
+// SetP50TatDaysPast90Days sets the P50TatDaysPast90Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetP50TatDaysPast90Days(p50TatDaysPast90Days *int) {
+	c.P50TatDaysPast90Days = p50TatDaysPast90Days
+	c.require(clientFacingMarkerFieldP50TatDaysPast90Days)
+}
+
+// SetP90TatDaysPast7Days sets the P90TatDaysPast7Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetP90TatDaysPast7Days(p90TatDaysPast7Days *int) {
+	c.P90TatDaysPast7Days = p90TatDaysPast7Days
+	c.require(clientFacingMarkerFieldP90TatDaysPast7Days)
+}
+
+// SetP90TatDaysPast90Days sets the P90TatDaysPast90Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetP90TatDaysPast90Days(p90TatDaysPast90Days *int) {
+	c.P90TatDaysPast90Days = p90TatDaysPast90Days
+	c.require(clientFacingMarkerFieldP90TatDaysPast90Days)
+}
+
+// SetP95TatDaysPast7Days sets the P95TatDaysPast7Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetP95TatDaysPast7Days(p95TatDaysPast7Days *int) {
+	c.P95TatDaysPast7Days = p95TatDaysPast7Days
+	c.require(clientFacingMarkerFieldP95TatDaysPast7Days)
+}
+
+// SetP95TatDaysPast90Days sets the P95TatDaysPast90Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMarker) SetP95TatDaysPast90Days(p95TatDaysPast90Days *int) {
+	c.P95TatDaysPast90Days = p95TatDaysPast90Days
+	c.require(clientFacingMarkerFieldP95TatDaysPast90Days)
 }
 
 // SetIsOrderable sets the IsOrderable field and marks it as non-optional;
@@ -15205,6 +21352,154 @@ func (c *ClientFacingMealHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingMealHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingMealHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingMealHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingMealHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingMealHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMealHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingMealHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMealHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingMealHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMealHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingMealHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMealHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingMealHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingMealHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingMealHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.meal.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.meal.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingMealHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.meal.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingMealHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingMenstrualCycleChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingMenstrualCycleChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingMenstrualCycleChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -15508,6 +21803,154 @@ func (c *ClientFacingMenstrualCycleHistoricalPullCompleted) MarshalJSON() ([]byt
 }
 
 func (c *ClientFacingMenstrualCycleHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingMenstrualCycleHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingMenstrualCycleHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingMenstrualCycleHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingMenstrualCycleHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingMenstrualCycleHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingMenstrualCycleHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingMenstrualCycleHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingMenstrualCycleHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingMenstrualCycleHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingMenstrualCycleHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingMenstrualCycleHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.menstrual_cycle.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.menstrual_cycle.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingMenstrualCycleHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.menstrual_cycle.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingMenstrualCycleHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -15841,6 +22284,154 @@ func (c *ClientFacingMindfulnessMinutesHistoricalPullCompleted) String() string 
 }
 
 var (
+	clientFacingMindfulnessMinutesHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingMindfulnessMinutesHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingMindfulnessMinutesHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingMindfulnessMinutesHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingMindfulnessMinutesHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingMindfulnessMinutesHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingMindfulnessMinutesHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingMindfulnessMinutesHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingMindfulnessMinutesHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingMindfulnessMinutesHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingMindfulnessMinutesHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.mindfulness_minutes.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.mindfulness_minutes.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingMindfulnessMinutesHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.mindfulness_minutes.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingMindfulnessMinutesHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingNoteChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingNoteChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingNoteChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -16158,6 +22749,154 @@ func (c *ClientFacingNoteHistoricalPullCompleted) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+var (
+	clientFacingNoteHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingNoteHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingNoteHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingNoteHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingNoteHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingNoteHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingNoteHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingNoteHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingNoteHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingNoteHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingNoteHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingNoteHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingNoteHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingNoteHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingNoteHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.note.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.note.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingNoteHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.note.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingNoteHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 // Schema for an on-site collection order in the client facing API.
 // To be used as part of a ClientFacingOrder.
 var (
@@ -16374,51 +23113,54 @@ func (c *ClientFacingOnSiteCollectionOrderDetails) String() string {
 }
 
 var (
-	clientFacingOrderFieldUserId                = big.NewInt(1 << 0)
-	clientFacingOrderFieldId                    = big.NewInt(1 << 1)
-	clientFacingOrderFieldTeamId                = big.NewInt(1 << 2)
-	clientFacingOrderFieldPatientDetails        = big.NewInt(1 << 3)
-	clientFacingOrderFieldPatientAddress        = big.NewInt(1 << 4)
-	clientFacingOrderFieldLabTest               = big.NewInt(1 << 5)
-	clientFacingOrderFieldDetails               = big.NewInt(1 << 6)
-	clientFacingOrderFieldSampleId              = big.NewInt(1 << 7)
-	clientFacingOrderFieldNotes                 = big.NewInt(1 << 8)
-	clientFacingOrderFieldClinicalNotes         = big.NewInt(1 << 9)
-	clientFacingOrderFieldCreatedAt             = big.NewInt(1 << 10)
-	clientFacingOrderFieldUpdatedAt             = big.NewInt(1 << 11)
-	clientFacingOrderFieldEvents                = big.NewInt(1 << 12)
-	clientFacingOrderFieldStatus                = big.NewInt(1 << 13)
-	clientFacingOrderFieldLastEvent             = big.NewInt(1 << 14)
-	clientFacingOrderFieldPhysician             = big.NewInt(1 << 15)
-	clientFacingOrderFieldHealthInsuranceId     = big.NewInt(1 << 16)
-	clientFacingOrderFieldRequisitionFormUrl    = big.NewInt(1 << 17)
-	clientFacingOrderFieldPriority              = big.NewInt(1 << 18)
-	clientFacingOrderFieldShippingDetails       = big.NewInt(1 << 19)
-	clientFacingOrderFieldActivateBy            = big.NewInt(1 << 20)
-	clientFacingOrderFieldPassthrough           = big.NewInt(1 << 21)
-	clientFacingOrderFieldBillingType           = big.NewInt(1 << 22)
-	clientFacingOrderFieldIcdCodes              = big.NewInt(1 << 23)
-	clientFacingOrderFieldHasAbn                = big.NewInt(1 << 24)
-	clientFacingOrderFieldInterpretation        = big.NewInt(1 << 25)
-	clientFacingOrderFieldHasMissingResults     = big.NewInt(1 << 26)
-	clientFacingOrderFieldExpectedResultByDate  = big.NewInt(1 << 27)
-	clientFacingOrderFieldWorstCaseResultByDate = big.NewInt(1 << 28)
-	clientFacingOrderFieldOrigin                = big.NewInt(1 << 29)
-	clientFacingOrderFieldOrderTransaction      = big.NewInt(1 << 30)
+	clientFacingOrderFieldUserId                       = big.NewInt(1 << 0)
+	clientFacingOrderFieldId                           = big.NewInt(1 << 1)
+	clientFacingOrderFieldTeamId                       = big.NewInt(1 << 2)
+	clientFacingOrderFieldLabAccountId                 = big.NewInt(1 << 3)
+	clientFacingOrderFieldPatientDetails               = big.NewInt(1 << 4)
+	clientFacingOrderFieldPatientAddress               = big.NewInt(1 << 5)
+	clientFacingOrderFieldLabTest                      = big.NewInt(1 << 6)
+	clientFacingOrderFieldDetails                      = big.NewInt(1 << 7)
+	clientFacingOrderFieldSampleId                     = big.NewInt(1 << 8)
+	clientFacingOrderFieldNotes                        = big.NewInt(1 << 9)
+	clientFacingOrderFieldClinicalNotes                = big.NewInt(1 << 10)
+	clientFacingOrderFieldPatientCommunicationOverride = big.NewInt(1 << 11)
+	clientFacingOrderFieldCreatedAt                    = big.NewInt(1 << 12)
+	clientFacingOrderFieldUpdatedAt                    = big.NewInt(1 << 13)
+	clientFacingOrderFieldEvents                       = big.NewInt(1 << 14)
+	clientFacingOrderFieldStatus                       = big.NewInt(1 << 15)
+	clientFacingOrderFieldLastEvent                    = big.NewInt(1 << 16)
+	clientFacingOrderFieldPhysician                    = big.NewInt(1 << 17)
+	clientFacingOrderFieldHealthInsuranceId            = big.NewInt(1 << 18)
+	clientFacingOrderFieldRequisitionFormUrl           = big.NewInt(1 << 19)
+	clientFacingOrderFieldPriority                     = big.NewInt(1 << 20)
+	clientFacingOrderFieldShippingDetails              = big.NewInt(1 << 21)
+	clientFacingOrderFieldActivateBy                   = big.NewInt(1 << 22)
+	clientFacingOrderFieldPassthrough                  = big.NewInt(1 << 23)
+	clientFacingOrderFieldBillingType                  = big.NewInt(1 << 24)
+	clientFacingOrderFieldIcdCodes                     = big.NewInt(1 << 25)
+	clientFacingOrderFieldHasAbn                       = big.NewInt(1 << 26)
+	clientFacingOrderFieldInterpretation               = big.NewInt(1 << 27)
+	clientFacingOrderFieldHasMissingResults            = big.NewInt(1 << 28)
+	clientFacingOrderFieldExpectedResultByDate         = big.NewInt(1 << 29)
+	clientFacingOrderFieldWorstCaseResultByDate        = big.NewInt(1 << 30)
+	clientFacingOrderFieldOrigin                       = big.NewInt(1 << 31)
+	clientFacingOrderFieldOrderTransaction             = big.NewInt(1 << 32)
 )
 
 type ClientFacingOrder struct {
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
-	UserId string `json:"user_id" url:"user_id"`
-	// The Vital Order ID
+	// Junction user ID. Null for orders awaiting user assignment.
+	UserId *string `json:"user_id,omitempty" url:"user_id,omitempty"`
+	// The Junction Order ID
 	Id string `json:"id" url:"id"`
 	// Your team id.
-	TeamId string `json:"team_id" url:"team_id"`
+	TeamId       string  `json:"team_id" url:"team_id"`
+	LabAccountId *string `json:"lab_account_id,omitempty" url:"lab_account_id,omitempty"`
 	// Patient Details
 	PatientDetails *ClientFacingPatientDetailsCompatible `json:"patient_details,omitempty" url:"patient_details,omitempty"`
 	// Patient Address
 	PatientAddress *PatientAddressCompatible `json:"patient_address,omitempty" url:"patient_address,omitempty"`
-	// The Vital Test associated with the order
+	// The Junction Test associated with the order
 	LabTest *ClientFacingLabTest      `json:"lab_test" url:"lab_test"`
 	Details *ClientFacingOrderDetails `json:"details" url:"details"`
 	// Sample ID
@@ -16426,6 +23168,8 @@ type ClientFacingOrder struct {
 	// Notes associated with the order
 	Notes         *string `json:"notes,omitempty" url:"notes,omitempty"`
 	ClinicalNotes *string `json:"clinical_notes,omitempty" url:"clinical_notes,omitempty"`
+	// Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+	PatientCommunicationOverride *PatientCommunicationOverride `json:"patient_communication_override,omitempty" url:"patient_communication_override,omitempty"`
 	// When your order was created
 	CreatedAt time.Time `json:"created_at" url:"created_at"`
 	// When your order was last updated.
@@ -16436,7 +23180,7 @@ type ClientFacingOrder struct {
 	// The latest event in the order's lifecycle.
 	LastEvent *ClientFacingOrderEvent `json:"last_event" url:"last_event"`
 	Physician *ClientFacingPhysician  `json:"physician,omitempty" url:"physician,omitempty"`
-	// Vital ID of the health insurance.
+	// Junction ID of the health insurance.
 	HealthInsuranceId *string `json:"health_insurance_id,omitempty" url:"health_insurance_id,omitempty"`
 	// DEPRECATED. Requistion form url.
 	RequisitionFormUrl *string `json:"requisition_form_url,omitempty" url:"requisition_form_url,omitempty"`
@@ -16471,9 +23215,9 @@ type ClientFacingOrder struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *ClientFacingOrder) GetUserId() string {
+func (c *ClientFacingOrder) GetUserId() *string {
 	if c == nil {
-		return ""
+		return nil
 	}
 	return c.UserId
 }
@@ -16490,6 +23234,13 @@ func (c *ClientFacingOrder) GetTeamId() string {
 		return ""
 	}
 	return c.TeamId
+}
+
+func (c *ClientFacingOrder) GetLabAccountId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LabAccountId
 }
 
 func (c *ClientFacingOrder) GetPatientDetails() *ClientFacingPatientDetailsCompatible {
@@ -16539,6 +23290,13 @@ func (c *ClientFacingOrder) GetClinicalNotes() *string {
 		return nil
 	}
 	return c.ClinicalNotes
+}
+
+func (c *ClientFacingOrder) GetPatientCommunicationOverride() *PatientCommunicationOverride {
+	if c == nil {
+		return nil
+	}
+	return c.PatientCommunicationOverride
 }
 
 func (c *ClientFacingOrder) GetCreatedAt() time.Time {
@@ -16704,7 +23462,7 @@ func (c *ClientFacingOrder) require(field *big.Int) {
 
 // SetUserId sets the UserId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClientFacingOrder) SetUserId(userId string) {
+func (c *ClientFacingOrder) SetUserId(userId *string) {
 	c.UserId = userId
 	c.require(clientFacingOrderFieldUserId)
 }
@@ -16721,6 +23479,13 @@ func (c *ClientFacingOrder) SetId(id string) {
 func (c *ClientFacingOrder) SetTeamId(teamId string) {
 	c.TeamId = teamId
 	c.require(clientFacingOrderFieldTeamId)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrder) SetLabAccountId(labAccountId *string) {
+	c.LabAccountId = labAccountId
+	c.require(clientFacingOrderFieldLabAccountId)
 }
 
 // SetPatientDetails sets the PatientDetails field and marks it as non-optional;
@@ -16770,6 +23535,13 @@ func (c *ClientFacingOrder) SetNotes(notes *string) {
 func (c *ClientFacingOrder) SetClinicalNotes(clinicalNotes *string) {
 	c.ClinicalNotes = clinicalNotes
 	c.require(clientFacingOrderFieldClinicalNotes)
+}
+
+// SetPatientCommunicationOverride sets the PatientCommunicationOverride field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingOrder) SetPatientCommunicationOverride(patientCommunicationOverride *PatientCommunicationOverride) {
+	c.PatientCommunicationOverride = patientCommunicationOverride
+	c.require(clientFacingOrderFieldPatientCommunicationOverride)
 }
 
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
@@ -16973,174 +23745,66 @@ func (c *ClientFacingOrder) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-var (
-	clientFacingOrderChangedFieldEventType    = big.NewInt(1 << 0)
-	clientFacingOrderChangedFieldUserId       = big.NewInt(1 << 1)
-	clientFacingOrderChangedFieldClientUserId = big.NewInt(1 << 2)
-	clientFacingOrderChangedFieldTeamId       = big.NewInt(1 << 3)
-	clientFacingOrderChangedFieldData         = big.NewInt(1 << 4)
-)
-
 type ClientFacingOrderChanged struct {
-	EventType    ClientFacingOrderChangedEventType `json:"event_type" url:"event_type"`
-	UserId       string                            `json:"user_id" url:"user_id"`
-	ClientUserId string                            `json:"client_user_id" url:"client_user_id"`
-	TeamId       string                            `json:"team_id" url:"team_id"`
-	Data         *ClientFacingOrder                `json:"data" url:"data"`
+	ClientFacingAssignedOrderChanged   *ClientFacingAssignedOrderChanged
+	ClientFacingUnassignedOrderChanged *ClientFacingUnassignedOrderChanged
 
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
+	typ string
 }
 
-func (c *ClientFacingOrderChanged) GetEventType() ClientFacingOrderChangedEventType {
-	if c == nil {
-		return ""
-	}
-	return c.EventType
-}
-
-func (c *ClientFacingOrderChanged) GetUserId() string {
-	if c == nil {
-		return ""
-	}
-	return c.UserId
-}
-
-func (c *ClientFacingOrderChanged) GetClientUserId() string {
-	if c == nil {
-		return ""
-	}
-	return c.ClientUserId
-}
-
-func (c *ClientFacingOrderChanged) GetTeamId() string {
-	if c == nil {
-		return ""
-	}
-	return c.TeamId
-}
-
-func (c *ClientFacingOrderChanged) GetData() *ClientFacingOrder {
+func (c *ClientFacingOrderChanged) GetClientFacingAssignedOrderChanged() *ClientFacingAssignedOrderChanged {
 	if c == nil {
 		return nil
 	}
-	return c.Data
+	return c.ClientFacingAssignedOrderChanged
 }
 
-func (c *ClientFacingOrderChanged) GetExtraProperties() map[string]interface{} {
+func (c *ClientFacingOrderChanged) GetClientFacingUnassignedOrderChanged() *ClientFacingUnassignedOrderChanged {
 	if c == nil {
 		return nil
 	}
-	return c.extraProperties
-}
-
-func (c *ClientFacingOrderChanged) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetEventType sets the EventType field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClientFacingOrderChanged) SetEventType(eventType ClientFacingOrderChangedEventType) {
-	c.EventType = eventType
-	c.require(clientFacingOrderChangedFieldEventType)
-}
-
-// SetUserId sets the UserId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClientFacingOrderChanged) SetUserId(userId string) {
-	c.UserId = userId
-	c.require(clientFacingOrderChangedFieldUserId)
-}
-
-// SetClientUserId sets the ClientUserId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClientFacingOrderChanged) SetClientUserId(clientUserId string) {
-	c.ClientUserId = clientUserId
-	c.require(clientFacingOrderChangedFieldClientUserId)
-}
-
-// SetTeamId sets the TeamId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClientFacingOrderChanged) SetTeamId(teamId string) {
-	c.TeamId = teamId
-	c.require(clientFacingOrderChangedFieldTeamId)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClientFacingOrderChanged) SetData(data *ClientFacingOrder) {
-	c.Data = data
-	c.require(clientFacingOrderChangedFieldData)
+	return c.ClientFacingUnassignedOrderChanged
 }
 
 func (c *ClientFacingOrderChanged) UnmarshalJSON(data []byte) error {
-	type unmarshaler ClientFacingOrderChanged
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
+	valueClientFacingAssignedOrderChanged := new(ClientFacingAssignedOrderChanged)
+	if err := json.Unmarshal(data, &valueClientFacingAssignedOrderChanged); err == nil {
+		c.typ = "ClientFacingAssignedOrderChanged"
+		c.ClientFacingAssignedOrderChanged = valueClientFacingAssignedOrderChanged
+		return nil
 	}
-	*c = ClientFacingOrderChanged(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
+	valueClientFacingUnassignedOrderChanged := new(ClientFacingUnassignedOrderChanged)
+	if err := json.Unmarshal(data, &valueClientFacingUnassignedOrderChanged); err == nil {
+		c.typ = "ClientFacingUnassignedOrderChanged"
+		c.ClientFacingUnassignedOrderChanged = valueClientFacingUnassignedOrderChanged
+		return nil
 	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, c)
 }
 
-func (c *ClientFacingOrderChanged) MarshalJSON() ([]byte, error) {
-	type embed ClientFacingOrderChanged
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
+func (c ClientFacingOrderChanged) MarshalJSON() ([]byte, error) {
+	if c.typ == "ClientFacingAssignedOrderChanged" || c.ClientFacingAssignedOrderChanged != nil {
+		return json.Marshal(c.ClientFacingAssignedOrderChanged)
 	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
+	if c.typ == "ClientFacingUnassignedOrderChanged" || c.ClientFacingUnassignedOrderChanged != nil {
+		return json.Marshal(c.ClientFacingUnassignedOrderChanged)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", c)
 }
 
-func (c *ClientFacingOrderChanged) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
+type ClientFacingOrderChangedVisitor interface {
+	VisitClientFacingAssignedOrderChanged(*ClientFacingAssignedOrderChanged) error
+	VisitClientFacingUnassignedOrderChanged(*ClientFacingUnassignedOrderChanged) error
 }
 
-type ClientFacingOrderChangedEventType string
-
-const (
-	ClientFacingOrderChangedEventTypeLabtestOrderCreated ClientFacingOrderChangedEventType = "labtest.order.created"
-	ClientFacingOrderChangedEventTypeLabtestOrderUpdated ClientFacingOrderChangedEventType = "labtest.order.updated"
-)
-
-func NewClientFacingOrderChangedEventTypeFromString(s string) (ClientFacingOrderChangedEventType, error) {
-	switch s {
-	case "labtest.order.created":
-		return ClientFacingOrderChangedEventTypeLabtestOrderCreated, nil
-	case "labtest.order.updated":
-		return ClientFacingOrderChangedEventTypeLabtestOrderUpdated, nil
+func (c *ClientFacingOrderChanged) Accept(visitor ClientFacingOrderChangedVisitor) error {
+	if c.typ == "ClientFacingAssignedOrderChanged" || c.ClientFacingAssignedOrderChanged != nil {
+		return visitor.VisitClientFacingAssignedOrderChanged(c.ClientFacingAssignedOrderChanged)
 	}
-	var t ClientFacingOrderChangedEventType
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (c ClientFacingOrderChangedEventType) Ptr() *ClientFacingOrderChangedEventType {
-	return &c
+	if c.typ == "ClientFacingUnassignedOrderChanged" || c.ClientFacingUnassignedOrderChanged != nil {
+		return visitor.VisitClientFacingUnassignedOrderChanged(c.ClientFacingUnassignedOrderChanged)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", c)
 }
 
 type ClientFacingOrderDetails struct {
@@ -18514,6 +25178,154 @@ func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullCompleted) String() str
 }
 
 var (
+	clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingPeakExpiratoryFlowRateHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.peak_expiratory_flow_rate.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.peak_expiratory_flow_rate.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.peak_expiratory_flow_rate.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingPhysicianFieldFirstName = big.NewInt(1 << 0)
 	clientFacingPhysicianFieldLastName  = big.NewInt(1 << 1)
 	clientFacingPhysicianFieldNpi       = big.NewInt(1 << 2)
@@ -18947,7 +25759,155 @@ func (c *ClientFacingProfileHistoricalPullCompleted) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// A vendor, a service, or a platform which Vital can connect with.
+var (
+	clientFacingProfileHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingProfileHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingProfileHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingProfileHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingProfileHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingProfileHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingProfileHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingProfileHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingProfileHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingProfileHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingProfileHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingProfileHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingProfileHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingProfileHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingProfileHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.profile.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.profile.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingProfileHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.profile.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingProfileHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// A vendor, a service, or a platform which Junction can connect with.
 var (
 	clientFacingProviderFieldName = big.NewInt(1 << 0)
 	clientFacingProviderFieldSlug = big.NewInt(1 << 1)
@@ -19906,6 +26866,154 @@ func (c *ClientFacingRespiratoryRateHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingRespiratoryRateHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingRespiratoryRateHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingRespiratoryRateHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingRespiratoryRateHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingRespiratoryRateHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingRespiratoryRateHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingRespiratoryRateHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingRespiratoryRateHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingRespiratoryRateHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingRespiratoryRateHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingRespiratoryRateHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.respiratory_rate.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.respiratory_rate.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingRespiratoryRateHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.respiratory_rate.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingRespiratoryRateHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingRespiratoryRateTimeseriesFieldId             = big.NewInt(1 << 0)
 	clientFacingRespiratoryRateTimeseriesFieldTimezoneOffset = big.NewInt(1 << 1)
 	clientFacingRespiratoryRateTimeseriesFieldType           = big.NewInt(1 << 2)
@@ -20093,7 +27201,7 @@ var (
 )
 
 type ClientFacingShallowWorkoutStream struct {
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+	// User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 	UserId     string  `json:"user_id" url:"user_id"`
 	WorkoutId  string  `json:"workout_id" url:"workout_id"`
 	ProviderId string  `json:"provider_id" url:"provider_id"`
@@ -20265,7 +27373,7 @@ var (
 )
 
 type ClientFacingShipment struct {
-	// The Vital Shipment ID
+	// The Junction Shipment ID
 	Id string `json:"id" url:"id"`
 	// Tracking number for delivery to customer
 	OutboundTrackingNumber *string `json:"outbound_tracking_number,omitempty" url:"outbound_tracking_number,omitempty"`
@@ -20279,7 +27387,7 @@ type ClientFacingShipment struct {
 	OutboundCourier *string `json:"outbound_courier,omitempty" url:"outbound_courier,omitempty"`
 	// Courier used for delivery to lab
 	InboundCourier *string `json:"inbound_courier,omitempty" url:"inbound_courier,omitempty"`
-	// Notes associated to the Vital shipment
+	// Notes associated to the Junction shipment
 	Notes *string `json:"notes,omitempty" url:"notes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -20776,6 +27884,154 @@ func (c *ClientFacingSleepApneaAlertHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingSleepApneaAlertHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingSleepApneaAlertHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingSleepApneaAlertHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingSleepApneaAlertHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingSleepApneaAlertHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingSleepApneaAlertHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingSleepApneaAlertHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingSleepApneaAlertHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingSleepApneaAlertHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingSleepApneaAlertHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingSleepApneaAlertHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.sleep_apnea_alert.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.sleep_apnea_alert.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingSleepApneaAlertHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.sleep_apnea_alert.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingSleepApneaAlertHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingSleepBreathingDisturbanceChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingSleepBreathingDisturbanceChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingSleepBreathingDisturbanceChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -21079,6 +28335,154 @@ func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullCompleted) MarshalJS
 }
 
 func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingSleepBreathingDisturbanceHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.sleep_breathing_disturbance.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.sleep_breathing_disturbance.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.sleep_breathing_disturbance.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -21582,6 +28986,154 @@ func (c *ClientFacingSleepCycleHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingSleepCycleHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingSleepCycleHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingSleepCycleHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingSleepCycleHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingSleepCycleHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingSleepCycleHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingSleepCycleHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingSleepCycleHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingSleepCycleHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingSleepCycleHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingSleepCycleHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.sleep_cycle.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.sleep_cycle.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingSleepCycleHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.sleep_cycle.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingSleepCycleHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingSleepHistoricalPullCompletedFieldUserId       = big.NewInt(1 << 0)
 	clientFacingSleepHistoricalPullCompletedFieldClientUserId = big.NewInt(1 << 1)
 	clientFacingSleepHistoricalPullCompletedFieldTeamId       = big.NewInt(1 << 2)
@@ -21729,6 +29281,154 @@ func (c *ClientFacingSleepHistoricalPullCompleted) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+var (
+	clientFacingSleepHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingSleepHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingSleepHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingSleepHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingSleepHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingSleepHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingSleepHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingSleepHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingSleepHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingSleepHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingSleepHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingSleepHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.sleep.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.sleep.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingSleepHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.sleep.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingSleepHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 // Source summarizes where a sample or a summary is sourced from.
 // At minimum, the source provider is always included.
 var (
@@ -21743,7 +29443,7 @@ var (
 type ClientFacingSource struct {
 	// Provider slug. e.g., `oura`, `fitbit`, `garmin`.
 	Provider string `json:"provider" url:"provider"`
-	// The type of the data source (app or device) by which the summary or the timeseries data were recorded. This defaults to `unknown` when Vital cannot extract or infer that information
+	// The type of the data source (app or device) by which the summary or the timeseries data were recorded. This defaults to `unknown` when Junction cannot extract or infer that information
 	Type *string `json:"type,omitempty" url:"type,omitempty"`
 	// The identifier of the app which recorded this summary. This is only applicable to multi-source providers like Apple Health and Android Health Connect.
 	AppId *string `json:"app_id,omitempty" url:"app_id,omitempty"`
@@ -22226,6 +29926,154 @@ func (c *ClientFacingStandDurationHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingStandDurationHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingStandDurationHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingStandDurationHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingStandDurationHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingStandDurationHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandDurationHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingStandDurationHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandDurationHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingStandDurationHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandDurationHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingStandDurationHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandDurationHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingStandDurationHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingStandDurationHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingStandDurationHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.stand_duration.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.stand_duration.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingStandDurationHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.stand_duration.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingStandDurationHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingStandHourChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingStandHourChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingStandHourChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -22529,6 +30377,154 @@ func (c *ClientFacingStandHourHistoricalPullCompleted) MarshalJSON() ([]byte, er
 }
 
 func (c *ClientFacingStandHourHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingStandHourHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingStandHourHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingStandHourHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingStandHourHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingStandHourHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandHourHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingStandHourHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandHourHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingStandHourHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandHourHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingStandHourHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStandHourHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingStandHourHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingStandHourHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingStandHourHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.stand_hour.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.stand_hour.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingStandHourHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.stand_hour.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingStandHourHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -22862,6 +30858,154 @@ func (c *ClientFacingStepsHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingStepsHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingStepsHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingStepsHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingStepsHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingStepsHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStepsHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingStepsHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStepsHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingStepsHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStepsHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingStepsHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStepsHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingStepsHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingStepsHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingStepsHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.steps.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.steps.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingStepsHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.steps.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingStepsHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingStressLevelChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingStressLevelChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingStressLevelChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -23180,6 +31324,154 @@ func (c *ClientFacingStressLevelHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingStressLevelHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingStressLevelHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingStressLevelHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingStressLevelHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingStressLevelHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStressLevelHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingStressLevelHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStressLevelHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingStressLevelHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStressLevelHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingStressLevelHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingStressLevelHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingStressLevelHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingStressLevelHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingStressLevelHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.stress_level.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.stress_level.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingStressLevelHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.stress_level.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingStressLevelHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingTestKitOrderDetailsFieldData = big.NewInt(1 << 0)
 )
 
@@ -23263,6 +31555,354 @@ func (c *ClientFacingTestKitOrderDetails) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+var (
+	clientFacingTestkitFulfillmentCancellationFailedEventFieldTeamId = big.NewInt(1 << 0)
+	clientFacingTestkitFulfillmentCancellationFailedEventFieldData   = big.NewInt(1 << 1)
+)
+
+type ClientFacingTestkitFulfillmentCancellationFailedEvent struct {
+	TeamId string                                `json:"team_id" url:"team_id"`
+	Data   *TestkitFulfillmentCancellationFailed `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) GetData() *TestkitFulfillmentCancellationFailed {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingTestkitFulfillmentCancellationFailedEventFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) SetData(data *TestkitFulfillmentCancellationFailed) {
+	c.Data = data
+	c.require(clientFacingTestkitFulfillmentCancellationFailedEventFieldData)
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingTestkitFulfillmentCancellationFailedEvent
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingTestkitFulfillmentCancellationFailedEvent(unmarshaler.embed)
+	if unmarshaler.EventType != "labtest.testkit_fulfillment.cancellation_failed" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "labtest.testkit_fulfillment.cancellation_failed", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingTestkitFulfillmentCancellationFailedEvent
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "labtest.testkit_fulfillment.cancellation_failed",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingTestkitFulfillmentCancellationFailedEvent) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingTestkitFulfillmentCreatedFieldTeamId = big.NewInt(1 << 0)
+	clientFacingTestkitFulfillmentCreatedFieldData   = big.NewInt(1 << 1)
+)
+
+type ClientFacingTestkitFulfillmentCreated struct {
+	TeamId string                          `json:"team_id" url:"team_id"`
+	Data   *ClientFacingTestkitFulfillment `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) GetData() *ClientFacingTestkitFulfillment {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingTestkitFulfillmentCreated) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingTestkitFulfillmentCreatedFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingTestkitFulfillmentCreated) SetData(data *ClientFacingTestkitFulfillment) {
+	c.Data = data
+	c.require(clientFacingTestkitFulfillmentCreatedFieldData)
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingTestkitFulfillmentCreated
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingTestkitFulfillmentCreated(unmarshaler.embed)
+	if unmarshaler.EventType != "labtest.testkit_fulfillment.created" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "labtest.testkit_fulfillment.created", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingTestkitFulfillmentCreated
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "labtest.testkit_fulfillment.created",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingTestkitFulfillmentCreated) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingTestkitFulfillmentUpdatedFieldTeamId = big.NewInt(1 << 0)
+	clientFacingTestkitFulfillmentUpdatedFieldData   = big.NewInt(1 << 1)
+)
+
+type ClientFacingTestkitFulfillmentUpdated struct {
+	TeamId string                          `json:"team_id" url:"team_id"`
+	Data   *ClientFacingTestkitFulfillment `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) GetData() *ClientFacingTestkitFulfillment {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingTestkitFulfillmentUpdated) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingTestkitFulfillmentUpdatedFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingTestkitFulfillmentUpdated) SetData(data *ClientFacingTestkitFulfillment) {
+	c.Data = data
+	c.require(clientFacingTestkitFulfillmentUpdatedFieldData)
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingTestkitFulfillmentUpdated
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingTestkitFulfillmentUpdated(unmarshaler.embed)
+	if unmarshaler.EventType != "labtest.testkit_fulfillment.updated" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "labtest.testkit_fulfillment.updated", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingTestkitFulfillmentUpdated
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "labtest.testkit_fulfillment.updated",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingTestkitFulfillmentUpdated) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 // Schema for a testkit order in the client facing API.
 //
 // To be used as part of a ClientFacingOrder.
@@ -23274,7 +31914,7 @@ var (
 )
 
 type ClientFacingTestkitOrder struct {
-	// The Vital TestKit Order ID
+	// The Junction TestKit Order ID
 	Id string `json:"id" url:"id"`
 	// Shipment object
 	Shipment  *ClientFacingShipment `json:"shipment,omitempty" url:"shipment,omitempty"`
@@ -23413,6 +32053,777 @@ func (c *ClientFacingTestkitOrder) String() string {
 }
 
 var (
+	clientFacingUnassignedOrderChangedFieldEventType = big.NewInt(1 << 0)
+	clientFacingUnassignedOrderChangedFieldTeamId    = big.NewInt(1 << 1)
+	clientFacingUnassignedOrderChangedFieldData      = big.NewInt(1 << 2)
+)
+
+type ClientFacingUnassignedOrderChanged struct {
+	EventType ClientFacingUnassignedOrderChangedEventType `json:"event_type" url:"event_type"`
+	TeamId    string                                      `json:"team_id" url:"team_id"`
+	Data      *ClientFacingUnassignedOrderChangedData     `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingUnassignedOrderChanged) GetEventType() ClientFacingUnassignedOrderChangedEventType {
+	if c == nil {
+		return ""
+	}
+	return c.EventType
+}
+
+func (c *ClientFacingUnassignedOrderChanged) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingUnassignedOrderChanged) GetData() *ClientFacingUnassignedOrderChangedData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingUnassignedOrderChanged) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingUnassignedOrderChanged) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetEventType sets the EventType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChanged) SetEventType(eventType ClientFacingUnassignedOrderChangedEventType) {
+	c.EventType = eventType
+	c.require(clientFacingUnassignedOrderChangedFieldEventType)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChanged) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingUnassignedOrderChangedFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChanged) SetData(data *ClientFacingUnassignedOrderChangedData) {
+	c.Data = data
+	c.require(clientFacingUnassignedOrderChangedFieldData)
+}
+
+func (c *ClientFacingUnassignedOrderChanged) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClientFacingUnassignedOrderChanged
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClientFacingUnassignedOrderChanged(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingUnassignedOrderChanged) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingUnassignedOrderChanged
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingUnassignedOrderChanged) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingUnassignedOrderChangedDataFieldUserId                       = big.NewInt(1 << 0)
+	clientFacingUnassignedOrderChangedDataFieldId                           = big.NewInt(1 << 1)
+	clientFacingUnassignedOrderChangedDataFieldTeamId                       = big.NewInt(1 << 2)
+	clientFacingUnassignedOrderChangedDataFieldLabAccountId                 = big.NewInt(1 << 3)
+	clientFacingUnassignedOrderChangedDataFieldPatientDetails               = big.NewInt(1 << 4)
+	clientFacingUnassignedOrderChangedDataFieldPatientAddress               = big.NewInt(1 << 5)
+	clientFacingUnassignedOrderChangedDataFieldLabTest                      = big.NewInt(1 << 6)
+	clientFacingUnassignedOrderChangedDataFieldDetails                      = big.NewInt(1 << 7)
+	clientFacingUnassignedOrderChangedDataFieldSampleId                     = big.NewInt(1 << 8)
+	clientFacingUnassignedOrderChangedDataFieldNotes                        = big.NewInt(1 << 9)
+	clientFacingUnassignedOrderChangedDataFieldClinicalNotes                = big.NewInt(1 << 10)
+	clientFacingUnassignedOrderChangedDataFieldPatientCommunicationOverride = big.NewInt(1 << 11)
+	clientFacingUnassignedOrderChangedDataFieldCreatedAt                    = big.NewInt(1 << 12)
+	clientFacingUnassignedOrderChangedDataFieldUpdatedAt                    = big.NewInt(1 << 13)
+	clientFacingUnassignedOrderChangedDataFieldEvents                       = big.NewInt(1 << 14)
+	clientFacingUnassignedOrderChangedDataFieldStatus                       = big.NewInt(1 << 15)
+	clientFacingUnassignedOrderChangedDataFieldLastEvent                    = big.NewInt(1 << 16)
+	clientFacingUnassignedOrderChangedDataFieldPhysician                    = big.NewInt(1 << 17)
+	clientFacingUnassignedOrderChangedDataFieldHealthInsuranceId            = big.NewInt(1 << 18)
+	clientFacingUnassignedOrderChangedDataFieldRequisitionFormUrl           = big.NewInt(1 << 19)
+	clientFacingUnassignedOrderChangedDataFieldPriority                     = big.NewInt(1 << 20)
+	clientFacingUnassignedOrderChangedDataFieldShippingDetails              = big.NewInt(1 << 21)
+	clientFacingUnassignedOrderChangedDataFieldActivateBy                   = big.NewInt(1 << 22)
+	clientFacingUnassignedOrderChangedDataFieldPassthrough                  = big.NewInt(1 << 23)
+	clientFacingUnassignedOrderChangedDataFieldBillingType                  = big.NewInt(1 << 24)
+	clientFacingUnassignedOrderChangedDataFieldIcdCodes                     = big.NewInt(1 << 25)
+	clientFacingUnassignedOrderChangedDataFieldHasAbn                       = big.NewInt(1 << 26)
+	clientFacingUnassignedOrderChangedDataFieldInterpretation               = big.NewInt(1 << 27)
+	clientFacingUnassignedOrderChangedDataFieldHasMissingResults            = big.NewInt(1 << 28)
+	clientFacingUnassignedOrderChangedDataFieldExpectedResultByDate         = big.NewInt(1 << 29)
+	clientFacingUnassignedOrderChangedDataFieldWorstCaseResultByDate        = big.NewInt(1 << 30)
+	clientFacingUnassignedOrderChangedDataFieldOrigin                       = big.NewInt(1 << 31)
+	clientFacingUnassignedOrderChangedDataFieldOrderTransaction             = big.NewInt(1 << 32)
+)
+
+type ClientFacingUnassignedOrderChangedData struct {
+	// Junction user ID. Null for orders awaiting user assignment.
+	UserId *string `json:"user_id,omitempty" url:"user_id,omitempty"`
+	// The Junction Order ID
+	Id string `json:"id" url:"id"`
+	// Your team id.
+	TeamId       string  `json:"team_id" url:"team_id"`
+	LabAccountId *string `json:"lab_account_id,omitempty" url:"lab_account_id,omitempty"`
+	// Patient Details
+	PatientDetails *ClientFacingPatientDetailsCompatible `json:"patient_details,omitempty" url:"patient_details,omitempty"`
+	// Patient Address
+	PatientAddress *PatientAddressCompatible `json:"patient_address,omitempty" url:"patient_address,omitempty"`
+	// The Junction Test associated with the order
+	LabTest *ClientFacingLabTest      `json:"lab_test" url:"lab_test"`
+	Details *ClientFacingOrderDetails `json:"details" url:"details"`
+	// Sample ID
+	SampleId *string `json:"sample_id,omitempty" url:"sample_id,omitempty"`
+	// Notes associated with the order
+	Notes         *string `json:"notes,omitempty" url:"notes,omitempty"`
+	ClinicalNotes *string `json:"clinical_notes,omitempty" url:"clinical_notes,omitempty"`
+	// Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+	PatientCommunicationOverride *PatientCommunicationOverride `json:"patient_communication_override,omitempty" url:"patient_communication_override,omitempty"`
+	// When your order was created
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+	// When your order was last updated.
+	UpdatedAt time.Time                 `json:"updated_at" url:"updated_at"`
+	Events    []*ClientFacingOrderEvent `json:"events" url:"events"`
+	// The top-level status of the latest event for this order. This field is deprecated. Please use `last_event` instead. ℹ️ This enum is non-exhaustive.
+	Status *OrderTopLevelStatus `json:"status,omitempty" url:"status,omitempty"`
+	// The latest event in the order's lifecycle.
+	LastEvent *ClientFacingOrderEvent `json:"last_event" url:"last_event"`
+	Physician *ClientFacingPhysician  `json:"physician,omitempty" url:"physician,omitempty"`
+	// Junction ID of the health insurance.
+	HealthInsuranceId *string `json:"health_insurance_id,omitempty" url:"health_insurance_id,omitempty"`
+	// DEPRECATED. Requistion form url.
+	RequisitionFormUrl *string `json:"requisition_form_url,omitempty" url:"requisition_form_url,omitempty"`
+	// Defines whether order is priority or not. For some labs, this refers to a STAT order.
+	Priority *bool `json:"priority,omitempty" url:"priority,omitempty"`
+	// Shipping Details. For unregistered testkit orders.
+	ShippingDetails *ShippingAddress `json:"shipping_details,omitempty" url:"shipping_details,omitempty"`
+	// Schedule an Order to be processed in a future date.
+	ActivateBy  *string `json:"activate_by,omitempty" url:"activate_by,omitempty"`
+	Passthrough *string `json:"passthrough,omitempty" url:"passthrough,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	BillingType *Billing `json:"billing_type,omitempty" url:"billing_type,omitempty"`
+	IcdCodes    []string `json:"icd_codes,omitempty" url:"icd_codes,omitempty"`
+	// Defines whether the order has an Advanced Beneficiary Notice (ABN) form or not.
+	HasAbn bool `json:"has_abn" url:"has_abn"`
+	// Interpretation of the order result. Can be one of (normal, abnormal, critical). ℹ️ This enum is non-exhaustive.
+	Interpretation *Interpretation `json:"interpretation,omitempty" url:"interpretation,omitempty"`
+	// Defines whether the order result has missing biomarkers.
+	HasMissingResults *bool `json:"has_missing_results,omitempty" url:"has_missing_results,omitempty"`
+	// The common-case date by which the order result is expected to be available.
+	ExpectedResultByDate *string `json:"expected_result_by_date,omitempty" url:"expected_result_by_date,omitempty"`
+	// The latest date by which the order result is expected to be available.
+	WorstCaseResultByDate *string `json:"worst_case_result_by_date,omitempty" url:"worst_case_result_by_date,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	Origin           *OrderOrigin                  `json:"origin,omitempty" url:"origin,omitempty"`
+	OrderTransaction *ClientFacingOrderTransaction `json:"order_transaction,omitempty" url:"order_transaction,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetUserId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetId() string {
+	if c == nil {
+		return ""
+	}
+	return c.Id
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetLabAccountId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LabAccountId
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetPatientDetails() *ClientFacingPatientDetailsCompatible {
+	if c == nil {
+		return nil
+	}
+	return c.PatientDetails
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetPatientAddress() *PatientAddressCompatible {
+	if c == nil {
+		return nil
+	}
+	return c.PatientAddress
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetLabTest() *ClientFacingLabTest {
+	if c == nil {
+		return nil
+	}
+	return c.LabTest
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetDetails() *ClientFacingOrderDetails {
+	if c == nil {
+		return nil
+	}
+	return c.Details
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetSampleId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SampleId
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetNotes() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Notes
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetClinicalNotes() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ClinicalNotes
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetPatientCommunicationOverride() *PatientCommunicationOverride {
+	if c == nil {
+		return nil
+	}
+	return c.PatientCommunicationOverride
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetCreatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.CreatedAt
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.UpdatedAt
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetEvents() []*ClientFacingOrderEvent {
+	if c == nil {
+		return nil
+	}
+	return c.Events
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetStatus() *OrderTopLevelStatus {
+	if c == nil {
+		return nil
+	}
+	return c.Status
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetLastEvent() *ClientFacingOrderEvent {
+	if c == nil {
+		return nil
+	}
+	return c.LastEvent
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetPhysician() *ClientFacingPhysician {
+	if c == nil {
+		return nil
+	}
+	return c.Physician
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetHealthInsuranceId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.HealthInsuranceId
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetRequisitionFormUrl() *string {
+	if c == nil {
+		return nil
+	}
+	return c.RequisitionFormUrl
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetPriority() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Priority
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetShippingDetails() *ShippingAddress {
+	if c == nil {
+		return nil
+	}
+	return c.ShippingDetails
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetActivateBy() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ActivateBy
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetPassthrough() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Passthrough
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetBillingType() *Billing {
+	if c == nil {
+		return nil
+	}
+	return c.BillingType
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetIcdCodes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.IcdCodes
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetHasAbn() bool {
+	if c == nil {
+		return false
+	}
+	return c.HasAbn
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetInterpretation() *Interpretation {
+	if c == nil {
+		return nil
+	}
+	return c.Interpretation
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetHasMissingResults() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.HasMissingResults
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetExpectedResultByDate() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ExpectedResultByDate
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetWorstCaseResultByDate() *string {
+	if c == nil {
+		return nil
+	}
+	return c.WorstCaseResultByDate
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetOrigin() *OrderOrigin {
+	if c == nil {
+		return nil
+	}
+	return c.Origin
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetOrderTransaction() *ClientFacingOrderTransaction {
+	if c == nil {
+		return nil
+	}
+	return c.OrderTransaction
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetUserId(userId *string) {
+	c.UserId = userId
+	c.require(clientFacingUnassignedOrderChangedDataFieldUserId)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetId(id string) {
+	c.Id = id
+	c.require(clientFacingUnassignedOrderChangedDataFieldId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingUnassignedOrderChangedDataFieldTeamId)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetLabAccountId(labAccountId *string) {
+	c.LabAccountId = labAccountId
+	c.require(clientFacingUnassignedOrderChangedDataFieldLabAccountId)
+}
+
+// SetPatientDetails sets the PatientDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetPatientDetails(patientDetails *ClientFacingPatientDetailsCompatible) {
+	c.PatientDetails = patientDetails
+	c.require(clientFacingUnassignedOrderChangedDataFieldPatientDetails)
+}
+
+// SetPatientAddress sets the PatientAddress field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetPatientAddress(patientAddress *PatientAddressCompatible) {
+	c.PatientAddress = patientAddress
+	c.require(clientFacingUnassignedOrderChangedDataFieldPatientAddress)
+}
+
+// SetLabTest sets the LabTest field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetLabTest(labTest *ClientFacingLabTest) {
+	c.LabTest = labTest
+	c.require(clientFacingUnassignedOrderChangedDataFieldLabTest)
+}
+
+// SetDetails sets the Details field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetDetails(details *ClientFacingOrderDetails) {
+	c.Details = details
+	c.require(clientFacingUnassignedOrderChangedDataFieldDetails)
+}
+
+// SetSampleId sets the SampleId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetSampleId(sampleId *string) {
+	c.SampleId = sampleId
+	c.require(clientFacingUnassignedOrderChangedDataFieldSampleId)
+}
+
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetNotes(notes *string) {
+	c.Notes = notes
+	c.require(clientFacingUnassignedOrderChangedDataFieldNotes)
+}
+
+// SetClinicalNotes sets the ClinicalNotes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetClinicalNotes(clinicalNotes *string) {
+	c.ClinicalNotes = clinicalNotes
+	c.require(clientFacingUnassignedOrderChangedDataFieldClinicalNotes)
+}
+
+// SetPatientCommunicationOverride sets the PatientCommunicationOverride field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetPatientCommunicationOverride(patientCommunicationOverride *PatientCommunicationOverride) {
+	c.PatientCommunicationOverride = patientCommunicationOverride
+	c.require(clientFacingUnassignedOrderChangedDataFieldPatientCommunicationOverride)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetCreatedAt(createdAt time.Time) {
+	c.CreatedAt = createdAt
+	c.require(clientFacingUnassignedOrderChangedDataFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetUpdatedAt(updatedAt time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(clientFacingUnassignedOrderChangedDataFieldUpdatedAt)
+}
+
+// SetEvents sets the Events field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetEvents(events []*ClientFacingOrderEvent) {
+	c.Events = events
+	c.require(clientFacingUnassignedOrderChangedDataFieldEvents)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetStatus(status *OrderTopLevelStatus) {
+	c.Status = status
+	c.require(clientFacingUnassignedOrderChangedDataFieldStatus)
+}
+
+// SetLastEvent sets the LastEvent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetLastEvent(lastEvent *ClientFacingOrderEvent) {
+	c.LastEvent = lastEvent
+	c.require(clientFacingUnassignedOrderChangedDataFieldLastEvent)
+}
+
+// SetPhysician sets the Physician field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetPhysician(physician *ClientFacingPhysician) {
+	c.Physician = physician
+	c.require(clientFacingUnassignedOrderChangedDataFieldPhysician)
+}
+
+// SetHealthInsuranceId sets the HealthInsuranceId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetHealthInsuranceId(healthInsuranceId *string) {
+	c.HealthInsuranceId = healthInsuranceId
+	c.require(clientFacingUnassignedOrderChangedDataFieldHealthInsuranceId)
+}
+
+// SetRequisitionFormUrl sets the RequisitionFormUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetRequisitionFormUrl(requisitionFormUrl *string) {
+	c.RequisitionFormUrl = requisitionFormUrl
+	c.require(clientFacingUnassignedOrderChangedDataFieldRequisitionFormUrl)
+}
+
+// SetPriority sets the Priority field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetPriority(priority *bool) {
+	c.Priority = priority
+	c.require(clientFacingUnassignedOrderChangedDataFieldPriority)
+}
+
+// SetShippingDetails sets the ShippingDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetShippingDetails(shippingDetails *ShippingAddress) {
+	c.ShippingDetails = shippingDetails
+	c.require(clientFacingUnassignedOrderChangedDataFieldShippingDetails)
+}
+
+// SetActivateBy sets the ActivateBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetActivateBy(activateBy *string) {
+	c.ActivateBy = activateBy
+	c.require(clientFacingUnassignedOrderChangedDataFieldActivateBy)
+}
+
+// SetPassthrough sets the Passthrough field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetPassthrough(passthrough *string) {
+	c.Passthrough = passthrough
+	c.require(clientFacingUnassignedOrderChangedDataFieldPassthrough)
+}
+
+// SetBillingType sets the BillingType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetBillingType(billingType *Billing) {
+	c.BillingType = billingType
+	c.require(clientFacingUnassignedOrderChangedDataFieldBillingType)
+}
+
+// SetIcdCodes sets the IcdCodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetIcdCodes(icdCodes []string) {
+	c.IcdCodes = icdCodes
+	c.require(clientFacingUnassignedOrderChangedDataFieldIcdCodes)
+}
+
+// SetHasAbn sets the HasAbn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetHasAbn(hasAbn bool) {
+	c.HasAbn = hasAbn
+	c.require(clientFacingUnassignedOrderChangedDataFieldHasAbn)
+}
+
+// SetInterpretation sets the Interpretation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetInterpretation(interpretation *Interpretation) {
+	c.Interpretation = interpretation
+	c.require(clientFacingUnassignedOrderChangedDataFieldInterpretation)
+}
+
+// SetHasMissingResults sets the HasMissingResults field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetHasMissingResults(hasMissingResults *bool) {
+	c.HasMissingResults = hasMissingResults
+	c.require(clientFacingUnassignedOrderChangedDataFieldHasMissingResults)
+}
+
+// SetExpectedResultByDate sets the ExpectedResultByDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetExpectedResultByDate(expectedResultByDate *string) {
+	c.ExpectedResultByDate = expectedResultByDate
+	c.require(clientFacingUnassignedOrderChangedDataFieldExpectedResultByDate)
+}
+
+// SetWorstCaseResultByDate sets the WorstCaseResultByDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetWorstCaseResultByDate(worstCaseResultByDate *string) {
+	c.WorstCaseResultByDate = worstCaseResultByDate
+	c.require(clientFacingUnassignedOrderChangedDataFieldWorstCaseResultByDate)
+}
+
+// SetOrigin sets the Origin field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetOrigin(origin *OrderOrigin) {
+	c.Origin = origin
+	c.require(clientFacingUnassignedOrderChangedDataFieldOrigin)
+}
+
+// SetOrderTransaction sets the OrderTransaction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUnassignedOrderChangedData) SetOrderTransaction(orderTransaction *ClientFacingOrderTransaction) {
+	c.OrderTransaction = orderTransaction
+	c.require(clientFacingUnassignedOrderChangedDataFieldOrderTransaction)
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingUnassignedOrderChangedData
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingUnassignedOrderChangedData(unmarshaler.embed)
+	c.CreatedAt = unmarshaler.CreatedAt.Time()
+	c.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingUnassignedOrderChangedData
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed:     embed(*c),
+		CreatedAt: internal.NewDateTime(c.CreatedAt),
+		UpdatedAt: internal.NewDateTime(c.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingUnassignedOrderChangedData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ClientFacingUnassignedOrderChangedEventType string
+
+const (
+	ClientFacingUnassignedOrderChangedEventTypeLabtestOrderCreated ClientFacingUnassignedOrderChangedEventType = "labtest.order.created"
+	ClientFacingUnassignedOrderChangedEventTypeLabtestOrderUpdated ClientFacingUnassignedOrderChangedEventType = "labtest.order.updated"
+)
+
+func NewClientFacingUnassignedOrderChangedEventTypeFromString(s string) (ClientFacingUnassignedOrderChangedEventType, error) {
+	switch s {
+	case "labtest.order.created":
+		return ClientFacingUnassignedOrderChangedEventTypeLabtestOrderCreated, nil
+	case "labtest.order.updated":
+		return ClientFacingUnassignedOrderChangedEventTypeLabtestOrderUpdated, nil
+	}
+	var t ClientFacingUnassignedOrderChangedEventType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClientFacingUnassignedOrderChangedEventType) Ptr() *ClientFacingUnassignedOrderChangedEventType {
+	return &c
+}
+
+var (
 	clientFacingUserFieldUserId            = big.NewInt(1 << 0)
 	clientFacingUserFieldTeamId            = big.NewInt(1 << 1)
 	clientFacingUserFieldClientUserId      = big.NewInt(1 << 2)
@@ -23422,10 +32833,11 @@ var (
 	clientFacingUserFieldFallbackBirthDate = big.NewInt(1 << 6)
 	clientFacingUserFieldIngestionStart    = big.NewInt(1 << 7)
 	clientFacingUserFieldIngestionEnd      = big.NewInt(1 << 8)
+	clientFacingUserFieldPreferredLanguage = big.NewInt(1 << 9)
 )
 
 type ClientFacingUser struct {
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+	// User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 	UserId string `json:"user_id" url:"user_id"`
 	// Your team id.
 	TeamId string `json:"team_id" url:"team_id"`
@@ -23440,10 +32852,12 @@ type ClientFacingUser struct {
 	FallbackTimeZone *FallbackTimeZone `json:"fallback_time_zone,omitempty" url:"fallback_time_zone,omitempty"`
 	// Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 	FallbackBirthDate *FallbackBirthDate `json:"fallback_birth_date,omitempty" url:"fallback_birth_date,omitempty"`
-	// Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+	// Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 	IngestionStart *string `json:"ingestion_start,omitempty" url:"ingestion_start,omitempty"`
-	// Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+	// Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 	IngestionEnd *string `json:"ingestion_end,omitempty" url:"ingestion_end,omitempty"`
+	// Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
+	PreferredLanguage *PreferredLanguage `json:"preferred_language,omitempty" url:"preferred_language,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -23513,6 +32927,13 @@ func (c *ClientFacingUser) GetIngestionEnd() *string {
 		return nil
 	}
 	return c.IngestionEnd
+}
+
+func (c *ClientFacingUser) GetPreferredLanguage() *PreferredLanguage {
+	if c == nil {
+		return nil
+	}
+	return c.PreferredLanguage
 }
 
 func (c *ClientFacingUser) GetExtraProperties() map[string]interface{} {
@@ -23590,6 +33011,13 @@ func (c *ClientFacingUser) SetIngestionStart(ingestionStart *string) {
 func (c *ClientFacingUser) SetIngestionEnd(ingestionEnd *string) {
 	c.IngestionEnd = ingestionEnd
 	c.require(clientFacingUserFieldIngestionEnd)
+}
+
+// SetPreferredLanguage sets the PreferredLanguage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUser) SetPreferredLanguage(preferredLanguage *PreferredLanguage) {
+	c.PreferredLanguage = preferredLanguage
+	c.require(clientFacingUserFieldPreferredLanguage)
 }
 
 func (c *ClientFacingUser) UnmarshalJSON(data []byte) error {
@@ -23961,6 +33389,154 @@ func (c *ClientFacingUvExposureHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingUvExposureHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingUvExposureHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingUvExposureHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingUvExposureHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingUvExposureHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUvExposureHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingUvExposureHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUvExposureHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingUvExposureHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUvExposureHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingUvExposureHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingUvExposureHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingUvExposureHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingUvExposureHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingUvExposureHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.uv_exposure.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.uv_exposure.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingUvExposureHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.uv_exposure.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingUvExposureHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingVo2MaxChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingVo2MaxChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingVo2MaxChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -24264,6 +33840,154 @@ func (c *ClientFacingVo2MaxHistoricalPullCompleted) MarshalJSON() ([]byte, error
 }
 
 func (c *ClientFacingVo2MaxHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingVo2MaxHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingVo2MaxHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingVo2MaxHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingVo2MaxHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingVo2MaxHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingVo2MaxHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingVo2MaxHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingVo2MaxHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingVo2MaxHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingVo2MaxHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingVo2MaxHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.vo2_max.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.vo2_max.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingVo2MaxHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.vo2_max.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingVo2MaxHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -24597,6 +34321,154 @@ func (c *ClientFacingWaistCircumferenceHistoricalPullCompleted) String() string 
 }
 
 var (
+	clientFacingWaistCircumferenceHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWaistCircumferenceHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWaistCircumferenceHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWaistCircumferenceHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWaistCircumferenceHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWaistCircumferenceHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWaistCircumferenceHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWaistCircumferenceHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWaistCircumferenceHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWaistCircumferenceHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWaistCircumferenceHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.waist_circumference.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.waist_circumference.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWaistCircumferenceHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.waist_circumference.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWaistCircumferenceHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingWalkInOrderDetailsFieldData = big.NewInt(1 << 0)
 )
 
@@ -24691,7 +34563,7 @@ var (
 )
 
 type ClientFacingWalkInTestOrder struct {
-	// The Vital walk-in test Order ID
+	// The Junction walk-in test Order ID
 	Id            string    `json:"id" url:"id"`
 	CreatedAt     time.Time `json:"created_at" url:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at" url:"updated_at"`
@@ -25147,6 +35019,154 @@ func (c *ClientFacingWaterHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingWaterHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWaterHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWaterHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWaterHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWaterHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaterHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWaterHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaterHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWaterHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaterHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWaterHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWaterHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWaterHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWaterHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWaterHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.water.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.water.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWaterHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.water.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWaterHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingWeightChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingWeightChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingWeightChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -25450,6 +35470,154 @@ func (c *ClientFacingWeightHistoricalPullCompleted) MarshalJSON() ([]byte, error
 }
 
 func (c *ClientFacingWeightHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingWeightHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWeightHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWeightHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWeightHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWeightHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWeightHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWeightHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWeightHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWeightHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWeightHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWeightHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWeightHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWeightHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWeightHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWeightHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.weight.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.weight.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWeightHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.weight.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWeightHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -25783,6 +35951,154 @@ func (c *ClientFacingWheelchairPushHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingWheelchairPushHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWheelchairPushHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWheelchairPushHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWheelchairPushHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWheelchairPushHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWheelchairPushHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWheelchairPushHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWheelchairPushHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWheelchairPushHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWheelchairPushHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWheelchairPushHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.wheelchair_push.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.wheelchair_push.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWheelchairPushHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.wheelchair_push.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWheelchairPushHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingWorkoutDistanceChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingWorkoutDistanceChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingWorkoutDistanceChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -26086,6 +36402,154 @@ func (c *ClientFacingWorkoutDistanceHistoricalPullCompleted) MarshalJSON() ([]by
 }
 
 func (c *ClientFacingWorkoutDistanceHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingWorkoutDistanceHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWorkoutDistanceHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWorkoutDistanceHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWorkoutDistanceHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWorkoutDistanceHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWorkoutDistanceHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWorkoutDistanceHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWorkoutDistanceHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWorkoutDistanceHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWorkoutDistanceHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWorkoutDistanceHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.workout_distance.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.workout_distance.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWorkoutDistanceHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.workout_distance.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWorkoutDistanceHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -26419,6 +36883,154 @@ func (c *ClientFacingWorkoutDurationHistoricalPullCompleted) String() string {
 }
 
 var (
+	clientFacingWorkoutDurationHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWorkoutDurationHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWorkoutDurationHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWorkoutDurationHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWorkoutDurationHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWorkoutDurationHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWorkoutDurationHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWorkoutDurationHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWorkoutDurationHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWorkoutDurationHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWorkoutDurationHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.workout_duration.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.workout_duration.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWorkoutDurationHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.workout_duration.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWorkoutDurationHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingWorkoutStreamChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingWorkoutStreamChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingWorkoutStreamChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -26722,6 +37334,154 @@ func (c *ClientFacingWorkoutStreamHistoricalPullCompleted) MarshalJSON() ([]byte
 }
 
 func (c *ClientFacingWorkoutStreamHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingWorkoutStreamHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWorkoutStreamHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWorkoutStreamHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWorkoutStreamHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWorkoutStreamHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWorkoutStreamHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWorkoutStreamHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWorkoutStreamHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWorkoutStreamHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWorkoutStreamHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWorkoutStreamHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.workout_stream.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.workout_stream.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWorkoutStreamHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.workout_stream.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWorkoutStreamHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -27055,6 +37815,154 @@ func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullCompleted) String() stri
 }
 
 var (
+	clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWorkoutSwimmingStrokeHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.workout_swimming_stroke.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.workout_swimming_stroke.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.workout_swimming_stroke.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	clientFacingWorkoutsChangedFieldEventType    = big.NewInt(1 << 0)
 	clientFacingWorkoutsChangedFieldUserId       = big.NewInt(1 << 1)
 	clientFacingWorkoutsChangedFieldClientUserId = big.NewInt(1 << 2)
@@ -27358,6 +38266,154 @@ func (c *ClientFacingWorkoutsHistoricalPullCompleted) MarshalJSON() ([]byte, err
 }
 
 func (c *ClientFacingWorkoutsHistoricalPullCompleted) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clientFacingWorkoutsHistoricalPullInProgressFieldUserId       = big.NewInt(1 << 0)
+	clientFacingWorkoutsHistoricalPullInProgressFieldClientUserId = big.NewInt(1 << 1)
+	clientFacingWorkoutsHistoricalPullInProgressFieldTeamId       = big.NewInt(1 << 2)
+	clientFacingWorkoutsHistoricalPullInProgressFieldData         = big.NewInt(1 << 3)
+)
+
+type ClientFacingWorkoutsHistoricalPullInProgress struct {
+	UserId       string                    `json:"user_id" url:"user_id"`
+	ClientUserId string                    `json:"client_user_id" url:"client_user_id"`
+	TeamId       string                    `json:"team_id" url:"team_id"`
+	Data         *HistoricalPullInProgress `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	eventType      string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) GetUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.UserId
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) GetClientUserId() string {
+	if c == nil {
+		return ""
+	}
+	return c.ClientUserId
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) GetTeamId() string {
+	if c == nil {
+		return ""
+	}
+	return c.TeamId
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) GetData() *HistoricalPullInProgress {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) EventType() string {
+	return c.eventType
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) SetUserId(userId string) {
+	c.UserId = userId
+	c.require(clientFacingWorkoutsHistoricalPullInProgressFieldUserId)
+}
+
+// SetClientUserId sets the ClientUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) SetClientUserId(clientUserId string) {
+	c.ClientUserId = clientUserId
+	c.require(clientFacingWorkoutsHistoricalPullInProgressFieldClientUserId)
+}
+
+// SetTeamId sets the TeamId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) SetTeamId(teamId string) {
+	c.TeamId = teamId
+	c.require(clientFacingWorkoutsHistoricalPullInProgressFieldTeamId)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) SetData(data *HistoricalPullInProgress) {
+	c.Data = data
+	c.require(clientFacingWorkoutsHistoricalPullInProgressFieldData)
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type embed ClientFacingWorkoutsHistoricalPullInProgress
+	var unmarshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ClientFacingWorkoutsHistoricalPullInProgress(unmarshaler.embed)
+	if unmarshaler.EventType != "historical.data.workouts.in_progress" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", c, "historical.data.workouts.in_progress", unmarshaler.EventType)
+	}
+	c.eventType = unmarshaler.EventType
+	extraProperties, err := internal.ExtractExtraProperties(data, *c, "event_type")
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed ClientFacingWorkoutsHistoricalPullInProgress
+	var marshaler = struct {
+		embed
+		EventType string `json:"event_type"`
+	}{
+		embed:     embed(*c),
+		EventType: "historical.data.workouts.in_progress",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClientFacingWorkoutsHistoricalPullInProgress) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -28131,6 +39187,246 @@ func (c *ContinuousQueryResultTableChanges) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// Signed link returned by every public `create_{file_purpose}_url` endpoint.
+var (
+	createFileUrlResponseFieldFileUrl   = big.NewInt(1 << 0)
+	createFileUrlResponseFieldExpiresAt = big.NewInt(1 << 1)
+)
+
+type CreateFileUrlResponse struct {
+	// Signed download URL for the file. It needs no API credentials.
+	FileUrl string `json:"file_url" url:"file_url"`
+	// When `file_url` stops working. Request a new URL after this time.
+	ExpiresAt time.Time `json:"expires_at" url:"expires_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateFileUrlResponse) GetFileUrl() string {
+	if c == nil {
+		return ""
+	}
+	return c.FileUrl
+}
+
+func (c *CreateFileUrlResponse) GetExpiresAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.ExpiresAt
+}
+
+func (c *CreateFileUrlResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateFileUrlResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetFileUrl sets the FileUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFileUrlResponse) SetFileUrl(fileUrl string) {
+	c.FileUrl = fileUrl
+	c.require(createFileUrlResponseFieldFileUrl)
+}
+
+// SetExpiresAt sets the ExpiresAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFileUrlResponse) SetExpiresAt(expiresAt time.Time) {
+	c.ExpiresAt = expiresAt
+	c.require(createFileUrlResponseFieldExpiresAt)
+}
+
+func (c *CreateFileUrlResponse) UnmarshalJSON(data []byte) error {
+	type embed CreateFileUrlResponse
+	var unmarshaler = struct {
+		embed
+		ExpiresAt *internal.DateTime `json:"expires_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CreateFileUrlResponse(unmarshaler.embed)
+	c.ExpiresAt = unmarshaler.ExpiresAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateFileUrlResponse) MarshalJSON() ([]byte, error) {
+	type embed CreateFileUrlResponse
+	var marshaler = struct {
+		embed
+		ExpiresAt *internal.DateTime `json:"expires_at"`
+	}{
+		embed:     embed(*c),
+		ExpiresAt: internal.NewDateTime(c.ExpiresAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateFileUrlResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	createTestkitFulfillmentErrorResponseFieldDetail    = big.NewInt(1 << 0)
+	createTestkitFulfillmentErrorResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type CreateTestkitFulfillmentErrorResponse struct {
+	Detail string `json:"detail" url:"detail"`
+	// ℹ️ This enum is non-exhaustive.
+	ErrorType *CreateTestkitFulfillmentErrorResponseErrorType `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) GetDetail() string {
+	if c == nil {
+		return ""
+	}
+	return c.Detail
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) GetErrorType() *CreateTestkitFulfillmentErrorResponseErrorType {
+	if c == nil {
+		return nil
+	}
+	return c.ErrorType
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateTestkitFulfillmentErrorResponse) SetDetail(detail string) {
+	c.Detail = detail
+	c.require(createTestkitFulfillmentErrorResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateTestkitFulfillmentErrorResponse) SetErrorType(errorType *CreateTestkitFulfillmentErrorResponseErrorType) {
+	c.ErrorType = errorType
+	c.require(createTestkitFulfillmentErrorResponseFieldErrorType)
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateTestkitFulfillmentErrorResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateTestkitFulfillmentErrorResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) MarshalJSON() ([]byte, error) {
+	type embed CreateTestkitFulfillmentErrorResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateTestkitFulfillmentErrorResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CreateTestkitFulfillmentErrorResponseErrorType string
+
+const (
+	CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationInvalid     CreateTestkitFulfillmentErrorResponseErrorType = "order_creation_invalid"
+	CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationNotFound    CreateTestkitFulfillmentErrorResponseErrorType = "order_creation_not_found"
+	CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationConflicted  CreateTestkitFulfillmentErrorResponseErrorType = "order_creation_conflicted"
+	CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationUnavailable CreateTestkitFulfillmentErrorResponseErrorType = "order_creation_unavailable"
+)
+
+func NewCreateTestkitFulfillmentErrorResponseErrorTypeFromString(s string) (CreateTestkitFulfillmentErrorResponseErrorType, error) {
+	switch s {
+	case "order_creation_invalid":
+		return CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationInvalid, nil
+	case "order_creation_not_found":
+		return CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationNotFound, nil
+	case "order_creation_conflicted":
+		return CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationConflicted, nil
+	case "order_creation_unavailable":
+		return CreateTestkitFulfillmentErrorResponseErrorTypeOrderCreationUnavailable, nil
+	}
+	var t CreateTestkitFulfillmentErrorResponseErrorType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreateTestkitFulfillmentErrorResponseErrorType) Ptr() *CreateTestkitFulfillmentErrorResponseErrorType {
+	return &c
+}
+
 // ℹ️ This enum is non-exhaustive.
 type Ethnicity string
 
@@ -28528,13 +39824,15 @@ func (g GenderIdentity) Ptr() *GenderIdentity {
 }
 
 var (
-	getOrderCommunicationSettingsResponseFieldOrderId    = big.NewInt(1 << 0)
-	getOrderCommunicationSettingsResponseFieldSmsEnabled = big.NewInt(1 << 1)
+	getOrderCommunicationSettingsResponseFieldOrderId             = big.NewInt(1 << 0)
+	getOrderCommunicationSettingsResponseFieldSmsEnabled          = big.NewInt(1 << 1)
+	getOrderCommunicationSettingsResponseFieldSmsRemindersEnabled = big.NewInt(1 << 2)
 )
 
 type GetOrderCommunicationSettingsResponse struct {
-	OrderId    string `json:"order_id" url:"order_id"`
-	SmsEnabled bool   `json:"sms_enabled" url:"sms_enabled"`
+	OrderId             string `json:"order_id" url:"order_id"`
+	SmsEnabled          bool   `json:"sms_enabled" url:"sms_enabled"`
+	SmsRemindersEnabled bool   `json:"sms_reminders_enabled" url:"sms_reminders_enabled"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -28555,6 +39853,13 @@ func (g *GetOrderCommunicationSettingsResponse) GetSmsEnabled() bool {
 		return false
 	}
 	return g.SmsEnabled
+}
+
+func (g *GetOrderCommunicationSettingsResponse) GetSmsRemindersEnabled() bool {
+	if g == nil {
+		return false
+	}
+	return g.SmsRemindersEnabled
 }
 
 func (g *GetOrderCommunicationSettingsResponse) GetExtraProperties() map[string]interface{} {
@@ -28583,6 +39888,13 @@ func (g *GetOrderCommunicationSettingsResponse) SetOrderId(orderId string) {
 func (g *GetOrderCommunicationSettingsResponse) SetSmsEnabled(smsEnabled bool) {
 	g.SmsEnabled = smsEnabled
 	g.require(getOrderCommunicationSettingsResponseFieldSmsEnabled)
+}
+
+// SetSmsRemindersEnabled sets the SmsRemindersEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrderCommunicationSettingsResponse) SetSmsRemindersEnabled(smsRemindersEnabled bool) {
+	g.SmsRemindersEnabled = smsRemindersEnabled
+	g.require(getOrderCommunicationSettingsResponseFieldSmsRemindersEnabled)
 }
 
 func (g *GetOrderCommunicationSettingsResponse) UnmarshalJSON(data []byte) error {
@@ -28626,6 +39938,8 @@ func (g *GetOrderCommunicationSettingsResponse) String() string {
 	}
 	return fmt.Sprintf("%#v", g)
 }
+
+type GetUnmatchedResultResponse = *UnmatchedResult
 
 var (
 	guarantorDetailsFieldFirstName       = big.NewInt(1 << 0)
@@ -29364,6 +40678,186 @@ func (h *HistoricalPullCompleted) MarshalJSON() ([]byte, error) {
 }
 
 func (h *HistoricalPullCompleted) String() string {
+	if h == nil {
+		return "<nil>"
+	}
+	if len(h.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(h.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(h); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", h)
+}
+
+var (
+	historicalPullInProgressFieldUserId                  = big.NewInt(1 << 0)
+	historicalPullInProgressFieldProvider                = big.NewInt(1 << 1)
+	historicalPullInProgressFieldHistoricalPullId        = big.NewInt(1 << 2)
+	historicalPullInProgressFieldCompletedChunkStartDate = big.NewInt(1 << 3)
+	historicalPullInProgressFieldCompletedChunkEndDate   = big.NewInt(1 << 4)
+	historicalPullInProgressFieldHistoryStartDate        = big.NewInt(1 << 5)
+	historicalPullInProgressFieldHistoryEndDate          = big.NewInt(1 << 6)
+)
+
+type HistoricalPullInProgress struct {
+	UserId                  string `json:"user_id" url:"user_id"`
+	Provider                string `json:"provider" url:"provider"`
+	HistoricalPullId        string `json:"historical_pull_id" url:"historical_pull_id"`
+	CompletedChunkStartDate string `json:"completed_chunk_start_date" url:"completed_chunk_start_date"`
+	CompletedChunkEndDate   string `json:"completed_chunk_end_date" url:"completed_chunk_end_date"`
+	HistoryStartDate        string `json:"history_start_date" url:"history_start_date"`
+	HistoryEndDate          string `json:"history_end_date" url:"history_end_date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (h *HistoricalPullInProgress) GetUserId() string {
+	if h == nil {
+		return ""
+	}
+	return h.UserId
+}
+
+func (h *HistoricalPullInProgress) GetProvider() string {
+	if h == nil {
+		return ""
+	}
+	return h.Provider
+}
+
+func (h *HistoricalPullInProgress) GetHistoricalPullId() string {
+	if h == nil {
+		return ""
+	}
+	return h.HistoricalPullId
+}
+
+func (h *HistoricalPullInProgress) GetCompletedChunkStartDate() string {
+	if h == nil {
+		return ""
+	}
+	return h.CompletedChunkStartDate
+}
+
+func (h *HistoricalPullInProgress) GetCompletedChunkEndDate() string {
+	if h == nil {
+		return ""
+	}
+	return h.CompletedChunkEndDate
+}
+
+func (h *HistoricalPullInProgress) GetHistoryStartDate() string {
+	if h == nil {
+		return ""
+	}
+	return h.HistoryStartDate
+}
+
+func (h *HistoricalPullInProgress) GetHistoryEndDate() string {
+	if h == nil {
+		return ""
+	}
+	return h.HistoryEndDate
+}
+
+func (h *HistoricalPullInProgress) GetExtraProperties() map[string]interface{} {
+	if h == nil {
+		return nil
+	}
+	return h.extraProperties
+}
+
+func (h *HistoricalPullInProgress) require(field *big.Int) {
+	if h.explicitFields == nil {
+		h.explicitFields = big.NewInt(0)
+	}
+	h.explicitFields.Or(h.explicitFields, field)
+}
+
+// SetUserId sets the UserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetUserId(userId string) {
+	h.UserId = userId
+	h.require(historicalPullInProgressFieldUserId)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetProvider(provider string) {
+	h.Provider = provider
+	h.require(historicalPullInProgressFieldProvider)
+}
+
+// SetHistoricalPullId sets the HistoricalPullId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetHistoricalPullId(historicalPullId string) {
+	h.HistoricalPullId = historicalPullId
+	h.require(historicalPullInProgressFieldHistoricalPullId)
+}
+
+// SetCompletedChunkStartDate sets the CompletedChunkStartDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetCompletedChunkStartDate(completedChunkStartDate string) {
+	h.CompletedChunkStartDate = completedChunkStartDate
+	h.require(historicalPullInProgressFieldCompletedChunkStartDate)
+}
+
+// SetCompletedChunkEndDate sets the CompletedChunkEndDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetCompletedChunkEndDate(completedChunkEndDate string) {
+	h.CompletedChunkEndDate = completedChunkEndDate
+	h.require(historicalPullInProgressFieldCompletedChunkEndDate)
+}
+
+// SetHistoryStartDate sets the HistoryStartDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetHistoryStartDate(historyStartDate string) {
+	h.HistoryStartDate = historyStartDate
+	h.require(historicalPullInProgressFieldHistoryStartDate)
+}
+
+// SetHistoryEndDate sets the HistoryEndDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HistoricalPullInProgress) SetHistoryEndDate(historyEndDate string) {
+	h.HistoryEndDate = historyEndDate
+	h.require(historicalPullInProgressFieldHistoryEndDate)
+}
+
+func (h *HistoricalPullInProgress) UnmarshalJSON(data []byte) error {
+	type unmarshaler HistoricalPullInProgress
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*h = HistoricalPullInProgress(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *h)
+	if err != nil {
+		return err
+	}
+	h.extraProperties = extraProperties
+	h.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (h *HistoricalPullInProgress) MarshalJSON() ([]byte, error) {
+	type embed HistoricalPullInProgress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*h),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, h.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (h *HistoricalPullInProgress) String() string {
 	if h == nil {
 		return "<nil>"
 	}
@@ -30202,6 +41696,7 @@ const (
 	LabsMyUti        Labs = "my_uti"
 	LabsCrl          Labs = "crl"
 	LabsMtl          Labs = "mtl"
+	LabsSlopes       Labs = "slopes"
 )
 
 func NewLabsFromString(s string) (Labs, error) {
@@ -30236,6 +41731,8 @@ func NewLabsFromString(s string) (Labs, error) {
 		return LabsCrl, nil
 	case "mtl":
 		return LabsMtl, nil
+	case "slopes":
+		return LabsSlopes, nil
 	}
 	var t Labs
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -30692,90 +42189,6 @@ func (m *MissingBiomarkerResult) String() string {
 	return fmt.Sprintf("%#v", m)
 }
 
-var (
-	notFoundErrorBodyFieldDetail = big.NewInt(1 << 0)
-)
-
-type NotFoundErrorBody struct {
-	Detail *string `json:"detail,omitempty" url:"detail,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (n *NotFoundErrorBody) GetDetail() *string {
-	if n == nil {
-		return nil
-	}
-	return n.Detail
-}
-
-func (n *NotFoundErrorBody) GetExtraProperties() map[string]interface{} {
-	if n == nil {
-		return nil
-	}
-	return n.extraProperties
-}
-
-func (n *NotFoundErrorBody) require(field *big.Int) {
-	if n.explicitFields == nil {
-		n.explicitFields = big.NewInt(0)
-	}
-	n.explicitFields.Or(n.explicitFields, field)
-}
-
-// SetDetail sets the Detail field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotFoundErrorBody) SetDetail(detail *string) {
-	n.Detail = detail
-	n.require(notFoundErrorBodyFieldDetail)
-}
-
-func (n *NotFoundErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler NotFoundErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*n = NotFoundErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *n)
-	if err != nil {
-		return err
-	}
-	n.extraProperties = extraProperties
-	n.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (n *NotFoundErrorBody) MarshalJSON() ([]byte, error) {
-	type embed NotFoundErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*n),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (n *NotFoundErrorBody) String() string {
-	if n == nil {
-		return "<nil>"
-	}
-	if len(n.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(n); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", n)
-}
-
 // ℹ️ This enum is non-exhaustive.
 type OrderLowLevelStatus string
 
@@ -30901,15 +42314,13 @@ func (o OrderOrigin) Ptr() *OrderOrigin {
 }
 
 var (
-	orderSetRequestFieldLabTestIds   = big.NewInt(1 << 0)
-	orderSetRequestFieldAddOn        = big.NewInt(1 << 1)
-	orderSetRequestFieldLabAccountId = big.NewInt(1 << 2)
+	orderStateIncompatibleResponseFieldDetail    = big.NewInt(1 << 0)
+	orderStateIncompatibleResponseFieldErrorType = big.NewInt(1 << 1)
 )
 
-type OrderSetRequest struct {
-	LabTestIds   []string    `json:"lab_test_ids,omitempty" url:"lab_test_ids,omitempty"`
-	AddOn        *AddOnOrder `json:"add_on,omitempty" url:"add_on,omitempty"`
-	LabAccountId *string     `json:"lab_account_id,omitempty" url:"lab_account_id,omitempty"`
+type OrderStateIncompatibleResponse struct {
+	Detail    string  `json:"detail" url:"detail"`
+	ErrorType *string `json:"error_type,omitempty" url:"error_type,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -30918,69 +42329,48 @@ type OrderSetRequest struct {
 	rawJSON         json.RawMessage
 }
 
-func (o *OrderSetRequest) GetLabTestIds() []string {
+func (o *OrderStateIncompatibleResponse) GetDetail() string {
 	if o == nil {
-		return nil
+		return ""
 	}
-	return o.LabTestIds
+	return o.Detail
 }
 
-func (o *OrderSetRequest) GetAddOn() *AddOnOrder {
-	if o == nil {
-		return nil
-	}
-	return o.AddOn
-}
-
-func (o *OrderSetRequest) GetLabAccountId() *string {
-	if o == nil {
-		return nil
-	}
-	return o.LabAccountId
-}
-
-func (o *OrderSetRequest) GetExtraProperties() map[string]interface{} {
+func (o *OrderStateIncompatibleResponse) GetExtraProperties() map[string]interface{} {
 	if o == nil {
 		return nil
 	}
 	return o.extraProperties
 }
 
-func (o *OrderSetRequest) require(field *big.Int) {
+func (o *OrderStateIncompatibleResponse) require(field *big.Int) {
 	if o.explicitFields == nil {
 		o.explicitFields = big.NewInt(0)
 	}
 	o.explicitFields.Or(o.explicitFields, field)
 }
 
-// SetLabTestIds sets the LabTestIds field and marks it as non-optional;
+// SetDetail sets the Detail field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OrderSetRequest) SetLabTestIds(labTestIds []string) {
-	o.LabTestIds = labTestIds
-	o.require(orderSetRequestFieldLabTestIds)
+func (o *OrderStateIncompatibleResponse) SetDetail(detail string) {
+	o.Detail = detail
+	o.require(orderStateIncompatibleResponseFieldDetail)
 }
 
-// SetAddOn sets the AddOn field and marks it as non-optional;
+// SetErrorType sets the ErrorType field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OrderSetRequest) SetAddOn(addOn *AddOnOrder) {
-	o.AddOn = addOn
-	o.require(orderSetRequestFieldAddOn)
+func (o *OrderStateIncompatibleResponse) SetErrorType(errorType *string) {
+	o.ErrorType = errorType
+	o.require(orderStateIncompatibleResponseFieldErrorType)
 }
 
-// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OrderSetRequest) SetLabAccountId(labAccountId *string) {
-	o.LabAccountId = labAccountId
-	o.require(orderSetRequestFieldLabAccountId)
-}
-
-func (o *OrderSetRequest) UnmarshalJSON(data []byte) error {
-	type unmarshaler OrderSetRequest
+func (o *OrderStateIncompatibleResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler OrderStateIncompatibleResponse
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*o = OrderSetRequest(value)
+	*o = OrderStateIncompatibleResponse(value)
 	extraProperties, err := internal.ExtractExtraProperties(data, *o)
 	if err != nil {
 		return err
@@ -30990,8 +42380,8 @@ func (o *OrderSetRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (o *OrderSetRequest) MarshalJSON() ([]byte, error) {
-	type embed OrderSetRequest
+func (o *OrderStateIncompatibleResponse) MarshalJSON() ([]byte, error) {
+	type embed OrderStateIncompatibleResponse
 	var marshaler = struct {
 		embed
 	}{
@@ -31001,7 +42391,7 @@ func (o *OrderSetRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(explicitMarshaler)
 }
 
-func (o *OrderSetRequest) String() string {
+func (o *OrderStateIncompatibleResponse) String() string {
 	if o == nil {
 		return "<nil>"
 	}
@@ -32067,6 +43457,154 @@ func (p *PatientAddressWithValidation) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+// ℹ️ This enum is non-exhaustive.
+type PatientCommunicationChannel string
+
+const (
+	PatientCommunicationChannelNone  PatientCommunicationChannel = "none"
+	PatientCommunicationChannelSms   PatientCommunicationChannel = "sms"
+	PatientCommunicationChannelEmail PatientCommunicationChannel = "email"
+	PatientCommunicationChannelBoth  PatientCommunicationChannel = "both"
+)
+
+func NewPatientCommunicationChannelFromString(s string) (PatientCommunicationChannel, error) {
+	switch s {
+	case "none":
+		return PatientCommunicationChannelNone, nil
+	case "sms":
+		return PatientCommunicationChannelSms, nil
+	case "email":
+		return PatientCommunicationChannelEmail, nil
+	case "both":
+		return PatientCommunicationChannelBoth, nil
+	}
+	var t PatientCommunicationChannel
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PatientCommunicationChannel) Ptr() *PatientCommunicationChannel {
+	return &p
+}
+
+var (
+	patientCommunicationOverrideFieldOrderUpdates = big.NewInt(1 << 0)
+	patientCommunicationOverrideFieldReminders    = big.NewInt(1 << 1)
+	patientCommunicationOverrideFieldResults      = big.NewInt(1 << 2)
+)
+
+type PatientCommunicationOverride struct {
+	// ℹ️ This enum is non-exhaustive.
+	OrderUpdates *PatientCommunicationChannel `json:"order_updates,omitempty" url:"order_updates,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	Reminders *PatientCommunicationChannel `json:"reminders,omitempty" url:"reminders,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	Results *PatientCommunicationChannel `json:"results,omitempty" url:"results,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PatientCommunicationOverride) GetOrderUpdates() *PatientCommunicationChannel {
+	if p == nil {
+		return nil
+	}
+	return p.OrderUpdates
+}
+
+func (p *PatientCommunicationOverride) GetReminders() *PatientCommunicationChannel {
+	if p == nil {
+		return nil
+	}
+	return p.Reminders
+}
+
+func (p *PatientCommunicationOverride) GetResults() *PatientCommunicationChannel {
+	if p == nil {
+		return nil
+	}
+	return p.Results
+}
+
+func (p *PatientCommunicationOverride) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PatientCommunicationOverride) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetOrderUpdates sets the OrderUpdates field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PatientCommunicationOverride) SetOrderUpdates(orderUpdates *PatientCommunicationChannel) {
+	p.OrderUpdates = orderUpdates
+	p.require(patientCommunicationOverrideFieldOrderUpdates)
+}
+
+// SetReminders sets the Reminders field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PatientCommunicationOverride) SetReminders(reminders *PatientCommunicationChannel) {
+	p.Reminders = reminders
+	p.require(patientCommunicationOverrideFieldReminders)
+}
+
+// SetResults sets the Results field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PatientCommunicationOverride) SetResults(results *PatientCommunicationChannel) {
+	p.Results = results
+	p.require(patientCommunicationOverrideFieldResults)
+}
+
+func (p *PatientCommunicationOverride) UnmarshalJSON(data []byte) error {
+	type unmarshaler PatientCommunicationOverride
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PatientCommunicationOverride(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PatientCommunicationOverride) MarshalJSON() ([]byte, error) {
+	type embed PatientCommunicationOverride
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PatientCommunicationOverride) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
 // Patient details with validation for first_name, last_name, email, and dob.
 var (
 	patientDetailsWithValidationFieldFirstName         = big.NewInt(1 << 0)
@@ -32352,6 +43890,99 @@ func (p *PatientDetailsWithValidation) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+var (
+	patientPhoneNumberNotFoundResponseFieldDetail    = big.NewInt(1 << 0)
+	patientPhoneNumberNotFoundResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type PatientPhoneNumberNotFoundResponse struct {
+	Detail    string  `json:"detail" url:"detail"`
+	ErrorType *string `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PatientPhoneNumberNotFoundResponse) GetDetail() string {
+	if p == nil {
+		return ""
+	}
+	return p.Detail
+}
+
+func (p *PatientPhoneNumberNotFoundResponse) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PatientPhoneNumberNotFoundResponse) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PatientPhoneNumberNotFoundResponse) SetDetail(detail string) {
+	p.Detail = detail
+	p.require(patientPhoneNumberNotFoundResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PatientPhoneNumberNotFoundResponse) SetErrorType(errorType *string) {
+	p.ErrorType = errorType
+	p.require(patientPhoneNumberNotFoundResponseFieldErrorType)
+}
+
+func (p *PatientPhoneNumberNotFoundResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler PatientPhoneNumberNotFoundResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PatientPhoneNumberNotFoundResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PatientPhoneNumberNotFoundResponse) MarshalJSON() ([]byte, error) {
+	type embed PatientPhoneNumberNotFoundResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PatientPhoneNumberNotFoundResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
 // ℹ️ This enum is non-exhaustive.
 type PayorCodeExternalProvider string
 
@@ -32520,6 +44151,129 @@ func (p *PerformingLaboratory) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	phlebotomyAppointmentAvailabilityInvalidResponseFieldDetail    = big.NewInt(1 << 0)
+	phlebotomyAppointmentAvailabilityInvalidResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type PhlebotomyAppointmentAvailabilityInvalidResponse struct {
+	Detail string `json:"detail" url:"detail"`
+	// ℹ️ This enum is non-exhaustive.
+	ErrorType *PhlebotomyAppointmentAvailabilityInvalidResponseErrorType `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) GetDetail() string {
+	if p == nil {
+		return ""
+	}
+	return p.Detail
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) GetErrorType() *PhlebotomyAppointmentAvailabilityInvalidResponseErrorType {
+	if p == nil {
+		return nil
+	}
+	return p.ErrorType
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) SetDetail(detail string) {
+	p.Detail = detail
+	p.require(phlebotomyAppointmentAvailabilityInvalidResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) SetErrorType(errorType *PhlebotomyAppointmentAvailabilityInvalidResponseErrorType) {
+	p.ErrorType = errorType
+	p.require(phlebotomyAppointmentAvailabilityInvalidResponseFieldErrorType)
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler PhlebotomyAppointmentAvailabilityInvalidResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PhlebotomyAppointmentAvailabilityInvalidResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) MarshalJSON() ([]byte, error) {
+	type embed PhlebotomyAppointmentAvailabilityInvalidResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PhlebotomyAppointmentAvailabilityInvalidResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+type PhlebotomyAppointmentAvailabilityInvalidResponseErrorType string
+
+const (
+	PhlebotomyAppointmentAvailabilityInvalidResponseErrorTypeZipCodeUnserviceable   PhlebotomyAppointmentAvailabilityInvalidResponseErrorType = "zip_code_unserviceable"
+	PhlebotomyAppointmentAvailabilityInvalidResponseErrorTypeAppointmentDateInvalid PhlebotomyAppointmentAvailabilityInvalidResponseErrorType = "appointment_date_invalid"
+)
+
+func NewPhlebotomyAppointmentAvailabilityInvalidResponseErrorTypeFromString(s string) (PhlebotomyAppointmentAvailabilityInvalidResponseErrorType, error) {
+	switch s {
+	case "zip_code_unserviceable":
+		return PhlebotomyAppointmentAvailabilityInvalidResponseErrorTypeZipCodeUnserviceable, nil
+	case "appointment_date_invalid":
+		return PhlebotomyAppointmentAvailabilityInvalidResponseErrorTypeAppointmentDateInvalid, nil
+	}
+	var t PhlebotomyAppointmentAvailabilityInvalidResponseErrorType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PhlebotomyAppointmentAvailabilityInvalidResponseErrorType) Ptr() *PhlebotomyAppointmentAvailabilityInvalidResponseErrorType {
+	return &p
 }
 
 var (
@@ -32736,6 +44490,29 @@ func (p *PostOrderResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+// ℹ️ This enum is non-exhaustive.
+type PreferredLanguage string
+
+const (
+	PreferredLanguageEnUs PreferredLanguage = "en-US"
+	PreferredLanguageEsUs PreferredLanguage = "es-US"
+)
+
+func NewPreferredLanguageFromString(s string) (PreferredLanguage, error) {
+	switch s {
+	case "en-US":
+		return PreferredLanguageEnUs, nil
+	case "es-US":
+		return PreferredLanguageEsUs, nil
+	}
+	var t PreferredLanguage
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PreferredLanguage) Ptr() *PreferredLanguage {
+	return &p
 }
 
 var (
@@ -33029,14 +44806,15 @@ func (p *ProviderConnectionError) String() string {
 type ProviderConnectionErrorErrorType string
 
 const (
-	ProviderConnectionErrorErrorTypeTokenRefreshFailed        ProviderConnectionErrorErrorType = "token_refresh_failed"
-	ProviderConnectionErrorErrorTypeWebhookRegistrationFailed ProviderConnectionErrorErrorType = "webhook_registration_failed"
-	ProviderConnectionErrorErrorTypeUserNotFound              ProviderConnectionErrorErrorType = "user_not_found"
-	ProviderConnectionErrorErrorTypeDeregisteredPerProvider   ProviderConnectionErrorErrorType = "deregistered_per_provider"
-	ProviderConnectionErrorErrorTypeRequiredScopesNotGranted  ProviderConnectionErrorErrorType = "required_scopes_not_granted"
-	ProviderConnectionErrorErrorTypeProviderCredentialError   ProviderConnectionErrorErrorType = "provider_credential_error"
-	ProviderConnectionErrorErrorTypeProviderPasswordExpired   ProviderConnectionErrorErrorType = "provider_password_expired"
-	ProviderConnectionErrorErrorTypeUnknown                   ProviderConnectionErrorErrorType = "unknown"
+	ProviderConnectionErrorErrorTypeTokenRefreshFailed           ProviderConnectionErrorErrorType = "token_refresh_failed"
+	ProviderConnectionErrorErrorTypeWebhookRegistrationFailed    ProviderConnectionErrorErrorType = "webhook_registration_failed"
+	ProviderConnectionErrorErrorTypeUserNotFound                 ProviderConnectionErrorErrorType = "user_not_found"
+	ProviderConnectionErrorErrorTypeDeregisteredPerProvider      ProviderConnectionErrorErrorType = "deregistered_per_provider"
+	ProviderConnectionErrorErrorTypeRequiredScopesNotGranted     ProviderConnectionErrorErrorType = "required_scopes_not_granted"
+	ProviderConnectionErrorErrorTypeProviderCredentialError      ProviderConnectionErrorErrorType = "provider_credential_error"
+	ProviderConnectionErrorErrorTypeProviderPasswordExpired      ProviderConnectionErrorErrorType = "provider_password_expired"
+	ProviderConnectionErrorErrorTypeProviderSubscriptionRequired ProviderConnectionErrorErrorType = "provider_subscription_required"
+	ProviderConnectionErrorErrorTypeUnknown                      ProviderConnectionErrorErrorType = "unknown"
 )
 
 func NewProviderConnectionErrorErrorTypeFromString(s string) (ProviderConnectionErrorErrorType, error) {
@@ -33055,6 +44833,8 @@ func NewProviderConnectionErrorErrorTypeFromString(s string) (ProviderConnection
 		return ProviderConnectionErrorErrorTypeProviderCredentialError, nil
 	case "provider_password_expired":
 		return ProviderConnectionErrorErrorTypeProviderPasswordExpired, nil
+	case "provider_subscription_required":
+		return ProviderConnectionErrorErrorTypeProviderSubscriptionRequired, nil
 	case "unknown":
 		return ProviderConnectionErrorErrorTypeUnknown, nil
 	}
@@ -33203,6 +44983,222 @@ func NewProvidersFromString(s string) (Providers, error) {
 }
 
 func (p Providers) Ptr() *Providers {
+	return &p
+}
+
+var (
+	pscAppointmentAvailabilityInvalidResponseFieldDetail    = big.NewInt(1 << 0)
+	pscAppointmentAvailabilityInvalidResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type PscAppointmentAvailabilityInvalidResponse struct {
+	Detail    string  `json:"detail" url:"detail"`
+	ErrorType *string `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PscAppointmentAvailabilityInvalidResponse) GetDetail() string {
+	if p == nil {
+		return ""
+	}
+	return p.Detail
+}
+
+func (p *PscAppointmentAvailabilityInvalidResponse) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PscAppointmentAvailabilityInvalidResponse) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PscAppointmentAvailabilityInvalidResponse) SetDetail(detail string) {
+	p.Detail = detail
+	p.require(pscAppointmentAvailabilityInvalidResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PscAppointmentAvailabilityInvalidResponse) SetErrorType(errorType *string) {
+	p.ErrorType = errorType
+	p.require(pscAppointmentAvailabilityInvalidResponseFieldErrorType)
+}
+
+func (p *PscAppointmentAvailabilityInvalidResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler PscAppointmentAvailabilityInvalidResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PscAppointmentAvailabilityInvalidResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PscAppointmentAvailabilityInvalidResponse) MarshalJSON() ([]byte, error) {
+	type embed PscAppointmentAvailabilityInvalidResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PscAppointmentAvailabilityInvalidResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	pscAppointmentAvailabilityNotFoundResponseFieldDetail    = big.NewInt(1 << 0)
+	pscAppointmentAvailabilityNotFoundResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type PscAppointmentAvailabilityNotFoundResponse struct {
+	Detail string `json:"detail" url:"detail"`
+	// ℹ️ This enum is non-exhaustive.
+	ErrorType *PscAppointmentAvailabilityNotFoundResponseErrorType `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) GetDetail() string {
+	if p == nil {
+		return ""
+	}
+	return p.Detail
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) GetErrorType() *PscAppointmentAvailabilityNotFoundResponseErrorType {
+	if p == nil {
+		return nil
+	}
+	return p.ErrorType
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PscAppointmentAvailabilityNotFoundResponse) SetDetail(detail string) {
+	p.Detail = detail
+	p.require(pscAppointmentAvailabilityNotFoundResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PscAppointmentAvailabilityNotFoundResponse) SetErrorType(errorType *PscAppointmentAvailabilityNotFoundResponseErrorType) {
+	p.ErrorType = errorType
+	p.require(pscAppointmentAvailabilityNotFoundResponseFieldErrorType)
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler PscAppointmentAvailabilityNotFoundResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PscAppointmentAvailabilityNotFoundResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) MarshalJSON() ([]byte, error) {
+	type embed PscAppointmentAvailabilityNotFoundResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PscAppointmentAvailabilityNotFoundResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+type PscAppointmentAvailabilityNotFoundResponseErrorType string
+
+const (
+	PscAppointmentAvailabilityNotFoundResponseErrorTypeAppointmentSlotsNotFound PscAppointmentAvailabilityNotFoundResponseErrorType = "appointment_slots_not_found"
+	PscAppointmentAvailabilityNotFoundResponseErrorTypeZipCodeNotFound          PscAppointmentAvailabilityNotFoundResponseErrorType = "zip_code_not_found"
+)
+
+func NewPscAppointmentAvailabilityNotFoundResponseErrorTypeFromString(s string) (PscAppointmentAvailabilityNotFoundResponseErrorType, error) {
+	switch s {
+	case "appointment_slots_not_found":
+		return PscAppointmentAvailabilityNotFoundResponseErrorTypeAppointmentSlotsNotFound, nil
+	case "zip_code_not_found":
+		return PscAppointmentAvailabilityNotFoundResponseErrorTypeZipCodeNotFound, nil
+	}
+	var t PscAppointmentAvailabilityNotFoundResponseErrorType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PscAppointmentAvailabilityNotFoundResponseErrorType) Ptr() *PscAppointmentAvailabilityNotFoundResponseErrorType {
 	return &p
 }
 
@@ -34132,6 +46128,325 @@ func (s *ShippingAddress) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+var (
+	shippingAddressWithValidationFieldReceiverName = big.NewInt(1 << 0)
+	shippingAddressWithValidationFieldFirstLine    = big.NewInt(1 << 1)
+	shippingAddressWithValidationFieldSecondLine   = big.NewInt(1 << 2)
+	shippingAddressWithValidationFieldCity         = big.NewInt(1 << 3)
+	shippingAddressWithValidationFieldState        = big.NewInt(1 << 4)
+	shippingAddressWithValidationFieldZip          = big.NewInt(1 << 5)
+	shippingAddressWithValidationFieldCountry      = big.NewInt(1 << 6)
+	shippingAddressWithValidationFieldPhoneNumber  = big.NewInt(1 << 7)
+)
+
+type ShippingAddressWithValidation struct {
+	ReceiverName string  `json:"receiver_name" url:"receiver_name"`
+	FirstLine    string  `json:"first_line" url:"first_line"`
+	SecondLine   *string `json:"second_line,omitempty" url:"second_line,omitempty"`
+	City         string  `json:"city" url:"city"`
+	State        string  `json:"state" url:"state"`
+	Zip          string  `json:"zip" url:"zip"`
+	Country      string  `json:"country" url:"country"`
+	PhoneNumber  string  `json:"phone_number" url:"phone_number"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *ShippingAddressWithValidation) GetReceiverName() string {
+	if s == nil {
+		return ""
+	}
+	return s.ReceiverName
+}
+
+func (s *ShippingAddressWithValidation) GetFirstLine() string {
+	if s == nil {
+		return ""
+	}
+	return s.FirstLine
+}
+
+func (s *ShippingAddressWithValidation) GetSecondLine() *string {
+	if s == nil {
+		return nil
+	}
+	return s.SecondLine
+}
+
+func (s *ShippingAddressWithValidation) GetCity() string {
+	if s == nil {
+		return ""
+	}
+	return s.City
+}
+
+func (s *ShippingAddressWithValidation) GetState() string {
+	if s == nil {
+		return ""
+	}
+	return s.State
+}
+
+func (s *ShippingAddressWithValidation) GetZip() string {
+	if s == nil {
+		return ""
+	}
+	return s.Zip
+}
+
+func (s *ShippingAddressWithValidation) GetCountry() string {
+	if s == nil {
+		return ""
+	}
+	return s.Country
+}
+
+func (s *ShippingAddressWithValidation) GetPhoneNumber() string {
+	if s == nil {
+		return ""
+	}
+	return s.PhoneNumber
+}
+
+func (s *ShippingAddressWithValidation) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *ShippingAddressWithValidation) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetReceiverName sets the ReceiverName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetReceiverName(receiverName string) {
+	s.ReceiverName = receiverName
+	s.require(shippingAddressWithValidationFieldReceiverName)
+}
+
+// SetFirstLine sets the FirstLine field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetFirstLine(firstLine string) {
+	s.FirstLine = firstLine
+	s.require(shippingAddressWithValidationFieldFirstLine)
+}
+
+// SetSecondLine sets the SecondLine field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetSecondLine(secondLine *string) {
+	s.SecondLine = secondLine
+	s.require(shippingAddressWithValidationFieldSecondLine)
+}
+
+// SetCity sets the City field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetCity(city string) {
+	s.City = city
+	s.require(shippingAddressWithValidationFieldCity)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetState(state string) {
+	s.State = state
+	s.require(shippingAddressWithValidationFieldState)
+}
+
+// SetZip sets the Zip field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetZip(zip string) {
+	s.Zip = zip
+	s.require(shippingAddressWithValidationFieldZip)
+}
+
+// SetCountry sets the Country field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetCountry(country string) {
+	s.Country = country
+	s.require(shippingAddressWithValidationFieldCountry)
+}
+
+// SetPhoneNumber sets the PhoneNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ShippingAddressWithValidation) SetPhoneNumber(phoneNumber string) {
+	s.PhoneNumber = phoneNumber
+	s.require(shippingAddressWithValidationFieldPhoneNumber)
+}
+
+func (s *ShippingAddressWithValidation) UnmarshalJSON(data []byte) error {
+	type unmarshaler ShippingAddressWithValidation
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = ShippingAddressWithValidation(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *ShippingAddressWithValidation) MarshalJSON() ([]byte, error) {
+	type embed ShippingAddressWithValidation
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *ShippingAddressWithValidation) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
+	simulateOrderProcessResponseFieldDetail    = big.NewInt(1 << 0)
+	simulateOrderProcessResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type SimulateOrderProcessResponse struct {
+	Detail string `json:"detail" url:"detail"`
+	// ℹ️ This enum is non-exhaustive.
+	ErrorType *SimulateOrderProcessResponseErrorType `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SimulateOrderProcessResponse) GetDetail() string {
+	if s == nil {
+		return ""
+	}
+	return s.Detail
+}
+
+func (s *SimulateOrderProcessResponse) GetErrorType() *SimulateOrderProcessResponseErrorType {
+	if s == nil {
+		return nil
+	}
+	return s.ErrorType
+}
+
+func (s *SimulateOrderProcessResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SimulateOrderProcessResponse) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SimulateOrderProcessResponse) SetDetail(detail string) {
+	s.Detail = detail
+	s.require(simulateOrderProcessResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SimulateOrderProcessResponse) SetErrorType(errorType *SimulateOrderProcessResponseErrorType) {
+	s.ErrorType = errorType
+	s.require(simulateOrderProcessResponseFieldErrorType)
+}
+
+func (s *SimulateOrderProcessResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SimulateOrderProcessResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SimulateOrderProcessResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SimulateOrderProcessResponse) MarshalJSON() ([]byte, error) {
+	type embed SimulateOrderProcessResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SimulateOrderProcessResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+type SimulateOrderProcessResponseErrorType string
+
+const (
+	SimulateOrderProcessResponseErrorTypeOrderSimulationInvalid     SimulateOrderProcessResponseErrorType = "order_simulation_invalid"
+	SimulateOrderProcessResponseErrorTypeOrderSimulationUnavailable SimulateOrderProcessResponseErrorType = "order_simulation_unavailable"
+)
+
+func NewSimulateOrderProcessResponseErrorTypeFromString(s string) (SimulateOrderProcessResponseErrorType, error) {
+	switch s {
+	case "order_simulation_invalid":
+		return SimulateOrderProcessResponseErrorTypeOrderSimulationInvalid, nil
+	case "order_simulation_unavailable":
+		return SimulateOrderProcessResponseErrorTypeOrderSimulationUnavailable, nil
+	}
+	var t SimulateOrderProcessResponseErrorType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SimulateOrderProcessResponseErrorType) Ptr() *SimulateOrderProcessResponseErrorType {
+	return &s
+}
+
 // ℹ️ This enum is non-exhaustive.
 type SourceAuthType string
 
@@ -34168,6 +46483,123 @@ func NewSourceAuthTypeFromString(s string) (SourceAuthType, error) {
 
 func (s SourceAuthType) Ptr() *SourceAuthType {
 	return &s
+}
+
+var (
+	testkitFulfillmentCancellationFailedFieldTestkitFulfillmentId = big.NewInt(1 << 0)
+	testkitFulfillmentCancellationFailedFieldStatus               = big.NewInt(1 << 1)
+	testkitFulfillmentCancellationFailedFieldMessage              = big.NewInt(1 << 2)
+)
+
+type TestkitFulfillmentCancellationFailed struct {
+	TestkitFulfillmentId string `json:"testkit_fulfillment_id" url:"testkit_fulfillment_id"`
+	// ℹ️ This enum is non-exhaustive.
+	Status  TestkitFulfillmentStatus `json:"status" url:"status"`
+	Message string                   `json:"message" url:"message"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TestkitFulfillmentCancellationFailed) GetTestkitFulfillmentId() string {
+	if t == nil {
+		return ""
+	}
+	return t.TestkitFulfillmentId
+}
+
+func (t *TestkitFulfillmentCancellationFailed) GetStatus() TestkitFulfillmentStatus {
+	if t == nil {
+		return ""
+	}
+	return t.Status
+}
+
+func (t *TestkitFulfillmentCancellationFailed) GetMessage() string {
+	if t == nil {
+		return ""
+	}
+	return t.Message
+}
+
+func (t *TestkitFulfillmentCancellationFailed) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TestkitFulfillmentCancellationFailed) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetTestkitFulfillmentId sets the TestkitFulfillmentId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TestkitFulfillmentCancellationFailed) SetTestkitFulfillmentId(testkitFulfillmentId string) {
+	t.TestkitFulfillmentId = testkitFulfillmentId
+	t.require(testkitFulfillmentCancellationFailedFieldTestkitFulfillmentId)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TestkitFulfillmentCancellationFailed) SetStatus(status TestkitFulfillmentStatus) {
+	t.Status = status
+	t.require(testkitFulfillmentCancellationFailedFieldStatus)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TestkitFulfillmentCancellationFailed) SetMessage(message string) {
+	t.Message = message
+	t.require(testkitFulfillmentCancellationFailedFieldMessage)
+}
+
+func (t *TestkitFulfillmentCancellationFailed) UnmarshalJSON(data []byte) error {
+	type unmarshaler TestkitFulfillmentCancellationFailed
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TestkitFulfillmentCancellationFailed(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TestkitFulfillmentCancellationFailed) MarshalJSON() ([]byte, error) {
+	type embed TestkitFulfillmentCancellationFailed
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TestkitFulfillmentCancellationFailed) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
 }
 
 // ℹ️ This enum is non-exhaustive.
@@ -34382,6 +46814,99 @@ func NewTraceElementsFromString(s string) (TraceElements, error) {
 
 func (t TraceElements) Ptr() *TraceElements {
 	return &t
+}
+
+var (
+	userDemographicsNotFoundResponseFieldDetail    = big.NewInt(1 << 0)
+	userDemographicsNotFoundResponseFieldErrorType = big.NewInt(1 << 1)
+)
+
+type UserDemographicsNotFoundResponse struct {
+	Detail    string  `json:"detail" url:"detail"`
+	ErrorType *string `json:"error_type,omitempty" url:"error_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UserDemographicsNotFoundResponse) GetDetail() string {
+	if u == nil {
+		return ""
+	}
+	return u.Detail
+}
+
+func (u *UserDemographicsNotFoundResponse) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UserDemographicsNotFoundResponse) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserDemographicsNotFoundResponse) SetDetail(detail string) {
+	u.Detail = detail
+	u.require(userDemographicsNotFoundResponseFieldDetail)
+}
+
+// SetErrorType sets the ErrorType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserDemographicsNotFoundResponse) SetErrorType(errorType *string) {
+	u.ErrorType = errorType
+	u.require(userDemographicsNotFoundResponseFieldErrorType)
+}
+
+func (u *UserDemographicsNotFoundResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler UserDemographicsNotFoundResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UserDemographicsNotFoundResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UserDemographicsNotFoundResponse) MarshalJSON() ([]byte, error) {
+	type embed UserDemographicsNotFoundResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UserDemographicsNotFoundResponse) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
 }
 
 var (

@@ -5,10 +5,10 @@ package body
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get Body summary for user_id
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetBodyRequest,
+	request *v3.GetBodyRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientBodyResponse, error) {
+) (*v3.ClientBodyResponse, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 // Get raw Body summary for user_id
 func (c *Client) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawBodyRequest,
+	request *v3.GetRawBodyRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.RawBodyResponse, error) {
+) (*v3.RawBodyResponse, error) {
 	response, err := c.WithRawResponse.GetRaw(
 		ctx,
 		request,
