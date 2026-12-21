@@ -5,7 +5,7 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 	time "time"
 )
@@ -95,7 +95,7 @@ var (
 
 type ClientFacingProfile struct {
 	Id string `json:"id" url:"id"`
-	// User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+	// User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 	UserId        string  `json:"user_id" url:"user_id"`
 	Height        *int    `json:"height,omitempty" url:"height,omitempty"`
 	BirthDate     *string `json:"birth_date,omitempty" url:"birth_date,omitempty"`

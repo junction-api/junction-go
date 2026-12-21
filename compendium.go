@@ -5,7 +5,7 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 )
 
@@ -188,6 +188,7 @@ var (
 	searchOrderableTestsBodyFieldProviderIds      = big.NewInt(1 << 0)
 	searchOrderableTestsBodyFieldTargetLab        = big.NewInt(1 << 1)
 	searchOrderableTestsBodyFieldPerProviderLimit = big.NewInt(1 << 2)
+	searchOrderableTestsBodyFieldLabAccountId     = big.NewInt(1 << 3)
 )
 
 type SearchOrderableTestsBody struct {
@@ -195,6 +196,7 @@ type SearchOrderableTestsBody struct {
 	// ℹ️ This enum is non-exhaustive.
 	TargetLab        CompendiumSearchLabs `json:"target_lab" url:"-"`
 	PerProviderLimit *int                 `json:"per_provider_limit,omitempty" url:"-"`
+	LabAccountId     *string              `json:"lab_account_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -226,6 +228,13 @@ func (s *SearchOrderableTestsBody) SetTargetLab(targetLab CompendiumSearchLabs) 
 func (s *SearchOrderableTestsBody) SetPerProviderLimit(perProviderLimit *int) {
 	s.PerProviderLimit = perProviderLimit
 	s.require(searchOrderableTestsBodyFieldPerProviderLimit)
+}
+
+// SetLabAccountId sets the LabAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchOrderableTestsBody) SetLabAccountId(labAccountId *string) {
+	s.LabAccountId = labAccountId
+	s.require(searchOrderableTestsBodyFieldLabAccountId)
 }
 
 func (s *SearchOrderableTestsBody) UnmarshalJSON(data []byte) error {

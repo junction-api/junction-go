@@ -5,10 +5,10 @@ package profile
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get profile for user_id
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetProfileRequest,
+	request *v3.GetProfileRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientFacingProfile, error) {
+) (*v3.ClientFacingProfile, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 // Get raw profile for user_id
 func (c *Client) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawProfileRequest,
+	request *v3.GetRawProfileRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.RawProfile, error) {
+) (*v3.RawProfile, error) {
 	response, err := c.WithRawResponse.GetRaw(
 		ctx,
 		request,

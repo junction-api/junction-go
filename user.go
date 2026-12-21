@@ -5,7 +5,7 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 	time "time"
 )
@@ -16,6 +16,7 @@ var (
 	userCreateBodyFieldFallbackBirthDate = big.NewInt(1 << 2)
 	userCreateBodyFieldIngestionStart    = big.NewInt(1 << 3)
 	userCreateBodyFieldIngestionEnd      = big.NewInt(1 << 4)
+	userCreateBodyFieldPreferredLanguage = big.NewInt(1 << 5)
 )
 
 type UserCreateBody struct {
@@ -26,10 +27,12 @@ type UserCreateBody struct {
 	FallbackTimeZone *string `json:"fallback_time_zone,omitempty" url:"-"`
 	// Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 	FallbackBirthDate *string `json:"fallback_birth_date,omitempty" url:"-"`
-	// Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+	// Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 	IngestionStart *string `json:"ingestion_start,omitempty" url:"-"`
-	// Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+	// Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 	IngestionEnd *string `json:"ingestion_end,omitempty" url:"-"`
+	// Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
+	PreferredLanguage *PreferredLanguage `json:"preferred_language,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -75,6 +78,13 @@ func (u *UserCreateBody) SetIngestionStart(ingestionStart *string) {
 func (u *UserCreateBody) SetIngestionEnd(ingestionEnd *string) {
 	u.IngestionEnd = ingestionEnd
 	u.require(userCreateBodyFieldIngestionEnd)
+}
+
+// SetPreferredLanguage sets the PreferredLanguage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserCreateBody) SetPreferredLanguage(preferredLanguage *PreferredLanguage) {
+	u.PreferredLanguage = preferredLanguage
+	u.require(userCreateBodyFieldPreferredLanguage)
 }
 
 func (u *UserCreateBody) UnmarshalJSON(data []byte) error {
@@ -600,6 +610,7 @@ var (
 	userPatchBodyFieldIngestionStart    = big.NewInt(1 << 3)
 	userPatchBodyFieldIngestionEnd      = big.NewInt(1 << 4)
 	userPatchBodyFieldClientUserId      = big.NewInt(1 << 5)
+	userPatchBodyFieldPreferredLanguage = big.NewInt(1 << 6)
 )
 
 type UserPatchBody struct {
@@ -609,12 +620,14 @@ type UserPatchBody struct {
 	FallbackTimeZone *string `json:"fallback_time_zone,omitempty" url:"-"`
 	// Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 	FallbackBirthDate *string `json:"fallback_birth_date,omitempty" url:"-"`
-	// Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+	// Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 	IngestionStart *string `json:"ingestion_start,omitempty" url:"-"`
-	// Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+	// Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 	IngestionEnd *string `json:"ingestion_end,omitempty" url:"-"`
 	// A unique ID representing the end user. Typically this will be a user ID from your application. Personally identifiable information, such as an email address or phone number, should not be used in the client_user_id.
 	ClientUserId *string `json:"client_user_id,omitempty" url:"-"`
+	// Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
+	PreferredLanguage *PreferredLanguage `json:"preferred_language,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -667,6 +680,13 @@ func (u *UserPatchBody) SetIngestionEnd(ingestionEnd *string) {
 func (u *UserPatchBody) SetClientUserId(clientUserId *string) {
 	u.ClientUserId = clientUserId
 	u.require(userPatchBodyFieldClientUserId)
+}
+
+// SetPreferredLanguage sets the PreferredLanguage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserPatchBody) SetPreferredLanguage(preferredLanguage *PreferredLanguage) {
+	u.PreferredLanguage = preferredLanguage
+	u.require(userPatchBodyFieldPreferredLanguage)
 }
 
 func (u *UserPatchBody) UnmarshalJSON(data []byte) error {
@@ -876,14 +896,15 @@ func (c *ClientFacingConnectionErrorDetails) String() string {
 type ClientFacingConnectionErrorDetailsErrorType string
 
 const (
-	ClientFacingConnectionErrorDetailsErrorTypeTokenRefreshFailed        ClientFacingConnectionErrorDetailsErrorType = "token_refresh_failed"
-	ClientFacingConnectionErrorDetailsErrorTypeWebhookRegistrationFailed ClientFacingConnectionErrorDetailsErrorType = "webhook_registration_failed"
-	ClientFacingConnectionErrorDetailsErrorTypeUserNotFound              ClientFacingConnectionErrorDetailsErrorType = "user_not_found"
-	ClientFacingConnectionErrorDetailsErrorTypeDeregisteredPerProvider   ClientFacingConnectionErrorDetailsErrorType = "deregistered_per_provider"
-	ClientFacingConnectionErrorDetailsErrorTypeRequiredScopesNotGranted  ClientFacingConnectionErrorDetailsErrorType = "required_scopes_not_granted"
-	ClientFacingConnectionErrorDetailsErrorTypeProviderCredentialError   ClientFacingConnectionErrorDetailsErrorType = "provider_credential_error"
-	ClientFacingConnectionErrorDetailsErrorTypeProviderPasswordExpired   ClientFacingConnectionErrorDetailsErrorType = "provider_password_expired"
-	ClientFacingConnectionErrorDetailsErrorTypeUnknown                   ClientFacingConnectionErrorDetailsErrorType = "unknown"
+	ClientFacingConnectionErrorDetailsErrorTypeTokenRefreshFailed           ClientFacingConnectionErrorDetailsErrorType = "token_refresh_failed"
+	ClientFacingConnectionErrorDetailsErrorTypeWebhookRegistrationFailed    ClientFacingConnectionErrorDetailsErrorType = "webhook_registration_failed"
+	ClientFacingConnectionErrorDetailsErrorTypeUserNotFound                 ClientFacingConnectionErrorDetailsErrorType = "user_not_found"
+	ClientFacingConnectionErrorDetailsErrorTypeDeregisteredPerProvider      ClientFacingConnectionErrorDetailsErrorType = "deregistered_per_provider"
+	ClientFacingConnectionErrorDetailsErrorTypeRequiredScopesNotGranted     ClientFacingConnectionErrorDetailsErrorType = "required_scopes_not_granted"
+	ClientFacingConnectionErrorDetailsErrorTypeProviderCredentialError      ClientFacingConnectionErrorDetailsErrorType = "provider_credential_error"
+	ClientFacingConnectionErrorDetailsErrorTypeProviderPasswordExpired      ClientFacingConnectionErrorDetailsErrorType = "provider_password_expired"
+	ClientFacingConnectionErrorDetailsErrorTypeProviderSubscriptionRequired ClientFacingConnectionErrorDetailsErrorType = "provider_subscription_required"
+	ClientFacingConnectionErrorDetailsErrorTypeUnknown                      ClientFacingConnectionErrorDetailsErrorType = "unknown"
 )
 
 func NewClientFacingConnectionErrorDetailsErrorTypeFromString(s string) (ClientFacingConnectionErrorDetailsErrorType, error) {
@@ -902,6 +923,8 @@ func NewClientFacingConnectionErrorDetailsErrorTypeFromString(s string) (ClientF
 		return ClientFacingConnectionErrorDetailsErrorTypeProviderCredentialError, nil
 	case "provider_password_expired":
 		return ClientFacingConnectionErrorDetailsErrorTypeProviderPasswordExpired, nil
+	case "provider_subscription_required":
+		return ClientFacingConnectionErrorDetailsErrorTypeProviderSubscriptionRequired, nil
 	case "unknown":
 		return ClientFacingConnectionErrorDetailsErrorTypeUnknown, nil
 	}

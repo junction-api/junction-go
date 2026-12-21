@@ -4,7 +4,7 @@ package api
 
 import (
 	json "encoding/json"
-	core "github.com/junction-api/junction-go/v2/core"
+	core "github.com/junction-api/junction-go/v3/core"
 )
 
 // Bad Request
@@ -31,14 +31,62 @@ func (b *BadRequestError) Unwrap() error {
 	return b.APIError
 }
 
-// No slots found. Not all PSCs support scheduling appointments and some included in your query were filtered out because of this.
+// The fulfillment can no longer be cancelled because shipping has started for at least one kit. If shipping hasn't started, contact Junction support to cancel it.
+type ConflictError struct {
+	*core.APIError
+	Body any
+}
+
+func (c *ConflictError) UnmarshalJSON(data []byte) error {
+	var body any
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	c.StatusCode = 409
+	c.Body = body
+	return nil
+}
+
+func (c *ConflictError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(c.Body)
+}
+
+func (c *ConflictError) Unwrap() error {
+	return c.APIError
+}
+
+// Internal Server Error
+type InternalServerError struct {
+	*core.APIError
+	Body *PatientPhoneNumberNotFoundResponse
+}
+
+func (i *InternalServerError) UnmarshalJSON(data []byte) error {
+	var body *PatientPhoneNumberNotFoundResponse
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	i.StatusCode = 500
+	i.Body = body
+	return nil
+}
+
+func (i *InternalServerError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(i.Body)
+}
+
+func (i *InternalServerError) Unwrap() error {
+	return i.APIError
+}
+
+// Not Found
 type NotFoundError struct {
 	*core.APIError
-	Body *NotFoundErrorBody
+	Body any
 }
 
 func (n *NotFoundError) UnmarshalJSON(data []byte) error {
-	var body *NotFoundErrorBody
+	var body any
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -53,6 +101,30 @@ func (n *NotFoundError) MarshalJSON() ([]byte, error) {
 
 func (n *NotFoundError) Unwrap() error {
 	return n.APIError
+}
+
+// Service Unavailable
+type ServiceUnavailableError struct {
+	*core.APIError
+	Body any
+}
+
+func (s *ServiceUnavailableError) UnmarshalJSON(data []byte) error {
+	var body any
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	s.StatusCode = 503
+	s.Body = body
+	return nil
+}
+
+func (s *ServiceUnavailableError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(s.Body)
+}
+
+func (s *ServiceUnavailableError) Unwrap() error {
+	return s.APIError
 }
 
 // Validation Error

@@ -5,10 +5,10 @@ package workouts
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get workout summary for user_id
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetWorkoutsRequest,
+	request *v3.GetWorkoutsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientWorkoutResponse, error) {
+) (*v3.ClientWorkoutResponse, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 // Get raw workout summary for user_id
 func (c *Client) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawWorkoutsRequest,
+	request *v3.GetRawWorkoutsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.RawWorkoutResponse, error) {
+) (*v3.RawWorkoutResponse, error) {
 	response, err := c.WithRawResponse.GetRaw(
 		ctx,
 		request,
@@ -70,9 +70,9 @@ func (c *Client) GetRaw(
 
 func (c *Client) GetByWorkoutId(
 	ctx context.Context,
-	request *junctiongo.GetByWorkoutIdWorkoutsRequest,
+	request *v3.GetByWorkoutIdWorkoutsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientFacingStream, error) {
+) (*v3.ClientFacingStream, error) {
 	response, err := c.WithRawResponse.GetByWorkoutId(
 		ctx,
 		request,

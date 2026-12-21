@@ -5,10 +5,10 @@ package testkit
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) Register(
 	ctx context.Context,
-	request *junctiongo.RegisterTestkitRequest,
+	request *v3.RegisterTestkitRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.PostOrderResponse, error) {
+) (*v3.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.Register(
 		ctx,
 		request,
@@ -53,9 +53,9 @@ func (c *Client) Register(
 // Creates an order for an unregistered testkit
 func (c *Client) CreateOrder(
 	ctx context.Context,
-	request *junctiongo.CreateRegistrableTestkitOrderRequest,
+	request *v3.CreateRegistrableTestkitOrderRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.PostOrderResponse, error) {
+) (*v3.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.CreateOrder(
 		ctx,
 		request,

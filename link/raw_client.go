@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) ListBulkOps(
 	ctx context.Context,
-	request *junctiongo.ListBulkOpsLinkRequest,
+	request *v3.ListBulkOpsLinkRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.BulkOpsResponse], error) {
+) (*core.Response[*v3.BulkOpsResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -55,7 +55,7 @@ func (r *RawClient) ListBulkOps(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.BulkOpsResponse
+	var response *v3.BulkOpsResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -68,13 +68,13 @@ func (r *RawClient) ListBulkOps(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.BulkOpsResponse]{
+	return &core.Response[*v3.BulkOpsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -83,9 +83,9 @@ func (r *RawClient) ListBulkOps(
 
 func (r *RawClient) BulkImport(
 	ctx context.Context,
-	request *junctiongo.BulkImportConnectionsBody,
+	request *v3.BulkImportConnectionsBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.BulkImportConnectionsResponse], error) {
+) (*core.Response[*v3.BulkImportConnectionsResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -98,7 +98,7 @@ func (r *RawClient) BulkImport(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.BulkImportConnectionsResponse
+	var response *v3.BulkImportConnectionsResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -112,13 +112,13 @@ func (r *RawClient) BulkImport(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.BulkImportConnectionsResponse]{
+	return &core.Response[*v3.BulkImportConnectionsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -127,7 +127,7 @@ func (r *RawClient) BulkImport(
 
 func (r *RawClient) BulkTriggerHistoricalPull(
 	ctx context.Context,
-	request *junctiongo.BulkTriggerHistoricalPullBody,
+	request *v3.BulkTriggerHistoricalPullBody,
 	opts ...option.RequestOption,
 ) (*core.Response[any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -156,7 +156,7 @@ func (r *RawClient) BulkTriggerHistoricalPull(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -171,9 +171,9 @@ func (r *RawClient) BulkTriggerHistoricalPull(
 
 func (r *RawClient) BulkExport(
 	ctx context.Context,
-	request *junctiongo.BulkExportConnectionsBody,
+	request *v3.BulkExportConnectionsBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.BulkExportConnectionsResponse], error) {
+) (*core.Response[*v3.BulkExportConnectionsResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -186,7 +186,7 @@ func (r *RawClient) BulkExport(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.BulkExportConnectionsResponse
+	var response *v3.BulkExportConnectionsResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -200,13 +200,13 @@ func (r *RawClient) BulkExport(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.BulkExportConnectionsResponse]{
+	return &core.Response[*v3.BulkExportConnectionsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -215,7 +215,7 @@ func (r *RawClient) BulkExport(
 
 func (r *RawClient) BulkPause(
 	ctx context.Context,
-	request *junctiongo.BulkPauseConnectionsBody,
+	request *v3.BulkPauseConnectionsBody,
 	opts ...option.RequestOption,
 ) (*core.Response[any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -244,7 +244,7 @@ func (r *RawClient) BulkPause(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -259,9 +259,9 @@ func (r *RawClient) BulkPause(
 
 func (r *RawClient) Token(
 	ctx context.Context,
-	request *junctiongo.LinkTokenExchange,
+	request *v3.LinkTokenExchange,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.LinkTokenExchangeResponse], error) {
+) (*core.Response[*v3.LinkTokenExchangeResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -274,7 +274,7 @@ func (r *RawClient) Token(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.LinkTokenExchangeResponse
+	var response *v3.LinkTokenExchangeResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -288,13 +288,13 @@ func (r *RawClient) Token(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.LinkTokenExchangeResponse]{
+	return &core.Response[*v3.LinkTokenExchangeResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -303,9 +303,9 @@ func (r *RawClient) Token(
 
 func (r *RawClient) CodeCreate(
 	ctx context.Context,
-	request *junctiongo.CodeCreateLinkRequest,
+	request *v3.CodeCreateLinkRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.VitalTokenCreatedResponse], error) {
+) (*core.Response[*v3.VitalTokenCreatedResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -324,7 +324,7 @@ func (r *RawClient) CodeCreate(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *junctiongo.VitalTokenCreatedResponse
+	var response *v3.VitalTokenCreatedResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -337,13 +337,13 @@ func (r *RawClient) CodeCreate(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.VitalTokenCreatedResponse]{
+	return &core.Response[*v3.VitalTokenCreatedResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -352,9 +352,9 @@ func (r *RawClient) CodeCreate(
 
 func (r *RawClient) GenerateOauthLink(
 	ctx context.Context,
-	request *junctiongo.GenerateOauthLinkLinkRequest,
+	request *v3.GenerateOauthLinkLinkRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.Source], error) {
+) (*core.Response[*v3.Source], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -373,7 +373,7 @@ func (r *RawClient) GenerateOauthLink(
 		headers.Add("x-vital-link-token", *request.VitalLinkToken)
 	}
 
-	var response *junctiongo.Source
+	var response *v3.Source
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -386,13 +386,13 @@ func (r *RawClient) GenerateOauthLink(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.Source]{
+	return &core.Response[*v3.Source]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -401,9 +401,9 @@ func (r *RawClient) GenerateOauthLink(
 
 func (r *RawClient) ConnectPasswordProvider(
 	ctx context.Context,
-	request *junctiongo.IndividualProviderData,
+	request *v3.IndividualProviderData,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ProviderLinkResponse], error) {
+) (*core.Response[*v3.ProviderLinkResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -422,7 +422,7 @@ func (r *RawClient) ConnectPasswordProvider(
 		headers.Add("x-vital-link-token", *request.VitalLinkToken)
 	}
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ProviderLinkResponse
+	var response *v3.ProviderLinkResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -436,13 +436,13 @@ func (r *RawClient) ConnectPasswordProvider(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ProviderLinkResponse]{
+	return &core.Response[*v3.ProviderLinkResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -451,9 +451,9 @@ func (r *RawClient) ConnectPasswordProvider(
 
 func (r *RawClient) CompletePasswordProviderMfa(
 	ctx context.Context,
-	request *junctiongo.CompletePasswordProviderMfaBody,
+	request *v3.CompletePasswordProviderMfaBody,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.ProviderLinkResponse], error) {
+) (*core.Response[*v3.ProviderLinkResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -472,7 +472,7 @@ func (r *RawClient) CompletePasswordProviderMfa(
 		headers.Add("x-vital-link-token", *request.VitalLinkToken)
 	}
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.ProviderLinkResponse
+	var response *v3.ProviderLinkResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -486,13 +486,13 @@ func (r *RawClient) CompletePasswordProviderMfa(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.ProviderLinkResponse]{
+	return &core.Response[*v3.ProviderLinkResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -501,7 +501,7 @@ func (r *RawClient) CompletePasswordProviderMfa(
 
 func (r *RawClient) ConnectEmailAuthProvider(
 	ctx context.Context,
-	request *junctiongo.EmailProviderAuthLink,
+	request *v3.EmailProviderAuthLink,
 	opts ...option.RequestOption,
 ) (*core.Response[any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -536,7 +536,7 @@ func (r *RawClient) ConnectEmailAuthProvider(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -551,9 +551,9 @@ func (r *RawClient) ConnectEmailAuthProvider(
 
 func (r *RawClient) GetAllProviders(
 	ctx context.Context,
-	request *junctiongo.GetAllProvidersLinkRequest,
+	request *v3.GetAllProvidersLinkRequest,
 	opts ...option.RequestOption,
-) (*core.Response[[]*junctiongo.SourceLink], error) {
+) (*core.Response[[]*v3.SourceLink], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -569,7 +569,7 @@ func (r *RawClient) GetAllProviders(
 		headers.Add("x-vital-link-token", *request.VitalLinkToken)
 	}
 
-	var response []*junctiongo.SourceLink
+	var response []*v3.SourceLink
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -582,13 +582,13 @@ func (r *RawClient) GetAllProviders(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[[]*junctiongo.SourceLink]{
+	return &core.Response[[]*v3.SourceLink]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -597,9 +597,9 @@ func (r *RawClient) GetAllProviders(
 
 func (r *RawClient) ConnectDemoProvider(
 	ctx context.Context,
-	request *junctiongo.DemoConnectionCreationPayload,
+	request *v3.DemoConnectionCreationPayload,
 	opts ...option.RequestOption,
-) (*core.Response[*junctiongo.DemoConnectionStatus], error) {
+) (*core.Response[*v3.DemoConnectionStatus], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -612,7 +612,7 @@ func (r *RawClient) ConnectDemoProvider(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *junctiongo.DemoConnectionStatus
+	var response *v3.DemoConnectionStatus
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -626,13 +626,13 @@ func (r *RawClient) ConnectDemoProvider(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*junctiongo.DemoConnectionStatus]{
+	return &core.Response[*v3.DemoConnectionStatus]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

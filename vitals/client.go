@@ -5,10 +5,10 @@ package vitals
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) WorkoutSwimmingStrokeGrouped(
 	ctx context.Context,
-	request *junctiongo.WorkoutSwimmingStrokeGroupedVitalsRequest,
+	request *v3.WorkoutSwimmingStrokeGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedWorkoutSwimmingStrokeResponse, error) {
+) (*v3.GroupedWorkoutSwimmingStrokeResponse, error) {
 	response, err := c.WithRawResponse.WorkoutSwimmingStrokeGrouped(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) WorkoutSwimmingStrokeGrouped(
 
 func (c *Client) WorkoutDistanceGrouped(
 	ctx context.Context,
-	request *junctiongo.WorkoutDistanceGroupedVitalsRequest,
+	request *v3.WorkoutDistanceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedWorkoutDistanceResponse, error) {
+) (*v3.GroupedWorkoutDistanceResponse, error) {
 	response, err := c.WithRawResponse.WorkoutDistanceGrouped(
 		ctx,
 		request,
@@ -68,9 +68,9 @@ func (c *Client) WorkoutDistanceGrouped(
 
 func (c *Client) HeartRateRecoveryOneMinuteGrouped(
 	ctx context.Context,
-	request *junctiongo.HeartRateRecoveryOneMinuteGroupedVitalsRequest,
+	request *v3.HeartRateRecoveryOneMinuteGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedHeartRateRecoveryOneMinuteResponse, error) {
+) (*v3.GroupedHeartRateRecoveryOneMinuteResponse, error) {
 	response, err := c.WithRawResponse.HeartRateRecoveryOneMinuteGrouped(
 		ctx,
 		request,
@@ -84,9 +84,9 @@ func (c *Client) HeartRateRecoveryOneMinuteGrouped(
 
 func (c *Client) WaistCircumferenceGrouped(
 	ctx context.Context,
-	request *junctiongo.WaistCircumferenceGroupedVitalsRequest,
+	request *v3.WaistCircumferenceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedWaistCircumferenceResponse, error) {
+) (*v3.GroupedWaistCircumferenceResponse, error) {
 	response, err := c.WithRawResponse.WaistCircumferenceGrouped(
 		ctx,
 		request,
@@ -100,9 +100,9 @@ func (c *Client) WaistCircumferenceGrouped(
 
 func (c *Client) LeanBodyMassGrouped(
 	ctx context.Context,
-	request *junctiongo.LeanBodyMassGroupedVitalsRequest,
+	request *v3.LeanBodyMassGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedLeanBodyMassResponse, error) {
+) (*v3.GroupedLeanBodyMassResponse, error) {
 	response, err := c.WithRawResponse.LeanBodyMassGrouped(
 		ctx,
 		request,
@@ -116,9 +116,9 @@ func (c *Client) LeanBodyMassGrouped(
 
 func (c *Client) BodyMassIndexGrouped(
 	ctx context.Context,
-	request *junctiongo.BodyMassIndexGroupedVitalsRequest,
+	request *v3.BodyMassIndexGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBodyMassIndexResponse, error) {
+) (*v3.GroupedBodyMassIndexResponse, error) {
 	response, err := c.WithRawResponse.BodyMassIndexGrouped(
 		ctx,
 		request,
@@ -132,9 +132,9 @@ func (c *Client) BodyMassIndexGrouped(
 
 func (c *Client) BasalBodyTemperatureGrouped(
 	ctx context.Context,
-	request *junctiongo.BasalBodyTemperatureGroupedVitalsRequest,
+	request *v3.BasalBodyTemperatureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBasalBodyTemperatureResponse, error) {
+) (*v3.GroupedBasalBodyTemperatureResponse, error) {
 	response, err := c.WithRawResponse.BasalBodyTemperatureGrouped(
 		ctx,
 		request,
@@ -148,9 +148,9 @@ func (c *Client) BasalBodyTemperatureGrouped(
 
 func (c *Client) HandwashingGrouped(
 	ctx context.Context,
-	request *junctiongo.HandwashingGroupedVitalsRequest,
+	request *v3.HandwashingGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedHandwashingResponse, error) {
+) (*v3.GroupedHandwashingResponse, error) {
 	response, err := c.WithRawResponse.HandwashingGrouped(
 		ctx,
 		request,
@@ -164,9 +164,9 @@ func (c *Client) HandwashingGrouped(
 
 func (c *Client) DaylightExposureGrouped(
 	ctx context.Context,
-	request *junctiongo.DaylightExposureGroupedVitalsRequest,
+	request *v3.DaylightExposureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedDaylightExposureResponse, error) {
+) (*v3.GroupedDaylightExposureResponse, error) {
 	response, err := c.WithRawResponse.DaylightExposureGrouped(
 		ctx,
 		request,
@@ -180,9 +180,9 @@ func (c *Client) DaylightExposureGrouped(
 
 func (c *Client) UvExposureGrouped(
 	ctx context.Context,
-	request *junctiongo.UvExposureGroupedVitalsRequest,
+	request *v3.UvExposureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedUvExposureResponse, error) {
+) (*v3.GroupedUvExposureResponse, error) {
 	response, err := c.WithRawResponse.UvExposureGrouped(
 		ctx,
 		request,
@@ -196,9 +196,9 @@ func (c *Client) UvExposureGrouped(
 
 func (c *Client) FallGrouped(
 	ctx context.Context,
-	request *junctiongo.FallGroupedVitalsRequest,
+	request *v3.FallGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedFallResponse, error) {
+) (*v3.GroupedFallResponse, error) {
 	response, err := c.WithRawResponse.FallGrouped(
 		ctx,
 		request,
@@ -212,9 +212,9 @@ func (c *Client) FallGrouped(
 
 func (c *Client) InhalerUsageGrouped(
 	ctx context.Context,
-	request *junctiongo.InhalerUsageGroupedVitalsRequest,
+	request *v3.InhalerUsageGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedInhalerUsageResponse, error) {
+) (*v3.GroupedInhalerUsageResponse, error) {
 	response, err := c.WithRawResponse.InhalerUsageGrouped(
 		ctx,
 		request,
@@ -228,9 +228,9 @@ func (c *Client) InhalerUsageGrouped(
 
 func (c *Client) PeakExpiratoryFlowRateGrouped(
 	ctx context.Context,
-	request *junctiongo.PeakExpiratoryFlowRateGroupedVitalsRequest,
+	request *v3.PeakExpiratoryFlowRateGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedPeakExpiratoryFlowRateResponse, error) {
+) (*v3.GroupedPeakExpiratoryFlowRateResponse, error) {
 	response, err := c.WithRawResponse.PeakExpiratoryFlowRateGrouped(
 		ctx,
 		request,
@@ -244,9 +244,9 @@ func (c *Client) PeakExpiratoryFlowRateGrouped(
 
 func (c *Client) ForcedVitalCapacityGrouped(
 	ctx context.Context,
-	request *junctiongo.ForcedVitalCapacityGroupedVitalsRequest,
+	request *v3.ForcedVitalCapacityGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedForcedVitalCapacityResponse, error) {
+) (*v3.GroupedForcedVitalCapacityResponse, error) {
 	response, err := c.WithRawResponse.ForcedVitalCapacityGrouped(
 		ctx,
 		request,
@@ -260,9 +260,9 @@ func (c *Client) ForcedVitalCapacityGrouped(
 
 func (c *Client) ForcedExpiratoryVolume1Grouped(
 	ctx context.Context,
-	request *junctiongo.ForcedExpiratoryVolume1GroupedVitalsRequest,
+	request *v3.ForcedExpiratoryVolume1GroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedForcedExpiratoryVolume1Response, error) {
+) (*v3.GroupedForcedExpiratoryVolume1Response, error) {
 	response, err := c.WithRawResponse.ForcedExpiratoryVolume1Grouped(
 		ctx,
 		request,
@@ -276,9 +276,9 @@ func (c *Client) ForcedExpiratoryVolume1Grouped(
 
 func (c *Client) WheelchairPushGrouped(
 	ctx context.Context,
-	request *junctiongo.WheelchairPushGroupedVitalsRequest,
+	request *v3.WheelchairPushGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedWheelchairPushResponse, error) {
+) (*v3.GroupedWheelchairPushResponse, error) {
 	response, err := c.WithRawResponse.WheelchairPushGrouped(
 		ctx,
 		request,
@@ -292,9 +292,9 @@ func (c *Client) WheelchairPushGrouped(
 
 func (c *Client) SleepBreathingDisturbanceGrouped(
 	ctx context.Context,
-	request *junctiongo.SleepBreathingDisturbanceGroupedVitalsRequest,
+	request *v3.SleepBreathingDisturbanceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedSleepBreathingDisturbanceResponse, error) {
+) (*v3.GroupedSleepBreathingDisturbanceResponse, error) {
 	response, err := c.WithRawResponse.SleepBreathingDisturbanceGrouped(
 		ctx,
 		request,
@@ -308,9 +308,9 @@ func (c *Client) SleepBreathingDisturbanceGrouped(
 
 func (c *Client) SleepApneaAlertGrouped(
 	ctx context.Context,
-	request *junctiongo.SleepApneaAlertGroupedVitalsRequest,
+	request *v3.SleepApneaAlertGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedSleepApneaAlertResponse, error) {
+) (*v3.GroupedSleepApneaAlertResponse, error) {
 	response, err := c.WithRawResponse.SleepApneaAlertGrouped(
 		ctx,
 		request,
@@ -324,9 +324,9 @@ func (c *Client) SleepApneaAlertGrouped(
 
 func (c *Client) StandDurationGrouped(
 	ctx context.Context,
-	request *junctiongo.StandDurationGroupedVitalsRequest,
+	request *v3.StandDurationGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedStandDurationResponse, error) {
+) (*v3.GroupedStandDurationResponse, error) {
 	response, err := c.WithRawResponse.StandDurationGrouped(
 		ctx,
 		request,
@@ -340,9 +340,9 @@ func (c *Client) StandDurationGrouped(
 
 func (c *Client) StandHourGrouped(
 	ctx context.Context,
-	request *junctiongo.StandHourGroupedVitalsRequest,
+	request *v3.StandHourGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedStandHourResponse, error) {
+) (*v3.GroupedStandHourResponse, error) {
 	response, err := c.WithRawResponse.StandHourGrouped(
 		ctx,
 		request,
@@ -356,9 +356,9 @@ func (c *Client) StandHourGrouped(
 
 func (c *Client) HeartRateAlertGrouped(
 	ctx context.Context,
-	request *junctiongo.HeartRateAlertGroupedVitalsRequest,
+	request *v3.HeartRateAlertGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedHeartRateAlertResponse, error) {
+) (*v3.GroupedHeartRateAlertResponse, error) {
 	response, err := c.WithRawResponse.HeartRateAlertGrouped(
 		ctx,
 		request,
@@ -372,9 +372,9 @@ func (c *Client) HeartRateAlertGrouped(
 
 func (c *Client) AfibBurdenGrouped(
 	ctx context.Context,
-	request *junctiongo.AfibBurdenGroupedVitalsRequest,
+	request *v3.AfibBurdenGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedAFibBurdenResponse, error) {
+) (*v3.GroupedAFibBurdenResponse, error) {
 	response, err := c.WithRawResponse.AfibBurdenGrouped(
 		ctx,
 		request,
@@ -388,9 +388,9 @@ func (c *Client) AfibBurdenGrouped(
 
 func (c *Client) WorkoutDurationGrouped(
 	ctx context.Context,
-	request *junctiongo.WorkoutDurationGroupedVitalsRequest,
+	request *v3.WorkoutDurationGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedWorkoutDurationResponse, error) {
+) (*v3.GroupedWorkoutDurationResponse, error) {
 	response, err := c.WithRawResponse.WorkoutDurationGrouped(
 		ctx,
 		request,
@@ -404,9 +404,9 @@ func (c *Client) WorkoutDurationGrouped(
 
 func (c *Client) Vo2MaxGrouped(
 	ctx context.Context,
-	request *junctiongo.Vo2MaxGroupedVitalsRequest,
+	request *v3.Vo2MaxGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedVo2MaxResponse, error) {
+) (*v3.GroupedVo2MaxResponse, error) {
 	response, err := c.WithRawResponse.Vo2MaxGrouped(
 		ctx,
 		request,
@@ -420,9 +420,9 @@ func (c *Client) Vo2MaxGrouped(
 
 func (c *Client) StressLevelGrouped(
 	ctx context.Context,
-	request *junctiongo.StressLevelGroupedVitalsRequest,
+	request *v3.StressLevelGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedStressLevelResponse, error) {
+) (*v3.GroupedStressLevelResponse, error) {
 	response, err := c.WithRawResponse.StressLevelGrouped(
 		ctx,
 		request,
@@ -436,9 +436,9 @@ func (c *Client) StressLevelGrouped(
 
 func (c *Client) MindfulnessMinutesGrouped(
 	ctx context.Context,
-	request *junctiongo.MindfulnessMinutesGroupedVitalsRequest,
+	request *v3.MindfulnessMinutesGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedMindfulnessMinutesResponse, error) {
+) (*v3.GroupedMindfulnessMinutesResponse, error) {
 	response, err := c.WithRawResponse.MindfulnessMinutesGrouped(
 		ctx,
 		request,
@@ -452,9 +452,9 @@ func (c *Client) MindfulnessMinutesGrouped(
 
 func (c *Client) CaffeineGrouped(
 	ctx context.Context,
-	request *junctiongo.CaffeineGroupedVitalsRequest,
+	request *v3.CaffeineGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedCaffeineResponse, error) {
+) (*v3.GroupedCaffeineResponse, error) {
 	response, err := c.WithRawResponse.CaffeineGrouped(
 		ctx,
 		request,
@@ -468,9 +468,9 @@ func (c *Client) CaffeineGrouped(
 
 func (c *Client) WaterGrouped(
 	ctx context.Context,
-	request *junctiongo.WaterGroupedVitalsRequest,
+	request *v3.WaterGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedWaterResponse, error) {
+) (*v3.GroupedWaterResponse, error) {
 	response, err := c.WithRawResponse.WaterGrouped(
 		ctx,
 		request,
@@ -484,9 +484,9 @@ func (c *Client) WaterGrouped(
 
 func (c *Client) StepsGrouped(
 	ctx context.Context,
-	request *junctiongo.StepsGroupedVitalsRequest,
+	request *v3.StepsGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedStepsResponse, error) {
+) (*v3.GroupedStepsResponse, error) {
 	response, err := c.WithRawResponse.StepsGrouped(
 		ctx,
 		request,
@@ -500,9 +500,9 @@ func (c *Client) StepsGrouped(
 
 func (c *Client) FloorsClimbedGrouped(
 	ctx context.Context,
-	request *junctiongo.FloorsClimbedGroupedVitalsRequest,
+	request *v3.FloorsClimbedGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedFloorsClimbedResponse, error) {
+) (*v3.GroupedFloorsClimbedResponse, error) {
 	response, err := c.WithRawResponse.FloorsClimbedGrouped(
 		ctx,
 		request,
@@ -516,9 +516,9 @@ func (c *Client) FloorsClimbedGrouped(
 
 func (c *Client) DistanceGrouped(
 	ctx context.Context,
-	request *junctiongo.DistanceGroupedVitalsRequest,
+	request *v3.DistanceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedDistanceResponse, error) {
+) (*v3.GroupedDistanceResponse, error) {
 	response, err := c.WithRawResponse.DistanceGrouped(
 		ctx,
 		request,
@@ -532,9 +532,9 @@ func (c *Client) DistanceGrouped(
 
 func (c *Client) CaloriesBasalGrouped(
 	ctx context.Context,
-	request *junctiongo.CaloriesBasalGroupedVitalsRequest,
+	request *v3.CaloriesBasalGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedCaloriesBasalResponse, error) {
+) (*v3.GroupedCaloriesBasalResponse, error) {
 	response, err := c.WithRawResponse.CaloriesBasalGrouped(
 		ctx,
 		request,
@@ -548,9 +548,9 @@ func (c *Client) CaloriesBasalGrouped(
 
 func (c *Client) CaloriesActiveGrouped(
 	ctx context.Context,
-	request *junctiongo.CaloriesActiveGroupedVitalsRequest,
+	request *v3.CaloriesActiveGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedCaloriesActiveResponse, error) {
+) (*v3.GroupedCaloriesActiveResponse, error) {
 	response, err := c.WithRawResponse.CaloriesActiveGrouped(
 		ctx,
 		request,
@@ -564,9 +564,9 @@ func (c *Client) CaloriesActiveGrouped(
 
 func (c *Client) RespiratoryRateGrouped(
 	ctx context.Context,
-	request *junctiongo.RespiratoryRateGroupedVitalsRequest,
+	request *v3.RespiratoryRateGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedRespiratoryRateResponse, error) {
+) (*v3.GroupedRespiratoryRateResponse, error) {
 	response, err := c.WithRawResponse.RespiratoryRateGrouped(
 		ctx,
 		request,
@@ -580,9 +580,9 @@ func (c *Client) RespiratoryRateGrouped(
 
 func (c *Client) NoteGrouped(
 	ctx context.Context,
-	request *junctiongo.NoteGroupedVitalsRequest,
+	request *v3.NoteGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedNoteResponse, error) {
+) (*v3.GroupedNoteResponse, error) {
 	response, err := c.WithRawResponse.NoteGrouped(
 		ctx,
 		request,
@@ -596,9 +596,9 @@ func (c *Client) NoteGrouped(
 
 func (c *Client) InsulinInjectionGrouped(
 	ctx context.Context,
-	request *junctiongo.InsulinInjectionGroupedVitalsRequest,
+	request *v3.InsulinInjectionGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedInsulinInjectionResponse, error) {
+) (*v3.GroupedInsulinInjectionResponse, error) {
 	response, err := c.WithRawResponse.InsulinInjectionGrouped(
 		ctx,
 		request,
@@ -612,9 +612,9 @@ func (c *Client) InsulinInjectionGrouped(
 
 func (c *Client) IgeGrouped(
 	ctx context.Context,
-	request *junctiongo.IgeGroupedVitalsRequest,
+	request *v3.IgeGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedIgeResponse, error) {
+) (*v3.GroupedIgeResponse, error) {
 	response, err := c.WithRawResponse.IgeGrouped(
 		ctx,
 		request,
@@ -628,9 +628,9 @@ func (c *Client) IgeGrouped(
 
 func (c *Client) IggGrouped(
 	ctx context.Context,
-	request *junctiongo.IggGroupedVitalsRequest,
+	request *v3.IggGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedIggResponse, error) {
+) (*v3.GroupedIggResponse, error) {
 	response, err := c.WithRawResponse.IggGrouped(
 		ctx,
 		request,
@@ -644,9 +644,9 @@ func (c *Client) IggGrouped(
 
 func (c *Client) HrvGrouped(
 	ctx context.Context,
-	request *junctiongo.HrvGroupedVitalsRequest,
+	request *v3.HrvGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedHrvResponse, error) {
+) (*v3.GroupedHrvResponse, error) {
 	response, err := c.WithRawResponse.HrvGrouped(
 		ctx,
 		request,
@@ -660,9 +660,9 @@ func (c *Client) HrvGrouped(
 
 func (c *Client) HeartrateGrouped(
 	ctx context.Context,
-	request *junctiongo.HeartrateGroupedVitalsRequest,
+	request *v3.HeartrateGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedHeartRateResponse, error) {
+) (*v3.GroupedHeartRateResponse, error) {
 	response, err := c.WithRawResponse.HeartrateGrouped(
 		ctx,
 		request,
@@ -676,9 +676,9 @@ func (c *Client) HeartrateGrouped(
 
 func (c *Client) GlucoseGrouped(
 	ctx context.Context,
-	request *junctiongo.GlucoseGroupedVitalsRequest,
+	request *v3.GlucoseGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedGlucoseResponse, error) {
+) (*v3.GroupedGlucoseResponse, error) {
 	response, err := c.WithRawResponse.GlucoseGrouped(
 		ctx,
 		request,
@@ -692,9 +692,9 @@ func (c *Client) GlucoseGrouped(
 
 func (c *Client) CholesterolGrouped(
 	ctx context.Context,
-	request *junctiongo.CholesterolGroupedVitalsRequest,
+	request *v3.CholesterolGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedCholesterolResponse, error) {
+) (*v3.GroupedCholesterolResponse, error) {
 	response, err := c.WithRawResponse.CholesterolGrouped(
 		ctx,
 		request,
@@ -708,9 +708,9 @@ func (c *Client) CholesterolGrouped(
 
 func (c *Client) CarbohydratesGrouped(
 	ctx context.Context,
-	request *junctiongo.CarbohydratesGroupedVitalsRequest,
+	request *v3.CarbohydratesGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedCarbohydratesResponse, error) {
+) (*v3.GroupedCarbohydratesResponse, error) {
 	response, err := c.WithRawResponse.CarbohydratesGrouped(
 		ctx,
 		request,
@@ -724,9 +724,9 @@ func (c *Client) CarbohydratesGrouped(
 
 func (c *Client) BodyTemperatureDeltaGrouped(
 	ctx context.Context,
-	request *junctiongo.BodyTemperatureDeltaGroupedVitalsRequest,
+	request *v3.BodyTemperatureDeltaGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBodyTemperatureDeltaResponse, error) {
+) (*v3.GroupedBodyTemperatureDeltaResponse, error) {
 	response, err := c.WithRawResponse.BodyTemperatureDeltaGrouped(
 		ctx,
 		request,
@@ -740,9 +740,9 @@ func (c *Client) BodyTemperatureDeltaGrouped(
 
 func (c *Client) BodyTemperatureGrouped(
 	ctx context.Context,
-	request *junctiongo.BodyTemperatureGroupedVitalsRequest,
+	request *v3.BodyTemperatureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBodyTemperatureResponse, error) {
+) (*v3.GroupedBodyTemperatureResponse, error) {
 	response, err := c.WithRawResponse.BodyTemperatureGrouped(
 		ctx,
 		request,
@@ -756,9 +756,9 @@ func (c *Client) BodyTemperatureGrouped(
 
 func (c *Client) BodyWeightGrouped(
 	ctx context.Context,
-	request *junctiongo.BodyWeightGroupedVitalsRequest,
+	request *v3.BodyWeightGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBodyWeightResponse, error) {
+) (*v3.GroupedBodyWeightResponse, error) {
 	response, err := c.WithRawResponse.BodyWeightGrouped(
 		ctx,
 		request,
@@ -772,9 +772,9 @@ func (c *Client) BodyWeightGrouped(
 
 func (c *Client) BodyFatGrouped(
 	ctx context.Context,
-	request *junctiongo.BodyFatGroupedVitalsRequest,
+	request *v3.BodyFatGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBodyFatResponse, error) {
+) (*v3.GroupedBodyFatResponse, error) {
 	response, err := c.WithRawResponse.BodyFatGrouped(
 		ctx,
 		request,
@@ -788,9 +788,9 @@ func (c *Client) BodyFatGrouped(
 
 func (c *Client) BloodOxygenGrouped(
 	ctx context.Context,
-	request *junctiongo.BloodOxygenGroupedVitalsRequest,
+	request *v3.BloodOxygenGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBloodOxygenResponse, error) {
+) (*v3.GroupedBloodOxygenResponse, error) {
 	response, err := c.WithRawResponse.BloodOxygenGrouped(
 		ctx,
 		request,
@@ -804,9 +804,9 @@ func (c *Client) BloodOxygenGrouped(
 
 func (c *Client) ElectrocardiogramVoltageGrouped(
 	ctx context.Context,
-	request *junctiongo.ElectrocardiogramVoltageGroupedVitalsRequest,
+	request *v3.ElectrocardiogramVoltageGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedElectrocardiogramVoltageResponse, error) {
+) (*v3.GroupedElectrocardiogramVoltageResponse, error) {
 	response, err := c.WithRawResponse.ElectrocardiogramVoltageGrouped(
 		ctx,
 		request,
@@ -820,9 +820,9 @@ func (c *Client) ElectrocardiogramVoltageGrouped(
 
 func (c *Client) BloodPressureGrouped(
 	ctx context.Context,
-	request *junctiongo.BloodPressureGroupedVitalsRequest,
+	request *v3.BloodPressureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.GroupedBloodPressureResponse, error) {
+) (*v3.GroupedBloodPressureResponse, error) {
 	response, err := c.WithRawResponse.BloodPressureGrouped(
 		ctx,
 		request,

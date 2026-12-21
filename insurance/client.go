@@ -5,10 +5,10 @@ package insurance
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) SearchGetPayorInfo(
 	ctx context.Context,
-	request *junctiongo.SearchGetPayorInfoInsuranceRequest,
+	request *v3.SearchGetPayorInfoInsuranceRequest,
 	opts ...option.RequestOption,
-) ([]*junctiongo.ClientFacingPayorSearchResponse, error) {
+) ([]*v3.ClientFacingPayorSearchResponse, error) {
 	response, err := c.WithRawResponse.SearchGetPayorInfo(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) SearchGetPayorInfo(
 
 func (c *Client) SearchPayorInfo(
 	ctx context.Context,
-	request *junctiongo.PayorSearchRequest,
+	request *v3.PayorSearchRequest,
 	opts ...option.RequestOption,
-) ([]*junctiongo.ClientFacingPayorSearchResponseDeprecated, error) {
+) ([]*v3.ClientFacingPayorSearchResponseDeprecated, error) {
 	response, err := c.WithRawResponse.SearchPayorInfo(
 		ctx,
 		request,
@@ -68,9 +68,9 @@ func (c *Client) SearchPayorInfo(
 
 func (c *Client) SearchDiagnosis(
 	ctx context.Context,
-	request *junctiongo.SearchDiagnosisInsuranceRequest,
+	request *v3.SearchDiagnosisInsuranceRequest,
 	opts ...option.RequestOption,
-) ([]*junctiongo.ClientFacingDiagnosisInformation, error) {
+) ([]*v3.ClientFacingDiagnosisInformation, error) {
 	response, err := c.WithRawResponse.SearchDiagnosis(
 		ctx,
 		request,
