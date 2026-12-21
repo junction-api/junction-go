@@ -5,18 +5,20 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v2/internal"
+	internal "github.com/junction-api/junction-go/v3/internal"
 	big "math/big"
 )
 
 var (
 	getTeamLabAccountsLabAccountRequestFieldLabAccountId = big.NewInt(1 << 0)
 	getTeamLabAccountsLabAccountRequestFieldStatus       = big.NewInt(1 << 1)
+	getTeamLabAccountsLabAccountRequestFieldLabSlug      = big.NewInt(1 << 2)
 )
 
 type GetTeamLabAccountsLabAccountRequest struct {
 	LabAccountId *string           `json:"-" url:"lab_account_id,omitempty"`
 	Status       *LabAccountStatus `json:"-" url:"status,omitempty"`
+	LabSlug      *Labs             `json:"-" url:"lab_slug,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -43,6 +45,13 @@ func (g *GetTeamLabAccountsLabAccountRequest) SetStatus(status *LabAccountStatus
 	g.require(getTeamLabAccountsLabAccountRequestFieldStatus)
 }
 
+// SetLabSlug sets the LabSlug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTeamLabAccountsLabAccountRequest) SetLabSlug(labSlug *Labs) {
+	g.LabSlug = labSlug
+	g.require(getTeamLabAccountsLabAccountRequestFieldLabSlug)
+}
+
 var (
 	clientFacingLabAccountFieldId                   = big.NewInt(1 << 0)
 	clientFacingLabAccountFieldLab                  = big.NewInt(1 << 1)
@@ -53,8 +62,9 @@ var (
 	clientFacingLabAccountFieldAccountName          = big.NewInt(1 << 6)
 	clientFacingLabAccountFieldDefaultClinicalNotes = big.NewInt(1 << 7)
 	clientFacingLabAccountFieldBusinessUnits        = big.NewInt(1 << 8)
-	clientFacingLabAccountFieldAllowedBilling       = big.NewInt(1 << 9)
-	clientFacingLabAccountFieldTeamIdAllowlist      = big.NewInt(1 << 10)
+	clientFacingLabAccountFieldOwner                = big.NewInt(1 << 9)
+	clientFacingLabAccountFieldAllowedBilling       = big.NewInt(1 << 10)
+	clientFacingLabAccountFieldTeamIdAllowlist      = big.NewInt(1 << 11)
 )
 
 type ClientFacingLabAccount struct {
@@ -70,8 +80,10 @@ type ClientFacingLabAccount struct {
 	AccountName          *string                 `json:"account_name,omitempty" url:"account_name,omitempty"`
 	DefaultClinicalNotes *string                 `json:"default_clinical_notes,omitempty" url:"default_clinical_notes,omitempty"`
 	BusinessUnits        []string                `json:"business_units,omitempty" url:"business_units,omitempty"`
-	AllowedBilling       map[string][]UsState    `json:"allowed_billing" url:"allowed_billing"`
-	TeamIdAllowlist      []string                `json:"team_id_allowlist" url:"team_id_allowlist"`
+	// ℹ️ This enum is non-exhaustive.
+	Owner           LabAccountOwner      `json:"owner" url:"owner"`
+	AllowedBilling  map[string][]UsState `json:"allowed_billing" url:"allowed_billing"`
+	TeamIdAllowlist []string             `json:"team_id_allowlist" url:"team_id_allowlist"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -141,6 +153,13 @@ func (c *ClientFacingLabAccount) GetBusinessUnits() []string {
 		return nil
 	}
 	return c.BusinessUnits
+}
+
+func (c *ClientFacingLabAccount) GetOwner() LabAccountOwner {
+	if c == nil {
+		return ""
+	}
+	return c.Owner
 }
 
 func (c *ClientFacingLabAccount) GetAllowedBilling() map[string][]UsState {
@@ -234,6 +253,13 @@ func (c *ClientFacingLabAccount) SetBusinessUnits(businessUnits []string) {
 	c.require(clientFacingLabAccountFieldBusinessUnits)
 }
 
+// SetOwner sets the Owner field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingLabAccount) SetOwner(owner LabAccountOwner) {
+	c.Owner = owner
+	c.require(clientFacingLabAccountFieldOwner)
+}
+
 // SetAllowedBilling sets the AllowedBilling field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClientFacingLabAccount) SetAllowedBilling(allowedBilling map[string][]UsState) {
@@ -291,11 +317,18 @@ func (c *ClientFacingLabAccount) String() string {
 }
 
 var (
-	getTeamLabAccountsResponseFieldData = big.NewInt(1 << 0)
+	getTeamLabAccountsResponseFieldData              = big.NewInt(1 << 0)
+	getTeamLabAccountsResponseFieldCustomerAccounts  = big.NewInt(1 << 1)
+	getTeamLabAccountsResponseFieldSelectionState    = big.NewInt(1 << 2)
+	getTeamLabAccountsResponseFieldSelectedAccountId = big.NewInt(1 << 3)
 )
 
 type GetTeamLabAccountsResponse struct {
-	Data []*ClientFacingLabAccount `json:"data,omitempty" url:"data,omitempty"`
+	Data             []*ClientFacingLabAccount `json:"data,omitempty" url:"data,omitempty"`
+	CustomerAccounts []*ClientFacingLabAccount `json:"customer_accounts,omitempty" url:"customer_accounts,omitempty"`
+	// ℹ️ This enum is non-exhaustive.
+	SelectionState    LabAccountSelectionState `json:"selection_state" url:"selection_state"`
+	SelectedAccountId *string                  `json:"selected_account_id,omitempty" url:"selected_account_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -309,6 +342,27 @@ func (g *GetTeamLabAccountsResponse) GetData() []*ClientFacingLabAccount {
 		return nil
 	}
 	return g.Data
+}
+
+func (g *GetTeamLabAccountsResponse) GetCustomerAccounts() []*ClientFacingLabAccount {
+	if g == nil {
+		return nil
+	}
+	return g.CustomerAccounts
+}
+
+func (g *GetTeamLabAccountsResponse) GetSelectionState() LabAccountSelectionState {
+	if g == nil {
+		return ""
+	}
+	return g.SelectionState
+}
+
+func (g *GetTeamLabAccountsResponse) GetSelectedAccountId() *string {
+	if g == nil {
+		return nil
+	}
+	return g.SelectedAccountId
 }
 
 func (g *GetTeamLabAccountsResponse) GetExtraProperties() map[string]interface{} {
@@ -330,6 +384,27 @@ func (g *GetTeamLabAccountsResponse) require(field *big.Int) {
 func (g *GetTeamLabAccountsResponse) SetData(data []*ClientFacingLabAccount) {
 	g.Data = data
 	g.require(getTeamLabAccountsResponseFieldData)
+}
+
+// SetCustomerAccounts sets the CustomerAccounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTeamLabAccountsResponse) SetCustomerAccounts(customerAccounts []*ClientFacingLabAccount) {
+	g.CustomerAccounts = customerAccounts
+	g.require(getTeamLabAccountsResponseFieldCustomerAccounts)
+}
+
+// SetSelectionState sets the SelectionState field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTeamLabAccountsResponse) SetSelectionState(selectionState LabAccountSelectionState) {
+	g.SelectionState = selectionState
+	g.require(getTeamLabAccountsResponseFieldSelectionState)
+}
+
+// SetSelectedAccountId sets the SelectedAccountId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTeamLabAccountsResponse) SetSelectedAccountId(selectedAccountId *string) {
+	g.SelectedAccountId = selectedAccountId
+	g.require(getTeamLabAccountsResponseFieldSelectedAccountId)
 }
 
 func (g *GetTeamLabAccountsResponse) UnmarshalJSON(data []byte) error {
@@ -405,6 +480,55 @@ func NewLabAccountDelegatedFlowFromString(s string) (LabAccountDelegatedFlow, er
 }
 
 func (l LabAccountDelegatedFlow) Ptr() *LabAccountDelegatedFlow {
+	return &l
+}
+
+// ℹ️ This enum is non-exhaustive.
+type LabAccountOwner string
+
+const (
+	LabAccountOwnerPlatform LabAccountOwner = "platform"
+	LabAccountOwnerCustomer LabAccountOwner = "customer"
+)
+
+func NewLabAccountOwnerFromString(s string) (LabAccountOwner, error) {
+	switch s {
+	case "platform":
+		return LabAccountOwnerPlatform, nil
+	case "customer":
+		return LabAccountOwnerCustomer, nil
+	}
+	var t LabAccountOwner
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l LabAccountOwner) Ptr() *LabAccountOwner {
+	return &l
+}
+
+// ℹ️ This enum is non-exhaustive.
+type LabAccountSelectionState string
+
+const (
+	LabAccountSelectionStateFallback LabAccountSelectionState = "fallback"
+	LabAccountSelectionStateImplicit LabAccountSelectionState = "implicit"
+	LabAccountSelectionStateRequired LabAccountSelectionState = "required"
+)
+
+func NewLabAccountSelectionStateFromString(s string) (LabAccountSelectionState, error) {
+	switch s {
+	case "fallback":
+		return LabAccountSelectionStateFallback, nil
+	case "implicit":
+		return LabAccountSelectionStateImplicit, nil
+	case "required":
+		return LabAccountSelectionStateRequired, nil
+	}
+	var t LabAccountSelectionState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l LabAccountSelectionState) Ptr() *LabAccountSelectionState {
 	return &l
 }
 

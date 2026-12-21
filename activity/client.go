@@ -5,10 +5,10 @@ package activity
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get activity summary for user_id
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetActivityRequest,
+	request *v3.GetActivityRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientActivityResponse, error) {
+) (*v3.ClientActivityResponse, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 // Get raw activity summary for user_id
 func (c *Client) GetRaw(
 	ctx context.Context,
-	request *junctiongo.GetRawActivityRequest,
+	request *v3.GetRawActivityRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.RawActivityResponse, error) {
+) (*v3.RawActivityResponse, error) {
 	response, err := c.WithRawResponse.GetRaw(
 		ctx,
 		request,

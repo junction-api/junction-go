@@ -5,10 +5,10 @@ package meal
 import (
 	context "context"
 
-	junctiongo "github.com/junction-api/junction-go/v2"
-	core "github.com/junction-api/junction-go/v2/core"
-	internal "github.com/junction-api/junction-go/v2/internal"
-	option "github.com/junction-api/junction-go/v2/option"
+	v3 "github.com/junction-api/junction-go/v3"
+	core "github.com/junction-api/junction-go/v3/core"
+	internal "github.com/junction-api/junction-go/v3/internal"
+	option "github.com/junction-api/junction-go/v3/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get user's meals
 func (c *Client) Get(
 	ctx context.Context,
-	request *junctiongo.GetMealRequest,
+	request *v3.GetMealRequest,
 	opts ...option.RequestOption,
-) (*junctiongo.ClientFacingMealResponse, error) {
+) (*v3.ClientFacingMealResponse, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,

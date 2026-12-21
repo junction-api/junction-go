@@ -761,6 +761,22 @@ func TestSettersMarkExplicitLastAttempt(t *testing.T) {
 }
 
 func TestSettersSingleHistoricalPullStatistics(t *testing.T) {
+	t.Run("SetCompletedRangeStart", func(t *testing.T) {
+		obj := &SingleHistoricalPullStatistics{}
+		var fernTestValueCompletedRangeStart *string
+		obj.SetCompletedRangeStart(fernTestValueCompletedRangeStart)
+		assert.Equal(t, fernTestValueCompletedRangeStart, obj.CompletedRangeStart)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCompletedRangeEnd", func(t *testing.T) {
+		obj := &SingleHistoricalPullStatistics{}
+		var fernTestValueCompletedRangeEnd *string
+		obj.SetCompletedRangeEnd(fernTestValueCompletedRangeEnd)
+		assert.Equal(t, fernTestValueCompletedRangeEnd, obj.CompletedRangeEnd)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetStatus", func(t *testing.T) {
 		obj := &SingleHistoricalPullStatistics{}
 		var fernTestValueStatus HistoricalPullStatus
@@ -828,6 +844,72 @@ func TestSettersSingleHistoricalPullStatistics(t *testing.T) {
 }
 
 func TestGettersSingleHistoricalPullStatistics(t *testing.T) {
+	t.Run("GetCompletedRangeStart", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SingleHistoricalPullStatistics{}
+		var expected *string
+		obj.CompletedRangeStart = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCompletedRangeStart(), "getter should return the property value")
+	})
+
+	t.Run("GetCompletedRangeStart_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SingleHistoricalPullStatistics{}
+		obj.CompletedRangeStart = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCompletedRangeStart(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCompletedRangeStart_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *SingleHistoricalPullStatistics
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCompletedRangeStart() // Should return zero value
+	})
+
+	t.Run("GetCompletedRangeEnd", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SingleHistoricalPullStatistics{}
+		var expected *string
+		obj.CompletedRangeEnd = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCompletedRangeEnd(), "getter should return the property value")
+	})
+
+	t.Run("GetCompletedRangeEnd_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SingleHistoricalPullStatistics{}
+		obj.CompletedRangeEnd = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCompletedRangeEnd(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCompletedRangeEnd_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *SingleHistoricalPullStatistics
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCompletedRangeEnd() // Should return zero value
+	})
+
 	t.Run("GetStatus", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -1075,6 +1157,68 @@ func TestGettersSingleHistoricalPullStatistics(t *testing.T) {
 }
 
 func TestSettersMarkExplicitSingleHistoricalPullStatistics(t *testing.T) {
+	t.Run("SetCompletedRangeStart_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SingleHistoricalPullStatistics{}
+		var fernTestValueCompletedRangeStart *string
+
+		// Act
+		obj.SetCompletedRangeStart(fernTestValueCompletedRangeStart)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCompletedRangeEnd_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SingleHistoricalPullStatistics{}
+		var fernTestValueCompletedRangeEnd *string
+
+		// Act
+		obj.SetCompletedRangeEnd(fernTestValueCompletedRangeEnd)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetStatus_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -3050,6 +3194,13 @@ func TestEnumHistoricalPullNonRetriableErrorDetails(t *testing.T) {
 		val, err := NewHistoricalPullNonRetriableErrorDetailsFromString("retry_quota_exhausted")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, HistoricalPullNonRetriableErrorDetails("retry_quota_exhausted"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_sdk_window_skipped", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewHistoricalPullNonRetriableErrorDetailsFromString("sdk_window_skipped")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, HistoricalPullNonRetriableErrorDetails("sdk_window_skipped"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
