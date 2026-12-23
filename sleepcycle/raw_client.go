@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *v3.GetSleepCycleRequest,
+	request *junctiongo.GetSleepCycleRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ClientSleepCycleResponse], error) {
+) (*core.Response[*junctiongo.ClientSleepCycleResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -58,7 +58,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ClientSleepCycleResponse
+	var response *junctiongo.ClientSleepCycleResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -71,13 +71,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ClientSleepCycleResponse]{
+	return &core.Response[*junctiongo.ClientSleepCycleResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

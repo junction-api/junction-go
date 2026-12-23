@@ -1,6 +1,6 @@
 # Reference
 ## Link
-<details><summary><code>client.Link.ListBulkOps() -> *v3.BulkOpsResponse</code></summary>
+<details><summary><code>client.Link.ListBulkOps() -> *junctiongo.BulkOpsResponse</code></summary>
 <dl>
 <dd>
 
@@ -13,11 +13,11 @@
 <dd>
 
 ```go
-request := &v3.ListBulkOpsLinkRequest{
-        NextCursor: v3.String(
+request := &junctiongo.ListBulkOpsLinkRequest{
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        PageSize: v3.Int(
+        PageSize: junctiongo.Int(
             1,
         ),
     }
@@ -60,7 +60,7 @@ client.Link.ListBulkOps(
 </dl>
 </details>
 
-<details><summary><code>client.Link.BulkImport(request) -> *v3.BulkImportConnectionsResponse</code></summary>
+<details><summary><code>client.Link.BulkImport(request) -> *junctiongo.BulkImportConnectionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -73,10 +73,10 @@ client.Link.ListBulkOps(
 <dd>
 
 ```go
-request := &v3.BulkImportConnectionsBody{
-        Provider: v3.OAuthProvidersOura,
-        Connections: []*v3.ConnectionRecipe{
-            &v3.ConnectionRecipe{
+request := &junctiongo.BulkImportConnectionsBody{
+        Provider: junctiongo.OAuthProvidersOura,
+        Connections: []*junctiongo.ConnectionRecipe{
+            &junctiongo.ConnectionRecipe{
                 UserId: "user_id",
                 AccessToken: "access_token",
                 RefreshToken: "refresh_token",
@@ -104,7 +104,7 @@ client.Link.BulkImport(
 <dl>
 <dd>
 
-**provider:** `*v3.OAuthProviders` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.OAuthProviders` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -112,7 +112,7 @@ client.Link.BulkImport(
 <dl>
 <dd>
 
-**connections:** `[]*v3.ConnectionRecipe` 
+**connections:** `[]*junctiongo.ConnectionRecipe` 
     
 </dd>
 </dl>
@@ -153,11 +153,11 @@ the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) 
 <dd>
 
 ```go
-request := &v3.BulkTriggerHistoricalPullBody{
+request := &junctiongo.BulkTriggerHistoricalPullBody{
         UserIds: []string{
             "user_ids",
         },
-        Provider: v3.OAuthProvidersOura,
+        Provider: junctiongo.OAuthProvidersOura,
     }
 client.Link.BulkTriggerHistoricalPull(
         context.TODO(),
@@ -186,7 +186,7 @@ client.Link.BulkTriggerHistoricalPull(
 <dl>
 <dd>
 
-**provider:** `*v3.OAuthProviders` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.OAuthProviders` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -214,7 +214,7 @@ the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) 
 </dl>
 </details>
 
-<details><summary><code>client.Link.BulkExport(request) -> *v3.BulkExportConnectionsResponse</code></summary>
+<details><summary><code>client.Link.BulkExport(request) -> *junctiongo.BulkExportConnectionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -227,8 +227,8 @@ the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) 
 <dd>
 
 ```go
-request := &v3.BulkExportConnectionsBody{
-        Provider: v3.OAuthProvidersOura,
+request := &junctiongo.BulkExportConnectionsBody{
+        Provider: junctiongo.OAuthProvidersOura,
     }
 client.Link.BulkExport(
         context.TODO(),
@@ -257,7 +257,7 @@ client.Link.BulkExport(
 <dl>
 <dd>
 
-**provider:** `*v3.OAuthProviders` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.OAuthProviders` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -290,11 +290,11 @@ client.Link.BulkExport(
 <dd>
 
 ```go
-request := &v3.BulkPauseConnectionsBody{
+request := &junctiongo.BulkPauseConnectionsBody{
         UserIds: []string{
             "user_ids",
         },
-        Provider: v3.OAuthProvidersOura,
+        Provider: junctiongo.OAuthProvidersOura,
     }
 client.Link.BulkPause(
         context.TODO(),
@@ -323,7 +323,7 @@ client.Link.BulkPause(
 <dl>
 <dd>
 
-**provider:** `*v3.OAuthProviders` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.OAuthProviders` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -335,7 +335,7 @@ client.Link.BulkPause(
 </dl>
 </details>
 
-<details><summary><code>client.Link.Token(request) -> *v3.LinkTokenExchangeResponse</code></summary>
+<details><summary><code>client.Link.Token(request) -> *junctiongo.LinkTokenExchangeResponse</code></summary>
 <dl>
 <dd>
 
@@ -367,7 +367,7 @@ pass in your own custom redirect_url parameter.
 <dd>
 
 ```go
-request := &v3.LinkTokenExchange{
+request := &junctiongo.LinkTokenExchange{
         UserId: "user_id",
     }
 client.Link.Token(
@@ -397,7 +397,7 @@ client.Link.Token(
 <dl>
 <dd>
 
-**provider:** `*v3.Providers` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.Providers` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -413,7 +413,7 @@ client.Link.Token(
 <dl>
 <dd>
 
-**filterOnProviders:** `[]*v3.Providers` 
+**filterOnProviders:** `[]*junctiongo.Providers` 
 
 An allowlist of providers dictating what Junction Link Widget should show to the end user.
 If unspecified, all linkable providers are shown.
@@ -461,7 +461,7 @@ This has no effect on programmatic Junction Link API usage.
 </dl>
 </details>
 
-<details><summary><code>client.Link.CodeCreate() -> *v3.VitalTokenCreatedResponse</code></summary>
+<details><summary><code>client.Link.CodeCreate() -> *junctiongo.VitalTokenCreatedResponse</code></summary>
 <dl>
 <dd>
 
@@ -488,10 +488,10 @@ Generate a token to invite a user of Junction mobile app to your team
 <dd>
 
 ```go
-request := &v3.CodeCreateLinkRequest{
+request := &junctiongo.CodeCreateLinkRequest{
         UserId: "user_id",
-        ExpiresAt: v3.Time(
-            v3.MustParseDateTime(
+        ExpiresAt: junctiongo.Time(
+            junctiongo.MustParseDateTime(
                 "2024-01-15T09:30:00Z",
             ),
         ),
@@ -535,7 +535,7 @@ client.Link.CodeCreate(
 </dl>
 </details>
 
-<details><summary><code>client.Link.GenerateOauthLink(OauthProvider) -> *v3.Source</code></summary>
+<details><summary><code>client.Link.GenerateOauthLink(OauthProvider) -> *junctiongo.Source</code></summary>
 <dl>
 <dd>
 
@@ -562,8 +562,8 @@ This endpoint generates an OAuth link for oauth provider
 <dd>
 
 ```go
-request := &v3.GenerateOauthLinkLinkRequest{
-        OauthProvider: v3.OAuthProvidersOura,
+request := &junctiongo.GenerateOauthLinkLinkRequest{
+        OauthProvider: junctiongo.OAuthProvidersOura,
     }
 client.Link.GenerateOauthLink(
         context.TODO(),
@@ -584,7 +584,7 @@ client.Link.GenerateOauthLink(
 <dl>
 <dd>
 
-**oauthProvider:** `*v3.OAuthProviders` 
+**oauthProvider:** `*junctiongo.OAuthProviders` 
     
 </dd>
 </dl>
@@ -604,7 +604,7 @@ client.Link.GenerateOauthLink(
 </dl>
 </details>
 
-<details><summary><code>client.Link.ConnectPasswordProvider(Provider, request) -> *v3.ProviderLinkResponse</code></summary>
+<details><summary><code>client.Link.ConnectPasswordProvider(Provider, request) -> *junctiongo.ProviderLinkResponse</code></summary>
 <dl>
 <dd>
 
@@ -631,8 +631,8 @@ This connects auth providers that are password based.
 <dd>
 
 ```go
-request := &v3.IndividualProviderData{
-        Provider: v3.PasswordProvidersWhoop,
+request := &junctiongo.IndividualProviderData{
+        Provider: junctiongo.PasswordProvidersWhoop,
         Username: "username",
         Password: "password",
     }
@@ -655,7 +655,7 @@ client.Link.ConnectPasswordProvider(
 <dl>
 <dd>
 
-**provider:** `*v3.PasswordProviders` 
+**provider:** `*junctiongo.PasswordProviders` 
     
 </dd>
 </dl>
@@ -687,7 +687,7 @@ client.Link.ConnectPasswordProvider(
 <dl>
 <dd>
 
-**region:** `*v3.Region` — Provider region to authenticate against. Only applicable to specific providers. ℹ️ This enum is non-exhaustive.
+**region:** `*junctiongo.Region` — Provider region to authenticate against. Only applicable to specific providers. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -699,7 +699,7 @@ client.Link.ConnectPasswordProvider(
 </dl>
 </details>
 
-<details><summary><code>client.Link.CompletePasswordProviderMfa(Provider, request) -> *v3.ProviderLinkResponse</code></summary>
+<details><summary><code>client.Link.CompletePasswordProviderMfa(Provider, request) -> *junctiongo.ProviderLinkResponse</code></summary>
 <dl>
 <dd>
 
@@ -726,8 +726,8 @@ This connects auth providers that are password based.
 <dd>
 
 ```go
-request := &v3.CompletePasswordProviderMfaBody{
-        Provider: v3.PasswordProvidersWhoop,
+request := &junctiongo.CompletePasswordProviderMfaBody{
+        Provider: junctiongo.PasswordProvidersWhoop,
         MfaCode: "mfa_code",
     }
 client.Link.CompletePasswordProviderMfa(
@@ -749,7 +749,7 @@ client.Link.CompletePasswordProviderMfa(
 <dl>
 <dd>
 
-**provider:** `*v3.PasswordProviders` 
+**provider:** `*junctiongo.PasswordProviders` 
     
 </dd>
 </dl>
@@ -804,8 +804,8 @@ This connects auth providers that are email based.
 <dd>
 
 ```go
-request := &v3.EmailProviderAuthLink{
-        Provider: v3.EmailProviders(
+request := &junctiongo.EmailProviderAuthLink{
+        Provider: junctiongo.EmailProviders(
             "freestyle_libre",
         ),
         Email: "email",
@@ -829,7 +829,7 @@ client.Link.ConnectEmailAuthProvider(
 <dl>
 <dd>
 
-**provider:** `v3.EmailProviders` 
+**provider:** `junctiongo.EmailProviders` 
     
 </dd>
 </dl>
@@ -853,7 +853,7 @@ client.Link.ConnectEmailAuthProvider(
 <dl>
 <dd>
 
-**emailProviderAuthLinkProvider:** `*v3.Providers` — ℹ️ This enum is non-exhaustive.
+**emailProviderAuthLinkProvider:** `*junctiongo.Providers` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -861,7 +861,7 @@ client.Link.ConnectEmailAuthProvider(
 <dl>
 <dd>
 
-**region:** `*v3.Region` — ℹ️ This enum is non-exhaustive.
+**region:** `*junctiongo.Region` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -873,7 +873,7 @@ client.Link.ConnectEmailAuthProvider(
 </dl>
 </details>
 
-<details><summary><code>client.Link.GetAllProviders() -> []*v3.SourceLink</code></summary>
+<details><summary><code>client.Link.GetAllProviders() -> []*junctiongo.SourceLink</code></summary>
 <dl>
 <dd>
 
@@ -900,7 +900,7 @@ GET List of all available providers given the generated link token.
 <dd>
 
 ```go
-request := &v3.GetAllProvidersLinkRequest{}
+request := &junctiongo.GetAllProvidersLinkRequest{}
 client.Link.GetAllProviders(
         context.TODO(),
         request,
@@ -932,7 +932,7 @@ client.Link.GetAllProviders(
 </dl>
 </details>
 
-<details><summary><code>client.Link.ConnectDemoProvider(request) -> *v3.DemoConnectionStatus</code></summary>
+<details><summary><code>client.Link.ConnectDemoProvider(request) -> *junctiongo.DemoConnectionStatus</code></summary>
 <dl>
 <dd>
 
@@ -959,9 +959,9 @@ POST Connect the given Junction user to a demo provider.
 <dd>
 
 ```go
-request := &v3.DemoConnectionCreationPayload{
+request := &junctiongo.DemoConnectionCreationPayload{
         UserId: "user_id",
-        Provider: v3.DemoProvidersAppleHealthKit,
+        Provider: junctiongo.DemoProvidersAppleHealthKit,
     }
 client.Link.ConnectDemoProvider(
         context.TODO(),
@@ -990,7 +990,7 @@ client.Link.ConnectDemoProvider(
 <dl>
 <dd>
 
-**provider:** `*v3.DemoProviders` — Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.DemoProviders` — Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -1003,7 +1003,7 @@ client.Link.ConnectDemoProvider(
 </details>
 
 ## Electrocardiogram
-<details><summary><code>client.Electrocardiogram.Get(UserId) -> *v3.ClientFacingElectrocardiogramResponse</code></summary>
+<details><summary><code>client.Electrocardiogram.Get(UserId) -> *junctiongo.ClientFacingElectrocardiogramResponse</code></summary>
 <dl>
 <dd>
 
@@ -1030,13 +1030,13 @@ Get electrocardiogram summary for user_id
 <dd>
 
 ```go
-request := &v3.GetElectrocardiogramRequest{
+request := &junctiongo.GetElectrocardiogramRequest{
         UserId: "user_id",
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
     }
@@ -1096,7 +1096,7 @@ client.Electrocardiogram.Get(
 </details>
 
 ## SleepCycle
-<details><summary><code>client.SleepCycle.Get(UserId) -> *v3.ClientSleepCycleResponse</code></summary>
+<details><summary><code>client.SleepCycle.Get(UserId) -> *junctiongo.ClientSleepCycleResponse</code></summary>
 <dl>
 <dd>
 
@@ -1123,13 +1123,13 @@ Get sleep cycle for user_id
 <dd>
 
 ```go
-request := &v3.GetSleepCycleRequest{
+request := &junctiongo.GetSleepCycleRequest{
         UserId: "user_id",
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
     }
@@ -1189,7 +1189,7 @@ client.SleepCycle.Get(
 </details>
 
 ## Profile
-<details><summary><code>client.Profile.Get(UserId) -> *v3.ClientFacingProfile</code></summary>
+<details><summary><code>client.Profile.Get(UserId) -> *junctiongo.ClientFacingProfile</code></summary>
 <dl>
 <dd>
 
@@ -1216,9 +1216,9 @@ Get profile for user_id
 <dd>
 
 ```go
-request := &v3.GetProfileRequest{
+request := &junctiongo.GetProfileRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
     }
@@ -1261,7 +1261,7 @@ client.Profile.Get(
 </dl>
 </details>
 
-<details><summary><code>client.Profile.GetRaw(UserId) -> *v3.RawProfile</code></summary>
+<details><summary><code>client.Profile.GetRaw(UserId) -> *junctiongo.RawProfile</code></summary>
 <dl>
 <dd>
 
@@ -1288,9 +1288,9 @@ Get raw profile for user_id
 <dd>
 
 ```go
-request := &v3.GetRawProfileRequest{
+request := &junctiongo.GetRawProfileRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
     }
@@ -1334,7 +1334,7 @@ client.Profile.GetRaw(
 </details>
 
 ## Devices
-<details><summary><code>client.Devices.GetRaw(UserId) -> *v3.RawDevicesResponse</code></summary>
+<details><summary><code>client.Devices.GetRaw(UserId) -> *junctiongo.RawDevicesResponse</code></summary>
 <dl>
 <dd>
 
@@ -1361,9 +1361,9 @@ Get Devices for user_id
 <dd>
 
 ```go
-request := &v3.GetRawDevicesRequest{
+request := &junctiongo.GetRawDevicesRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
     }
@@ -1407,7 +1407,7 @@ client.Devices.GetRaw(
 </details>
 
 ## Activity
-<details><summary><code>client.Activity.Get(UserId) -> *v3.ClientActivityResponse</code></summary>
+<details><summary><code>client.Activity.Get(UserId) -> *junctiongo.ClientActivityResponse</code></summary>
 <dl>
 <dd>
 
@@ -1434,13 +1434,13 @@ Get activity summary for user_id
 <dd>
 
 ```go
-request := &v3.GetActivityRequest{
+request := &junctiongo.GetActivityRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -1499,7 +1499,7 @@ client.Activity.Get(
 </dl>
 </details>
 
-<details><summary><code>client.Activity.GetRaw(UserId) -> *v3.RawActivityResponse</code></summary>
+<details><summary><code>client.Activity.GetRaw(UserId) -> *junctiongo.RawActivityResponse</code></summary>
 <dl>
 <dd>
 
@@ -1526,13 +1526,13 @@ Get raw activity summary for user_id
 <dd>
 
 ```go
-request := &v3.GetRawActivityRequest{
+request := &junctiongo.GetRawActivityRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -1592,7 +1592,7 @@ client.Activity.GetRaw(
 </details>
 
 ## Workouts
-<details><summary><code>client.Workouts.Get(UserId) -> *v3.ClientWorkoutResponse</code></summary>
+<details><summary><code>client.Workouts.Get(UserId) -> *junctiongo.ClientWorkoutResponse</code></summary>
 <dl>
 <dd>
 
@@ -1619,13 +1619,13 @@ Get workout summary for user_id
 <dd>
 
 ```go
-request := &v3.GetWorkoutsRequest{
+request := &junctiongo.GetWorkoutsRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -1684,7 +1684,7 @@ client.Workouts.Get(
 </dl>
 </details>
 
-<details><summary><code>client.Workouts.GetRaw(UserId) -> *v3.RawWorkoutResponse</code></summary>
+<details><summary><code>client.Workouts.GetRaw(UserId) -> *junctiongo.RawWorkoutResponse</code></summary>
 <dl>
 <dd>
 
@@ -1711,13 +1711,13 @@ Get raw workout summary for user_id
 <dd>
 
 ```go
-request := &v3.GetRawWorkoutsRequest{
+request := &junctiongo.GetRawWorkoutsRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -1776,7 +1776,7 @@ client.Workouts.GetRaw(
 </dl>
 </details>
 
-<details><summary><code>client.Workouts.GetByWorkoutId(WorkoutId) -> *v3.ClientFacingStream</code></summary>
+<details><summary><code>client.Workouts.GetByWorkoutId(WorkoutId) -> *junctiongo.ClientFacingStream</code></summary>
 <dl>
 <dd>
 
@@ -1789,7 +1789,7 @@ client.Workouts.GetRaw(
 <dd>
 
 ```go
-request := &v3.GetByWorkoutIdWorkoutsRequest{
+request := &junctiongo.GetByWorkoutIdWorkoutsRequest{
         WorkoutId: "workout_id",
     }
 client.Workouts.GetByWorkoutId(
@@ -1824,7 +1824,7 @@ client.Workouts.GetByWorkoutId(
 </details>
 
 ## Sleep
-<details><summary><code>client.Sleep.Get(UserId) -> *v3.ClientSleepResponse</code></summary>
+<details><summary><code>client.Sleep.Get(UserId) -> *junctiongo.ClientSleepResponse</code></summary>
 <dl>
 <dd>
 
@@ -1851,13 +1851,13 @@ Get sleep summary for user_id
 <dd>
 
 ```go
-request := &v3.GetSleepRequest{
+request := &junctiongo.GetSleepRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -1916,7 +1916,7 @@ client.Sleep.Get(
 </dl>
 </details>
 
-<details><summary><code>client.Sleep.GetRaw(UserId) -> *v3.RawSleepResponse</code></summary>
+<details><summary><code>client.Sleep.GetRaw(UserId) -> *junctiongo.RawSleepResponse</code></summary>
 <dl>
 <dd>
 
@@ -1943,13 +1943,13 @@ Get raw sleep summary for user_id
 <dd>
 
 ```go
-request := &v3.GetRawSleepRequest{
+request := &junctiongo.GetRawSleepRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2008,7 +2008,7 @@ client.Sleep.GetRaw(
 </dl>
 </details>
 
-<details><summary><code>client.Sleep.GetStreamBySleepId(SleepId) -> *v3.ClientFacingSleepStream</code></summary>
+<details><summary><code>client.Sleep.GetStreamBySleepId(SleepId) -> *junctiongo.ClientFacingSleepStream</code></summary>
 <dl>
 <dd>
 
@@ -2035,7 +2035,7 @@ Get Sleep stream for a user_id
 <dd>
 
 ```go
-request := &v3.GetStreamBySleepIdSleepRequest{
+request := &junctiongo.GetStreamBySleepIdSleepRequest{
         SleepId: "sleep_id",
     }
 client.Sleep.GetStreamBySleepId(
@@ -2070,7 +2070,7 @@ client.Sleep.GetStreamBySleepId(
 </details>
 
 ## Body
-<details><summary><code>client.Body.Get(UserId) -> *v3.ClientBodyResponse</code></summary>
+<details><summary><code>client.Body.Get(UserId) -> *junctiongo.ClientBodyResponse</code></summary>
 <dl>
 <dd>
 
@@ -2097,13 +2097,13 @@ Get Body summary for user_id
 <dd>
 
 ```go
-request := &v3.GetBodyRequest{
+request := &junctiongo.GetBodyRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2162,7 +2162,7 @@ client.Body.Get(
 </dl>
 </details>
 
-<details><summary><code>client.Body.GetRaw(UserId) -> *v3.RawBodyResponse</code></summary>
+<details><summary><code>client.Body.GetRaw(UserId) -> *junctiongo.RawBodyResponse</code></summary>
 <dl>
 <dd>
 
@@ -2189,13 +2189,13 @@ Get raw Body summary for user_id
 <dd>
 
 ```go
-request := &v3.GetRawBodyRequest{
+request := &junctiongo.GetRawBodyRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2255,7 +2255,7 @@ client.Body.GetRaw(
 </details>
 
 ## Meal
-<details><summary><code>client.Meal.Get(UserId) -> *v3.ClientFacingMealResponse</code></summary>
+<details><summary><code>client.Meal.Get(UserId) -> *junctiongo.ClientFacingMealResponse</code></summary>
 <dl>
 <dd>
 
@@ -2282,13 +2282,13 @@ Get user's meals
 <dd>
 
 ```go
-request := &v3.GetMealRequest{
+request := &junctiongo.GetMealRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2348,7 +2348,7 @@ client.Meal.Get(
 </details>
 
 ## MenstrualCycle
-<details><summary><code>client.MenstrualCycle.Get(UserId) -> *v3.MenstrualCycleResponse</code></summary>
+<details><summary><code>client.MenstrualCycle.Get(UserId) -> *junctiongo.MenstrualCycleResponse</code></summary>
 <dl>
 <dd>
 
@@ -2361,13 +2361,13 @@ client.Meal.Get(
 <dd>
 
 ```go
-request := &v3.GetMenstrualCycleRequest{
+request := &junctiongo.GetMenstrualCycleRequest{
         UserId: "user_id",
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2427,7 +2427,7 @@ client.MenstrualCycle.Get(
 </details>
 
 ## Vitals
-<details><summary><code>client.Vitals.WorkoutSwimmingStrokeGrouped(UserId) -> *v3.GroupedWorkoutSwimmingStrokeResponse</code></summary>
+<details><summary><code>client.Vitals.WorkoutSwimmingStrokeGrouped(UserId) -> *junctiongo.GroupedWorkoutSwimmingStrokeResponse</code></summary>
 <dl>
 <dd>
 
@@ -2440,19 +2440,19 @@ client.MenstrualCycle.Get(
 <dd>
 
 ```go
-request := &v3.WorkoutSwimmingStrokeGroupedVitalsRequest{
+request := &junctiongo.WorkoutSwimmingStrokeGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2527,7 +2527,7 @@ client.Vitals.WorkoutSwimmingStrokeGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.WorkoutDistanceGrouped(UserId) -> *v3.GroupedWorkoutDistanceResponse</code></summary>
+<details><summary><code>client.Vitals.WorkoutDistanceGrouped(UserId) -> *junctiongo.GroupedWorkoutDistanceResponse</code></summary>
 <dl>
 <dd>
 
@@ -2540,19 +2540,19 @@ client.Vitals.WorkoutSwimmingStrokeGrouped(
 <dd>
 
 ```go
-request := &v3.WorkoutDistanceGroupedVitalsRequest{
+request := &junctiongo.WorkoutDistanceGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2627,7 +2627,7 @@ client.Vitals.WorkoutDistanceGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.HeartRateRecoveryOneMinuteGrouped(UserId) -> *v3.GroupedHeartRateRecoveryOneMinuteResponse</code></summary>
+<details><summary><code>client.Vitals.HeartRateRecoveryOneMinuteGrouped(UserId) -> *junctiongo.GroupedHeartRateRecoveryOneMinuteResponse</code></summary>
 <dl>
 <dd>
 
@@ -2640,19 +2640,19 @@ client.Vitals.WorkoutDistanceGrouped(
 <dd>
 
 ```go
-request := &v3.HeartRateRecoveryOneMinuteGroupedVitalsRequest{
+request := &junctiongo.HeartRateRecoveryOneMinuteGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2727,7 +2727,7 @@ client.Vitals.HeartRateRecoveryOneMinuteGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.WaistCircumferenceGrouped(UserId) -> *v3.GroupedWaistCircumferenceResponse</code></summary>
+<details><summary><code>client.Vitals.WaistCircumferenceGrouped(UserId) -> *junctiongo.GroupedWaistCircumferenceResponse</code></summary>
 <dl>
 <dd>
 
@@ -2740,19 +2740,19 @@ client.Vitals.HeartRateRecoveryOneMinuteGrouped(
 <dd>
 
 ```go
-request := &v3.WaistCircumferenceGroupedVitalsRequest{
+request := &junctiongo.WaistCircumferenceGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2827,7 +2827,7 @@ client.Vitals.WaistCircumferenceGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.LeanBodyMassGrouped(UserId) -> *v3.GroupedLeanBodyMassResponse</code></summary>
+<details><summary><code>client.Vitals.LeanBodyMassGrouped(UserId) -> *junctiongo.GroupedLeanBodyMassResponse</code></summary>
 <dl>
 <dd>
 
@@ -2840,19 +2840,19 @@ client.Vitals.WaistCircumferenceGrouped(
 <dd>
 
 ```go
-request := &v3.LeanBodyMassGroupedVitalsRequest{
+request := &junctiongo.LeanBodyMassGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -2927,7 +2927,7 @@ client.Vitals.LeanBodyMassGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BodyMassIndexGrouped(UserId) -> *v3.GroupedBodyMassIndexResponse</code></summary>
+<details><summary><code>client.Vitals.BodyMassIndexGrouped(UserId) -> *junctiongo.GroupedBodyMassIndexResponse</code></summary>
 <dl>
 <dd>
 
@@ -2940,19 +2940,19 @@ client.Vitals.LeanBodyMassGrouped(
 <dd>
 
 ```go
-request := &v3.BodyMassIndexGroupedVitalsRequest{
+request := &junctiongo.BodyMassIndexGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3027,7 +3027,7 @@ client.Vitals.BodyMassIndexGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BasalBodyTemperatureGrouped(UserId) -> *v3.GroupedBasalBodyTemperatureResponse</code></summary>
+<details><summary><code>client.Vitals.BasalBodyTemperatureGrouped(UserId) -> *junctiongo.GroupedBasalBodyTemperatureResponse</code></summary>
 <dl>
 <dd>
 
@@ -3040,19 +3040,19 @@ client.Vitals.BodyMassIndexGrouped(
 <dd>
 
 ```go
-request := &v3.BasalBodyTemperatureGroupedVitalsRequest{
+request := &junctiongo.BasalBodyTemperatureGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3127,7 +3127,7 @@ client.Vitals.BasalBodyTemperatureGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.HandwashingGrouped(UserId) -> *v3.GroupedHandwashingResponse</code></summary>
+<details><summary><code>client.Vitals.HandwashingGrouped(UserId) -> *junctiongo.GroupedHandwashingResponse</code></summary>
 <dl>
 <dd>
 
@@ -3140,19 +3140,19 @@ client.Vitals.BasalBodyTemperatureGrouped(
 <dd>
 
 ```go
-request := &v3.HandwashingGroupedVitalsRequest{
+request := &junctiongo.HandwashingGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3227,7 +3227,7 @@ client.Vitals.HandwashingGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.DaylightExposureGrouped(UserId) -> *v3.GroupedDaylightExposureResponse</code></summary>
+<details><summary><code>client.Vitals.DaylightExposureGrouped(UserId) -> *junctiongo.GroupedDaylightExposureResponse</code></summary>
 <dl>
 <dd>
 
@@ -3240,19 +3240,19 @@ client.Vitals.HandwashingGrouped(
 <dd>
 
 ```go
-request := &v3.DaylightExposureGroupedVitalsRequest{
+request := &junctiongo.DaylightExposureGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3327,7 +3327,7 @@ client.Vitals.DaylightExposureGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.UvExposureGrouped(UserId) -> *v3.GroupedUvExposureResponse</code></summary>
+<details><summary><code>client.Vitals.UvExposureGrouped(UserId) -> *junctiongo.GroupedUvExposureResponse</code></summary>
 <dl>
 <dd>
 
@@ -3340,19 +3340,19 @@ client.Vitals.DaylightExposureGrouped(
 <dd>
 
 ```go
-request := &v3.UvExposureGroupedVitalsRequest{
+request := &junctiongo.UvExposureGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3427,7 +3427,7 @@ client.Vitals.UvExposureGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.FallGrouped(UserId) -> *v3.GroupedFallResponse</code></summary>
+<details><summary><code>client.Vitals.FallGrouped(UserId) -> *junctiongo.GroupedFallResponse</code></summary>
 <dl>
 <dd>
 
@@ -3440,19 +3440,19 @@ client.Vitals.UvExposureGrouped(
 <dd>
 
 ```go
-request := &v3.FallGroupedVitalsRequest{
+request := &junctiongo.FallGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3527,7 +3527,7 @@ client.Vitals.FallGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.InhalerUsageGrouped(UserId) -> *v3.GroupedInhalerUsageResponse</code></summary>
+<details><summary><code>client.Vitals.InhalerUsageGrouped(UserId) -> *junctiongo.GroupedInhalerUsageResponse</code></summary>
 <dl>
 <dd>
 
@@ -3540,19 +3540,19 @@ client.Vitals.FallGrouped(
 <dd>
 
 ```go
-request := &v3.InhalerUsageGroupedVitalsRequest{
+request := &junctiongo.InhalerUsageGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3627,7 +3627,7 @@ client.Vitals.InhalerUsageGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.PeakExpiratoryFlowRateGrouped(UserId) -> *v3.GroupedPeakExpiratoryFlowRateResponse</code></summary>
+<details><summary><code>client.Vitals.PeakExpiratoryFlowRateGrouped(UserId) -> *junctiongo.GroupedPeakExpiratoryFlowRateResponse</code></summary>
 <dl>
 <dd>
 
@@ -3640,19 +3640,19 @@ client.Vitals.InhalerUsageGrouped(
 <dd>
 
 ```go
-request := &v3.PeakExpiratoryFlowRateGroupedVitalsRequest{
+request := &junctiongo.PeakExpiratoryFlowRateGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3727,7 +3727,7 @@ client.Vitals.PeakExpiratoryFlowRateGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.ForcedVitalCapacityGrouped(UserId) -> *v3.GroupedForcedVitalCapacityResponse</code></summary>
+<details><summary><code>client.Vitals.ForcedVitalCapacityGrouped(UserId) -> *junctiongo.GroupedForcedVitalCapacityResponse</code></summary>
 <dl>
 <dd>
 
@@ -3740,19 +3740,19 @@ client.Vitals.PeakExpiratoryFlowRateGrouped(
 <dd>
 
 ```go
-request := &v3.ForcedVitalCapacityGroupedVitalsRequest{
+request := &junctiongo.ForcedVitalCapacityGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3827,7 +3827,7 @@ client.Vitals.ForcedVitalCapacityGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.ForcedExpiratoryVolume1Grouped(UserId) -> *v3.GroupedForcedExpiratoryVolume1Response</code></summary>
+<details><summary><code>client.Vitals.ForcedExpiratoryVolume1Grouped(UserId) -> *junctiongo.GroupedForcedExpiratoryVolume1Response</code></summary>
 <dl>
 <dd>
 
@@ -3840,19 +3840,19 @@ client.Vitals.ForcedVitalCapacityGrouped(
 <dd>
 
 ```go
-request := &v3.ForcedExpiratoryVolume1GroupedVitalsRequest{
+request := &junctiongo.ForcedExpiratoryVolume1GroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -3927,7 +3927,7 @@ client.Vitals.ForcedExpiratoryVolume1Grouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.WheelchairPushGrouped(UserId) -> *v3.GroupedWheelchairPushResponse</code></summary>
+<details><summary><code>client.Vitals.WheelchairPushGrouped(UserId) -> *junctiongo.GroupedWheelchairPushResponse</code></summary>
 <dl>
 <dd>
 
@@ -3940,19 +3940,19 @@ client.Vitals.ForcedExpiratoryVolume1Grouped(
 <dd>
 
 ```go
-request := &v3.WheelchairPushGroupedVitalsRequest{
+request := &junctiongo.WheelchairPushGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4027,7 +4027,7 @@ client.Vitals.WheelchairPushGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.SleepBreathingDisturbanceGrouped(UserId) -> *v3.GroupedSleepBreathingDisturbanceResponse</code></summary>
+<details><summary><code>client.Vitals.SleepBreathingDisturbanceGrouped(UserId) -> *junctiongo.GroupedSleepBreathingDisturbanceResponse</code></summary>
 <dl>
 <dd>
 
@@ -4040,19 +4040,19 @@ client.Vitals.WheelchairPushGrouped(
 <dd>
 
 ```go
-request := &v3.SleepBreathingDisturbanceGroupedVitalsRequest{
+request := &junctiongo.SleepBreathingDisturbanceGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4127,7 +4127,7 @@ client.Vitals.SleepBreathingDisturbanceGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.SleepApneaAlertGrouped(UserId) -> *v3.GroupedSleepApneaAlertResponse</code></summary>
+<details><summary><code>client.Vitals.SleepApneaAlertGrouped(UserId) -> *junctiongo.GroupedSleepApneaAlertResponse</code></summary>
 <dl>
 <dd>
 
@@ -4140,19 +4140,19 @@ client.Vitals.SleepBreathingDisturbanceGrouped(
 <dd>
 
 ```go
-request := &v3.SleepApneaAlertGroupedVitalsRequest{
+request := &junctiongo.SleepApneaAlertGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4227,7 +4227,7 @@ client.Vitals.SleepApneaAlertGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.StandDurationGrouped(UserId) -> *v3.GroupedStandDurationResponse</code></summary>
+<details><summary><code>client.Vitals.StandDurationGrouped(UserId) -> *junctiongo.GroupedStandDurationResponse</code></summary>
 <dl>
 <dd>
 
@@ -4240,19 +4240,19 @@ client.Vitals.SleepApneaAlertGrouped(
 <dd>
 
 ```go
-request := &v3.StandDurationGroupedVitalsRequest{
+request := &junctiongo.StandDurationGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4327,7 +4327,7 @@ client.Vitals.StandDurationGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.StandHourGrouped(UserId) -> *v3.GroupedStandHourResponse</code></summary>
+<details><summary><code>client.Vitals.StandHourGrouped(UserId) -> *junctiongo.GroupedStandHourResponse</code></summary>
 <dl>
 <dd>
 
@@ -4340,19 +4340,19 @@ client.Vitals.StandDurationGrouped(
 <dd>
 
 ```go
-request := &v3.StandHourGroupedVitalsRequest{
+request := &junctiongo.StandHourGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4427,7 +4427,7 @@ client.Vitals.StandHourGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.HeartRateAlertGrouped(UserId) -> *v3.GroupedHeartRateAlertResponse</code></summary>
+<details><summary><code>client.Vitals.HeartRateAlertGrouped(UserId) -> *junctiongo.GroupedHeartRateAlertResponse</code></summary>
 <dl>
 <dd>
 
@@ -4440,19 +4440,19 @@ client.Vitals.StandHourGrouped(
 <dd>
 
 ```go
-request := &v3.HeartRateAlertGroupedVitalsRequest{
+request := &junctiongo.HeartRateAlertGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4527,7 +4527,7 @@ client.Vitals.HeartRateAlertGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.AfibBurdenGrouped(UserId) -> *v3.GroupedAFibBurdenResponse</code></summary>
+<details><summary><code>client.Vitals.AfibBurdenGrouped(UserId) -> *junctiongo.GroupedAFibBurdenResponse</code></summary>
 <dl>
 <dd>
 
@@ -4540,19 +4540,19 @@ client.Vitals.HeartRateAlertGrouped(
 <dd>
 
 ```go
-request := &v3.AfibBurdenGroupedVitalsRequest{
+request := &junctiongo.AfibBurdenGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4627,7 +4627,7 @@ client.Vitals.AfibBurdenGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.WorkoutDurationGrouped(UserId) -> *v3.GroupedWorkoutDurationResponse</code></summary>
+<details><summary><code>client.Vitals.WorkoutDurationGrouped(UserId) -> *junctiongo.GroupedWorkoutDurationResponse</code></summary>
 <dl>
 <dd>
 
@@ -4640,19 +4640,19 @@ client.Vitals.AfibBurdenGrouped(
 <dd>
 
 ```go
-request := &v3.WorkoutDurationGroupedVitalsRequest{
+request := &junctiongo.WorkoutDurationGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4727,7 +4727,7 @@ client.Vitals.WorkoutDurationGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.Vo2MaxGrouped(UserId) -> *v3.GroupedVo2MaxResponse</code></summary>
+<details><summary><code>client.Vitals.Vo2MaxGrouped(UserId) -> *junctiongo.GroupedVo2MaxResponse</code></summary>
 <dl>
 <dd>
 
@@ -4740,19 +4740,19 @@ client.Vitals.WorkoutDurationGrouped(
 <dd>
 
 ```go
-request := &v3.Vo2MaxGroupedVitalsRequest{
+request := &junctiongo.Vo2MaxGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4827,7 +4827,7 @@ client.Vitals.Vo2MaxGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.StressLevelGrouped(UserId) -> *v3.GroupedStressLevelResponse</code></summary>
+<details><summary><code>client.Vitals.StressLevelGrouped(UserId) -> *junctiongo.GroupedStressLevelResponse</code></summary>
 <dl>
 <dd>
 
@@ -4840,19 +4840,19 @@ client.Vitals.Vo2MaxGrouped(
 <dd>
 
 ```go
-request := &v3.StressLevelGroupedVitalsRequest{
+request := &junctiongo.StressLevelGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -4927,7 +4927,7 @@ client.Vitals.StressLevelGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.MindfulnessMinutesGrouped(UserId) -> *v3.GroupedMindfulnessMinutesResponse</code></summary>
+<details><summary><code>client.Vitals.MindfulnessMinutesGrouped(UserId) -> *junctiongo.GroupedMindfulnessMinutesResponse</code></summary>
 <dl>
 <dd>
 
@@ -4940,19 +4940,19 @@ client.Vitals.StressLevelGrouped(
 <dd>
 
 ```go
-request := &v3.MindfulnessMinutesGroupedVitalsRequest{
+request := &junctiongo.MindfulnessMinutesGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5027,7 +5027,7 @@ client.Vitals.MindfulnessMinutesGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.CaffeineGrouped(UserId) -> *v3.GroupedCaffeineResponse</code></summary>
+<details><summary><code>client.Vitals.CaffeineGrouped(UserId) -> *junctiongo.GroupedCaffeineResponse</code></summary>
 <dl>
 <dd>
 
@@ -5040,19 +5040,19 @@ client.Vitals.MindfulnessMinutesGrouped(
 <dd>
 
 ```go
-request := &v3.CaffeineGroupedVitalsRequest{
+request := &junctiongo.CaffeineGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5127,7 +5127,7 @@ client.Vitals.CaffeineGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.WaterGrouped(UserId) -> *v3.GroupedWaterResponse</code></summary>
+<details><summary><code>client.Vitals.WaterGrouped(UserId) -> *junctiongo.GroupedWaterResponse</code></summary>
 <dl>
 <dd>
 
@@ -5140,19 +5140,19 @@ client.Vitals.CaffeineGrouped(
 <dd>
 
 ```go
-request := &v3.WaterGroupedVitalsRequest{
+request := &junctiongo.WaterGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5227,7 +5227,7 @@ client.Vitals.WaterGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.StepsGrouped(UserId) -> *v3.GroupedStepsResponse</code></summary>
+<details><summary><code>client.Vitals.StepsGrouped(UserId) -> *junctiongo.GroupedStepsResponse</code></summary>
 <dl>
 <dd>
 
@@ -5240,19 +5240,19 @@ client.Vitals.WaterGrouped(
 <dd>
 
 ```go
-request := &v3.StepsGroupedVitalsRequest{
+request := &junctiongo.StepsGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5327,7 +5327,7 @@ client.Vitals.StepsGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.FloorsClimbedGrouped(UserId) -> *v3.GroupedFloorsClimbedResponse</code></summary>
+<details><summary><code>client.Vitals.FloorsClimbedGrouped(UserId) -> *junctiongo.GroupedFloorsClimbedResponse</code></summary>
 <dl>
 <dd>
 
@@ -5340,19 +5340,19 @@ client.Vitals.StepsGrouped(
 <dd>
 
 ```go
-request := &v3.FloorsClimbedGroupedVitalsRequest{
+request := &junctiongo.FloorsClimbedGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5427,7 +5427,7 @@ client.Vitals.FloorsClimbedGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.DistanceGrouped(UserId) -> *v3.GroupedDistanceResponse</code></summary>
+<details><summary><code>client.Vitals.DistanceGrouped(UserId) -> *junctiongo.GroupedDistanceResponse</code></summary>
 <dl>
 <dd>
 
@@ -5440,19 +5440,19 @@ client.Vitals.FloorsClimbedGrouped(
 <dd>
 
 ```go
-request := &v3.DistanceGroupedVitalsRequest{
+request := &junctiongo.DistanceGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5527,7 +5527,7 @@ client.Vitals.DistanceGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.CaloriesBasalGrouped(UserId) -> *v3.GroupedCaloriesBasalResponse</code></summary>
+<details><summary><code>client.Vitals.CaloriesBasalGrouped(UserId) -> *junctiongo.GroupedCaloriesBasalResponse</code></summary>
 <dl>
 <dd>
 
@@ -5540,19 +5540,19 @@ client.Vitals.DistanceGrouped(
 <dd>
 
 ```go
-request := &v3.CaloriesBasalGroupedVitalsRequest{
+request := &junctiongo.CaloriesBasalGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5627,7 +5627,7 @@ client.Vitals.CaloriesBasalGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.CaloriesActiveGrouped(UserId) -> *v3.GroupedCaloriesActiveResponse</code></summary>
+<details><summary><code>client.Vitals.CaloriesActiveGrouped(UserId) -> *junctiongo.GroupedCaloriesActiveResponse</code></summary>
 <dl>
 <dd>
 
@@ -5640,19 +5640,19 @@ client.Vitals.CaloriesBasalGrouped(
 <dd>
 
 ```go
-request := &v3.CaloriesActiveGroupedVitalsRequest{
+request := &junctiongo.CaloriesActiveGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5727,7 +5727,7 @@ client.Vitals.CaloriesActiveGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.RespiratoryRateGrouped(UserId) -> *v3.GroupedRespiratoryRateResponse</code></summary>
+<details><summary><code>client.Vitals.RespiratoryRateGrouped(UserId) -> *junctiongo.GroupedRespiratoryRateResponse</code></summary>
 <dl>
 <dd>
 
@@ -5740,19 +5740,19 @@ client.Vitals.CaloriesActiveGrouped(
 <dd>
 
 ```go
-request := &v3.RespiratoryRateGroupedVitalsRequest{
+request := &junctiongo.RespiratoryRateGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5827,7 +5827,7 @@ client.Vitals.RespiratoryRateGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.NoteGrouped(UserId) -> *v3.GroupedNoteResponse</code></summary>
+<details><summary><code>client.Vitals.NoteGrouped(UserId) -> *junctiongo.GroupedNoteResponse</code></summary>
 <dl>
 <dd>
 
@@ -5840,19 +5840,19 @@ client.Vitals.RespiratoryRateGrouped(
 <dd>
 
 ```go
-request := &v3.NoteGroupedVitalsRequest{
+request := &junctiongo.NoteGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -5927,7 +5927,7 @@ client.Vitals.NoteGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.InsulinInjectionGrouped(UserId) -> *v3.GroupedInsulinInjectionResponse</code></summary>
+<details><summary><code>client.Vitals.InsulinInjectionGrouped(UserId) -> *junctiongo.GroupedInsulinInjectionResponse</code></summary>
 <dl>
 <dd>
 
@@ -5940,19 +5940,19 @@ client.Vitals.NoteGrouped(
 <dd>
 
 ```go
-request := &v3.InsulinInjectionGroupedVitalsRequest{
+request := &junctiongo.InsulinInjectionGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6027,7 +6027,7 @@ client.Vitals.InsulinInjectionGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.IgeGrouped(UserId) -> *v3.GroupedIgeResponse</code></summary>
+<details><summary><code>client.Vitals.IgeGrouped(UserId) -> *junctiongo.GroupedIgeResponse</code></summary>
 <dl>
 <dd>
 
@@ -6040,19 +6040,19 @@ client.Vitals.InsulinInjectionGrouped(
 <dd>
 
 ```go
-request := &v3.IgeGroupedVitalsRequest{
+request := &junctiongo.IgeGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6127,7 +6127,7 @@ client.Vitals.IgeGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.IggGrouped(UserId) -> *v3.GroupedIggResponse</code></summary>
+<details><summary><code>client.Vitals.IggGrouped(UserId) -> *junctiongo.GroupedIggResponse</code></summary>
 <dl>
 <dd>
 
@@ -6140,19 +6140,19 @@ client.Vitals.IgeGrouped(
 <dd>
 
 ```go
-request := &v3.IggGroupedVitalsRequest{
+request := &junctiongo.IggGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6227,7 +6227,7 @@ client.Vitals.IggGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.HrvGrouped(UserId) -> *v3.GroupedHrvResponse</code></summary>
+<details><summary><code>client.Vitals.HrvGrouped(UserId) -> *junctiongo.GroupedHrvResponse</code></summary>
 <dl>
 <dd>
 
@@ -6240,19 +6240,19 @@ client.Vitals.IggGrouped(
 <dd>
 
 ```go
-request := &v3.HrvGroupedVitalsRequest{
+request := &junctiongo.HrvGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6327,7 +6327,7 @@ client.Vitals.HrvGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.HeartrateGrouped(UserId) -> *v3.GroupedHeartRateResponse</code></summary>
+<details><summary><code>client.Vitals.HeartrateGrouped(UserId) -> *junctiongo.GroupedHeartRateResponse</code></summary>
 <dl>
 <dd>
 
@@ -6340,19 +6340,19 @@ client.Vitals.HrvGrouped(
 <dd>
 
 ```go
-request := &v3.HeartrateGroupedVitalsRequest{
+request := &junctiongo.HeartrateGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6427,7 +6427,7 @@ client.Vitals.HeartrateGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.GlucoseGrouped(UserId) -> *v3.GroupedGlucoseResponse</code></summary>
+<details><summary><code>client.Vitals.GlucoseGrouped(UserId) -> *junctiongo.GroupedGlucoseResponse</code></summary>
 <dl>
 <dd>
 
@@ -6440,19 +6440,19 @@ client.Vitals.HeartrateGrouped(
 <dd>
 
 ```go
-request := &v3.GlucoseGroupedVitalsRequest{
+request := &junctiongo.GlucoseGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6527,7 +6527,7 @@ client.Vitals.GlucoseGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.CholesterolGrouped(UserId) -> *v3.GroupedCholesterolResponse</code></summary>
+<details><summary><code>client.Vitals.CholesterolGrouped(UserId) -> *junctiongo.GroupedCholesterolResponse</code></summary>
 <dl>
 <dd>
 
@@ -6540,19 +6540,19 @@ client.Vitals.GlucoseGrouped(
 <dd>
 
 ```go
-request := &v3.CholesterolGroupedVitalsRequest{
+request := &junctiongo.CholesterolGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6627,7 +6627,7 @@ client.Vitals.CholesterolGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.CarbohydratesGrouped(UserId) -> *v3.GroupedCarbohydratesResponse</code></summary>
+<details><summary><code>client.Vitals.CarbohydratesGrouped(UserId) -> *junctiongo.GroupedCarbohydratesResponse</code></summary>
 <dl>
 <dd>
 
@@ -6640,19 +6640,19 @@ client.Vitals.CholesterolGrouped(
 <dd>
 
 ```go
-request := &v3.CarbohydratesGroupedVitalsRequest{
+request := &junctiongo.CarbohydratesGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6727,7 +6727,7 @@ client.Vitals.CarbohydratesGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BodyTemperatureDeltaGrouped(UserId) -> *v3.GroupedBodyTemperatureDeltaResponse</code></summary>
+<details><summary><code>client.Vitals.BodyTemperatureDeltaGrouped(UserId) -> *junctiongo.GroupedBodyTemperatureDeltaResponse</code></summary>
 <dl>
 <dd>
 
@@ -6740,19 +6740,19 @@ client.Vitals.CarbohydratesGrouped(
 <dd>
 
 ```go
-request := &v3.BodyTemperatureDeltaGroupedVitalsRequest{
+request := &junctiongo.BodyTemperatureDeltaGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6827,7 +6827,7 @@ client.Vitals.BodyTemperatureDeltaGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BodyTemperatureGrouped(UserId) -> *v3.GroupedBodyTemperatureResponse</code></summary>
+<details><summary><code>client.Vitals.BodyTemperatureGrouped(UserId) -> *junctiongo.GroupedBodyTemperatureResponse</code></summary>
 <dl>
 <dd>
 
@@ -6840,19 +6840,19 @@ client.Vitals.BodyTemperatureDeltaGrouped(
 <dd>
 
 ```go
-request := &v3.BodyTemperatureGroupedVitalsRequest{
+request := &junctiongo.BodyTemperatureGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -6927,7 +6927,7 @@ client.Vitals.BodyTemperatureGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BodyWeightGrouped(UserId) -> *v3.GroupedBodyWeightResponse</code></summary>
+<details><summary><code>client.Vitals.BodyWeightGrouped(UserId) -> *junctiongo.GroupedBodyWeightResponse</code></summary>
 <dl>
 <dd>
 
@@ -6940,19 +6940,19 @@ client.Vitals.BodyTemperatureGrouped(
 <dd>
 
 ```go
-request := &v3.BodyWeightGroupedVitalsRequest{
+request := &junctiongo.BodyWeightGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -7027,7 +7027,7 @@ client.Vitals.BodyWeightGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BodyFatGrouped(UserId) -> *v3.GroupedBodyFatResponse</code></summary>
+<details><summary><code>client.Vitals.BodyFatGrouped(UserId) -> *junctiongo.GroupedBodyFatResponse</code></summary>
 <dl>
 <dd>
 
@@ -7040,19 +7040,19 @@ client.Vitals.BodyWeightGrouped(
 <dd>
 
 ```go
-request := &v3.BodyFatGroupedVitalsRequest{
+request := &junctiongo.BodyFatGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -7127,7 +7127,7 @@ client.Vitals.BodyFatGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BloodOxygenGrouped(UserId) -> *v3.GroupedBloodOxygenResponse</code></summary>
+<details><summary><code>client.Vitals.BloodOxygenGrouped(UserId) -> *junctiongo.GroupedBloodOxygenResponse</code></summary>
 <dl>
 <dd>
 
@@ -7140,19 +7140,19 @@ client.Vitals.BodyFatGrouped(
 <dd>
 
 ```go
-request := &v3.BloodOxygenGroupedVitalsRequest{
+request := &junctiongo.BloodOxygenGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -7227,7 +7227,7 @@ client.Vitals.BloodOxygenGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.ElectrocardiogramVoltageGrouped(UserId) -> *v3.GroupedElectrocardiogramVoltageResponse</code></summary>
+<details><summary><code>client.Vitals.ElectrocardiogramVoltageGrouped(UserId) -> *junctiongo.GroupedElectrocardiogramVoltageResponse</code></summary>
 <dl>
 <dd>
 
@@ -7240,19 +7240,19 @@ client.Vitals.BloodOxygenGrouped(
 <dd>
 
 ```go
-request := &v3.ElectrocardiogramVoltageGroupedVitalsRequest{
+request := &junctiongo.ElectrocardiogramVoltageGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -7327,7 +7327,7 @@ client.Vitals.ElectrocardiogramVoltageGrouped(
 </dl>
 </details>
 
-<details><summary><code>client.Vitals.BloodPressureGrouped(UserId) -> *v3.GroupedBloodPressureResponse</code></summary>
+<details><summary><code>client.Vitals.BloodPressureGrouped(UserId) -> *junctiongo.GroupedBloodPressureResponse</code></summary>
 <dl>
 <dd>
 
@@ -7340,19 +7340,19 @@ client.Vitals.ElectrocardiogramVoltageGrouped(
 <dd>
 
 ```go
-request := &v3.BloodPressureGroupedVitalsRequest{
+request := &junctiongo.BloodPressureGroupedVitalsRequest{
         UserId: "user_id",
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Provider: v3.String(
+        Provider: junctiongo.String(
             "provider",
         ),
         StartDate: "start_date",
-        EndDate: v3.String(
+        EndDate: junctiongo.String(
             "end_date",
         ),
     }
@@ -7428,7 +7428,7 @@ client.Vitals.BloodPressureGrouped(
 </details>
 
 ## User
-<details><summary><code>client.User.GetAll() -> *v3.PaginatedUsersResponse</code></summary>
+<details><summary><code>client.User.GetAll() -> *junctiongo.PaginatedUsersResponse</code></summary>
 <dl>
 <dd>
 
@@ -7455,11 +7455,11 @@ GET All users for team.
 <dd>
 
 ```go
-request := &v3.GetAllUserRequest{
-        Offset: v3.Int(
+request := &junctiongo.GetAllUserRequest{
+        Offset: junctiongo.Int(
             1,
         ),
-        Limit: v3.Int(
+        Limit: junctiongo.Int(
             1,
         ),
     }
@@ -7502,7 +7502,7 @@ client.User.GetAll(
 </dl>
 </details>
 
-<details><summary><code>client.User.Create(request) -> *v3.ClientFacingUser</code></summary>
+<details><summary><code>client.User.Create(request) -> *junctiongo.ClientFacingUser</code></summary>
 <dl>
 <dd>
 
@@ -7529,7 +7529,7 @@ POST Create a Junction user given a client_user_id and returns the user_id.
 <dd>
 
 ```go
-request := &v3.UserCreateBody{
+request := &junctiongo.UserCreateBody{
         ClientUserId: "client_user_id",
     }
 client.User.Create(
@@ -7596,7 +7596,7 @@ client.User.Create(
 <dl>
 <dd>
 
-**preferredLanguage:** `*v3.PreferredLanguage` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
+**preferredLanguage:** `*junctiongo.PreferredLanguage` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -7608,7 +7608,7 @@ client.User.Create(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetTeamMetrics() -> *v3.MetricsResult</code></summary>
+<details><summary><code>client.User.GetTeamMetrics() -> *junctiongo.MetricsResult</code></summary>
 <dl>
 <dd>
 
@@ -7650,7 +7650,7 @@ client.User.GetTeamMetrics(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetConnectedProviders(UserId) -> map[string][]*v3.ClientFacingProviderWithStatus</code></summary>
+<details><summary><code>client.User.GetConnectedProviders(UserId) -> map[string][]*junctiongo.ClientFacingProviderWithStatus</code></summary>
 <dl>
 <dd>
 
@@ -7677,7 +7677,7 @@ GET Users connected providers
 <dd>
 
 ```go
-request := &v3.GetConnectedProvidersUserRequest{
+request := &junctiongo.GetConnectedProvidersUserRequest{
         UserId: "user_id",
     }
 client.User.GetConnectedProviders(
@@ -7711,7 +7711,7 @@ client.User.GetConnectedProviders(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetLatestUserInfo(UserId) -> *v3.UserInfo</code></summary>
+<details><summary><code>client.User.GetLatestUserInfo(UserId) -> *junctiongo.UserInfo</code></summary>
 <dl>
 <dd>
 
@@ -7724,7 +7724,7 @@ client.User.GetConnectedProviders(
 <dd>
 
 ```go
-request := &v3.GetLatestUserInfoUserRequest{
+request := &junctiongo.GetLatestUserInfoUserRequest{
         UserId: "user_id",
     }
 client.User.GetLatestUserInfo(
@@ -7758,7 +7758,7 @@ client.User.GetLatestUserInfo(
 </dl>
 </details>
 
-<details><summary><code>client.User.CreateInsurance(UserId, request) -> *v3.ClientFacingInsurance</code></summary>
+<details><summary><code>client.User.CreateInsurance(UserId, request) -> *junctiongo.ClientFacingInsurance</code></summary>
 <dl>
 <dd>
 
@@ -7771,16 +7771,16 @@ client.User.GetLatestUserInfo(
 <dd>
 
 ```go
-request := &v3.CreateInsuranceRequest{
+request := &junctiongo.CreateInsuranceRequest{
         UserId: "user_id",
         PayorCode: "payor_code",
         MemberId: "member_id",
-        Relationship: v3.ResponsibleRelationshipSelf,
-        Insured: &v3.VitalCoreSchemasDbSchemasLabTestInsurancePersonDetails{
+        Relationship: junctiongo.ResponsibleRelationshipSelf,
+        Insured: &junctiongo.VitalCoreSchemasDbSchemasLabTestInsurancePersonDetails{
             FirstName: "first_name",
             LastName: "last_name",
-            Gender: v3.GenderFemale,
-            Address: &v3.Address{
+            Gender: junctiongo.GenderFemale,
+            Address: &junctiongo.Address{
                 FirstLine: "first_line",
                 Country: "country",
                 Zip: "zip",
@@ -7843,7 +7843,7 @@ client.User.CreateInsurance(
 <dl>
 <dd>
 
-**relationship:** `*v3.ResponsibleRelationship` — ℹ️ This enum is non-exhaustive.
+**relationship:** `*junctiongo.ResponsibleRelationship` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -7851,7 +7851,7 @@ client.User.CreateInsurance(
 <dl>
 <dd>
 
-**insured:** `*v3.VitalCoreSchemasDbSchemasLabTestInsurancePersonDetails` 
+**insured:** `*junctiongo.VitalCoreSchemasDbSchemasLabTestInsurancePersonDetails` 
     
 </dd>
 </dl>
@@ -7859,7 +7859,7 @@ client.User.CreateInsurance(
 <dl>
 <dd>
 
-**guarantor:** `*v3.GuarantorDetails` 
+**guarantor:** `*junctiongo.GuarantorDetails` 
     
 </dd>
 </dl>
@@ -7879,7 +7879,7 @@ client.User.CreateInsurance(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetLatestInsurance(UserId) -> *v3.ClientFacingInsurance</code></summary>
+<details><summary><code>client.User.GetLatestInsurance(UserId) -> *junctiongo.ClientFacingInsurance</code></summary>
 <dl>
 <dd>
 
@@ -7892,9 +7892,9 @@ client.User.CreateInsurance(
 <dd>
 
 ```go
-request := &v3.GetLatestInsuranceUserRequest{
+request := &junctiongo.GetLatestInsuranceUserRequest{
         UserId: "user_id",
-        IsPrimary: v3.Bool(
+        IsPrimary: junctiongo.Bool(
             true,
         ),
     }
@@ -7937,7 +7937,7 @@ client.User.GetLatestInsurance(
 </dl>
 </details>
 
-<details><summary><code>client.User.UpsertUserInfo(UserId, request) -> *v3.UserInfo</code></summary>
+<details><summary><code>client.User.UpsertUserInfo(UserId, request) -> *junctiongo.UserInfo</code></summary>
 <dl>
 <dd>
 
@@ -7950,7 +7950,7 @@ client.User.GetLatestInsurance(
 <dd>
 
 ```go
-request := &v3.UserInfoCreateRequest{
+request := &junctiongo.UserInfoCreateRequest{
         UserId: "user_id",
         FirstName: "first_name",
         LastName: "last_name",
@@ -7958,7 +7958,7 @@ request := &v3.UserInfoCreateRequest{
         PhoneNumber: "phone_number",
         Gender: "gender",
         Dob: "dob",
-        Address: &v3.UserAddress{
+        Address: &junctiongo.UserAddress{
             FirstLine: "first_line",
             Country: "country",
             Zip: "zip",
@@ -8041,7 +8041,7 @@ client.User.UpsertUserInfo(
 <dl>
 <dd>
 
-**address:** `*v3.UserAddress` 
+**address:** `*junctiongo.UserAddress` 
     
 </dd>
 </dl>
@@ -8049,7 +8049,7 @@ client.User.UpsertUserInfo(
 <dl>
 <dd>
 
-**medicalProxy:** `*v3.GuarantorDetails` 
+**medicalProxy:** `*junctiongo.GuarantorDetails` 
     
 </dd>
 </dl>
@@ -8057,7 +8057,7 @@ client.User.UpsertUserInfo(
 <dl>
 <dd>
 
-**race:** `*v3.Race` — ℹ️ This enum is non-exhaustive.
+**race:** `*junctiongo.Race` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -8065,7 +8065,7 @@ client.User.UpsertUserInfo(
 <dl>
 <dd>
 
-**ethnicity:** `*v3.Ethnicity` — ℹ️ This enum is non-exhaustive.
+**ethnicity:** `*junctiongo.Ethnicity` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -8073,7 +8073,7 @@ client.User.UpsertUserInfo(
 <dl>
 <dd>
 
-**sexualOrientation:** `*v3.SexualOrientation` — ℹ️ This enum is non-exhaustive.
+**sexualOrientation:** `*junctiongo.SexualOrientation` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -8081,7 +8081,7 @@ client.User.UpsertUserInfo(
 <dl>
 <dd>
 
-**genderIdentity:** `*v3.GenderIdentity` — ℹ️ This enum is non-exhaustive.
+**genderIdentity:** `*junctiongo.GenderIdentity` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -8093,7 +8093,7 @@ client.User.UpsertUserInfo(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetByClientUserId(ClientUserId) -> *v3.ClientFacingUser</code></summary>
+<details><summary><code>client.User.GetByClientUserId(ClientUserId) -> *junctiongo.ClientFacingUser</code></summary>
 <dl>
 <dd>
 
@@ -8120,7 +8120,7 @@ GET user_id from client_user_id.
 <dd>
 
 ```go
-request := &v3.GetByClientUserIdUserRequest{
+request := &junctiongo.GetByClientUserIdUserRequest{
         ClientUserId: "client_user_id",
     }
 client.User.GetByClientUserId(
@@ -8154,7 +8154,7 @@ client.User.GetByClientUserId(
 </dl>
 </details>
 
-<details><summary><code>client.User.DeregisterProvider(UserId, Provider) -> *v3.UserSuccessResponse</code></summary>
+<details><summary><code>client.User.DeregisterProvider(UserId, Provider) -> *junctiongo.UserSuccessResponse</code></summary>
 <dl>
 <dd>
 
@@ -8167,9 +8167,9 @@ client.User.GetByClientUserId(
 <dd>
 
 ```go
-request := &v3.DeregisterProviderUserRequest{
+request := &junctiongo.DeregisterProviderUserRequest{
         UserId: "user_id",
-        Provider: v3.ProvidersOura,
+        Provider: junctiongo.ProvidersOura,
     }
 client.User.DeregisterProvider(
         context.TODO(),
@@ -8198,7 +8198,7 @@ client.User.DeregisterProvider(
 <dl>
 <dd>
 
-**provider:** `*v3.Providers` — Provider slug. e.g., `oura`, `fitbit`, `garmin`.
+**provider:** `*junctiongo.Providers` — Provider slug. e.g., `oura`, `fitbit`, `garmin`.
     
 </dd>
 </dl>
@@ -8210,7 +8210,7 @@ client.User.DeregisterProvider(
 </dl>
 </details>
 
-<details><summary><code>client.User.Get(UserId) -> *v3.ClientFacingUser</code></summary>
+<details><summary><code>client.User.Get(UserId) -> *junctiongo.ClientFacingUser</code></summary>
 <dl>
 <dd>
 
@@ -8223,7 +8223,7 @@ client.User.DeregisterProvider(
 <dd>
 
 ```go
-request := &v3.GetUserRequest{
+request := &junctiongo.GetUserRequest{
         UserId: "user_id",
     }
 client.User.Get(
@@ -8257,7 +8257,7 @@ client.User.Get(
 </dl>
 </details>
 
-<details><summary><code>client.User.Delete(UserId) -> *v3.UserSuccessResponse</code></summary>
+<details><summary><code>client.User.Delete(UserId) -> *junctiongo.UserSuccessResponse</code></summary>
 <dl>
 <dd>
 
@@ -8270,7 +8270,7 @@ client.User.Get(
 <dd>
 
 ```go
-request := &v3.DeleteUserRequest{
+request := &junctiongo.DeleteUserRequest{
         UserId: "user_id",
     }
 client.User.Delete(
@@ -8317,7 +8317,7 @@ client.User.Delete(
 <dd>
 
 ```go
-request := &v3.UserPatchBody{
+request := &junctiongo.UserPatchBody{
         UserId: "user_id",
     }
 client.User.Patch(
@@ -8392,7 +8392,7 @@ client.User.Patch(
 <dl>
 <dd>
 
-**preferredLanguage:** `*v3.PreferredLanguage` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
+**preferredLanguage:** `*junctiongo.PreferredLanguage` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -8404,7 +8404,7 @@ client.User.Patch(
 </dl>
 </details>
 
-<details><summary><code>client.User.UndoDelete() -> *v3.UserSuccessResponse</code></summary>
+<details><summary><code>client.User.UndoDelete() -> *junctiongo.UserSuccessResponse</code></summary>
 <dl>
 <dd>
 
@@ -8417,11 +8417,11 @@ client.User.Patch(
 <dd>
 
 ```go
-request := &v3.UndoDeleteUserRequest{
-        UserId: v3.String(
+request := &junctiongo.UndoDeleteUserRequest{
+        UserId: junctiongo.String(
             "user_id",
         ),
-        ClientUserId: v3.String(
+        ClientUserId: junctiongo.String(
             "client_user_id",
         ),
     }
@@ -8464,7 +8464,7 @@ client.User.UndoDelete(
 </dl>
 </details>
 
-<details><summary><code>client.User.Refresh(UserId) -> *v3.UserRefreshSuccessResponse</code></summary>
+<details><summary><code>client.User.Refresh(UserId) -> *junctiongo.UserRefreshSuccessResponse</code></summary>
 <dl>
 <dd>
 
@@ -8491,9 +8491,9 @@ Trigger a manual refresh for a specific user
 <dd>
 
 ```go
-request := &v3.RefreshUserRequest{
+request := &junctiongo.RefreshUserRequest{
         UserId: "user_id",
-        Timeout: v3.Float64(
+        Timeout: junctiongo.Float64(
             1.1,
         ),
     }
@@ -8536,7 +8536,7 @@ client.User.Refresh(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetDevices(UserId) -> []*v3.ClientFacingDevice</code></summary>
+<details><summary><code>client.User.GetDevices(UserId) -> []*junctiongo.ClientFacingDevice</code></summary>
 <dl>
 <dd>
 
@@ -8549,7 +8549,7 @@ client.User.Refresh(
 <dd>
 
 ```go
-request := &v3.GetDevicesUserRequest{
+request := &junctiongo.GetDevicesUserRequest{
         UserId: "user_id",
     }
 client.User.GetDevices(
@@ -8583,7 +8583,7 @@ client.User.GetDevices(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetDevice(UserId, DeviceId) -> *v3.ClientFacingDevice</code></summary>
+<details><summary><code>client.User.GetDevice(UserId, DeviceId) -> *junctiongo.ClientFacingDevice</code></summary>
 <dl>
 <dd>
 
@@ -8596,7 +8596,7 @@ client.User.GetDevices(
 <dd>
 
 ```go
-request := &v3.GetDeviceUserRequest{
+request := &junctiongo.GetDeviceUserRequest{
         UserId: "user_id",
         DeviceId: "device_id",
     }
@@ -8639,7 +8639,7 @@ client.User.GetDevice(
 </dl>
 </details>
 
-<details><summary><code>client.User.GetUserSignInToken(UserId) -> *v3.UserSignInTokenResponse</code></summary>
+<details><summary><code>client.User.GetUserSignInToken(UserId) -> *junctiongo.UserSignInTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -8652,7 +8652,7 @@ client.User.GetDevice(
 <dd>
 
 ```go
-request := &v3.GetUserSignInTokenUserRequest{
+request := &junctiongo.GetUserSignInTokenUserRequest{
         UserId: "user_id",
     }
 client.User.GetUserSignInToken(
@@ -8686,7 +8686,7 @@ client.User.GetUserSignInToken(
 </dl>
 </details>
 
-<details><summary><code>client.User.CreatePortalUrl(UserId, request) -> *v3.CreateUserPortalUrlResponse</code></summary>
+<details><summary><code>client.User.CreatePortalUrl(UserId, request) -> *junctiongo.CreateUserPortalUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -8699,9 +8699,9 @@ client.User.GetUserSignInToken(
 <dd>
 
 ```go
-request := &v3.CreateUserPortalUrlBody{
+request := &junctiongo.CreateUserPortalUrlBody{
         UserId: "user_id",
-        Context: v3.CreateUserPortalUrlBodyContextLaunch,
+        Context: junctiongo.CreateUserPortalUrlBodyContextLaunch,
     }
 client.User.CreatePortalUrl(
         context.TODO(),
@@ -8730,7 +8730,7 @@ client.User.CreatePortalUrl(
 <dl>
 <dd>
 
-**context:** `*v3.CreateUserPortalUrlBodyContext` 
+**context:** `*junctiongo.CreateUserPortalUrlBodyContext` 
 
 `launch`: Generates a short-lived (minutes) portal URL that is intended for launching a user from your
 authenticated web context directly into the Junction User Portal. This URL is not suitable for asynchronous
@@ -8759,7 +8759,7 @@ authentication, e.g., when they open a short link on a new device. ℹ️ This e
 </details>
 
 ## Team
-<details><summary><code>client.Team.Get(TeamId) -> *v3.ClientFacingTeam</code></summary>
+<details><summary><code>client.Team.Get(TeamId) -> *junctiongo.ClientFacingTeam</code></summary>
 <dl>
 <dd>
 
@@ -8786,7 +8786,7 @@ Get team.
 <dd>
 
 ```go
-request := &v3.GetTeamRequest{
+request := &junctiongo.GetTeamRequest{
         TeamId: "team_id",
     }
 client.Team.Get(
@@ -8820,7 +8820,7 @@ client.Team.Get(
 </dl>
 </details>
 
-<details><summary><code>client.Team.GetUserById() -> []*v3.ClientFacingUser</code></summary>
+<details><summary><code>client.Team.GetUserById() -> []*junctiongo.ClientFacingUser</code></summary>
 <dl>
 <dd>
 
@@ -8847,8 +8847,8 @@ Search team users by user_id
 <dd>
 
 ```go
-request := &v3.GetUserByIdTeamRequest{
-        QueryId: v3.String(
+request := &junctiongo.GetUserByIdTeamRequest{
+        QueryId: junctiongo.String(
             "query_id",
         ),
     }
@@ -8938,8 +8938,8 @@ GET source priorities.
 <dd>
 
 ```go
-request := &v3.GetSourcePrioritiesTeamRequest{
-        DataType: v3.PriorityResourceWorkouts.Ptr(),
+request := &junctiongo.GetSourcePrioritiesTeamRequest{
+        DataType: junctiongo.PriorityResourceWorkouts.Ptr(),
     }
 client.Team.GetSourcePriorities(
         context.TODO(),
@@ -8960,7 +8960,7 @@ client.Team.GetSourcePriorities(
 <dl>
 <dd>
 
-**dataType:** `*v3.PriorityResource` 
+**dataType:** `*junctiongo.PriorityResource` 
     
 </dd>
 </dl>
@@ -9014,7 +9014,7 @@ client.Team.UpdateSourcePriorities(
 </dl>
 </details>
 
-<details><summary><code>client.Team.GetPhysicians(TeamId) -> []*v3.ClientFacingPhysician</code></summary>
+<details><summary><code>client.Team.GetPhysicians(TeamId) -> []*junctiongo.ClientFacingPhysician</code></summary>
 <dl>
 <dd>
 
@@ -9027,7 +9027,7 @@ client.Team.UpdateSourcePriorities(
 <dd>
 
 ```go
-request := &v3.GetPhysiciansTeamRequest{
+request := &junctiongo.GetPhysiciansTeamRequest{
         TeamId: "team_id",
     }
 client.Team.GetPhysicians(
@@ -9062,7 +9062,7 @@ client.Team.GetPhysicians(
 </details>
 
 ## Providers
-<details><summary><code>client.Providers.GetAll() -> []*v3.ClientFacingProviderDetailed</code></summary>
+<details><summary><code>client.Providers.GetAll() -> []*junctiongo.ClientFacingProviderDetailed</code></summary>
 <dl>
 <dd>
 
@@ -9089,8 +9089,8 @@ Get Provider list
 <dd>
 
 ```go
-request := &v3.GetAllProvidersRequest{
-        SourceType: v3.String(
+request := &junctiongo.GetAllProvidersRequest{
+        SourceType: junctiongo.String(
             "source_type",
         ),
     }
@@ -9126,7 +9126,7 @@ client.Providers.GetAll(
 </details>
 
 ## Introspect
-<details><summary><code>client.Introspect.GetUserResources() -> *v3.UserResourcesResponse</code></summary>
+<details><summary><code>client.Introspect.GetUserResources() -> *junctiongo.UserResourcesResponse</code></summary>
 <dl>
 <dd>
 
@@ -9139,18 +9139,18 @@ client.Providers.GetAll(
 <dd>
 
 ```go
-request := &v3.GetUserResourcesIntrospectRequest{
-        UserId: v3.String(
+request := &junctiongo.GetUserResourcesIntrospectRequest{
+        UserId: junctiongo.String(
             "user_id",
         ),
-        Provider: v3.ProvidersOura.Ptr(),
-        UserLimit: v3.Int(
+        Provider: junctiongo.ProvidersOura.Ptr(),
+        UserLimit: junctiongo.Int(
             1,
         ),
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
     }
@@ -9181,7 +9181,7 @@ client.Introspect.GetUserResources(
 <dl>
 <dd>
 
-**provider:** `*v3.Providers` 
+**provider:** `*junctiongo.Providers` 
     
 </dd>
 </dl>
@@ -9217,7 +9217,7 @@ client.Introspect.GetUserResources(
 </dl>
 </details>
 
-<details><summary><code>client.Introspect.GetUserHistoricalPulls() -> *v3.UserHistoricalPullsResponse</code></summary>
+<details><summary><code>client.Introspect.GetUserHistoricalPulls() -> *junctiongo.UserHistoricalPullsResponse</code></summary>
 <dl>
 <dd>
 
@@ -9230,18 +9230,18 @@ client.Introspect.GetUserResources(
 <dd>
 
 ```go
-request := &v3.GetUserHistoricalPullsIntrospectRequest{
-        UserId: v3.String(
+request := &junctiongo.GetUserHistoricalPullsIntrospectRequest{
+        UserId: junctiongo.String(
             "user_id",
         ),
-        Provider: v3.ProvidersOura.Ptr(),
-        UserLimit: v3.Int(
+        Provider: junctiongo.ProvidersOura.Ptr(),
+        UserLimit: junctiongo.Int(
             1,
         ),
-        Cursor: v3.String(
+        Cursor: junctiongo.String(
             "cursor",
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
     }
@@ -9272,7 +9272,7 @@ client.Introspect.GetUserHistoricalPulls(
 <dl>
 <dd>
 
-**provider:** `*v3.Providers` 
+**provider:** `*junctiongo.Providers` 
     
 </dd>
 </dl>
@@ -9309,7 +9309,7 @@ client.Introspect.GetUserHistoricalPulls(
 </details>
 
 ## LabTests
-<details><summary><code>client.LabTests.Get() -> []*v3.ClientFacingLabTest</code></summary>
+<details><summary><code>client.LabTests.Get() -> []*junctiongo.ClientFacingLabTest</code></summary>
 <dl>
 <dd>
 
@@ -9336,28 +9336,28 @@ GET all the lab tests the team has access to.
 <dd>
 
 ```go
-request := &v3.GetLabTestsRequest{
-        GenerationMethod: v3.LabTestGenerationMethodFilterAuto.Ptr(),
-        LabSlug: v3.String(
+request := &junctiongo.GetLabTestsRequest{
+        GenerationMethod: junctiongo.LabTestGenerationMethodFilterAuto.Ptr(),
+        LabSlug: junctiongo.String(
             "lab_slug",
         ),
-        CollectionMethod: v3.LabTestCollectionMethodTestkit.Ptr(),
-        Status: v3.LabTestStatusActive.Ptr(),
+        CollectionMethod: junctiongo.LabTestCollectionMethodTestkit.Ptr(),
+        Status: junctiongo.LabTestStatusActive.Ptr(),
         MarkerIds: []*int{
-            v3.Int(
+            junctiongo.Int(
                 1,
             ),
         },
         ProviderIds: []*string{
-            v3.String(
+            junctiongo.String(
                 "provider_ids",
             ),
         },
-        Name: v3.String(
+        Name: junctiongo.String(
             "name",
         ),
-        OrderKey: v3.GetLabTestsRequestOrderKeyPrice.Ptr(),
-        OrderDirection: v3.GetLabTestsRequestOrderDirectionAsc.Ptr(),
+        OrderKey: junctiongo.GetLabTestsRequestOrderKeyPrice.Ptr(),
+        OrderDirection: junctiongo.GetLabTestsRequestOrderDirectionAsc.Ptr(),
     }
 client.LabTests.Get(
         context.TODO(),
@@ -9378,7 +9378,7 @@ client.LabTests.Get(
 <dl>
 <dd>
 
-**generationMethod:** `*v3.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
+**generationMethod:** `*junctiongo.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
     
 </dd>
 </dl>
@@ -9394,7 +9394,7 @@ client.LabTests.Get(
 <dl>
 <dd>
 
-**collectionMethod:** `*v3.LabTestCollectionMethod` — Filter by the collection method for these lab tests.
+**collectionMethod:** `*junctiongo.LabTestCollectionMethod` — Filter by the collection method for these lab tests.
     
 </dd>
 </dl>
@@ -9402,7 +9402,7 @@ client.LabTests.Get(
 <dl>
 <dd>
 
-**status:** `*v3.LabTestStatus` — Filter by the status of these lab tests.
+**status:** `*junctiongo.LabTestStatus` — Filter by the status of these lab tests.
     
 </dd>
 </dl>
@@ -9434,7 +9434,7 @@ client.LabTests.Get(
 <dl>
 <dd>
 
-**orderKey:** `*v3.GetLabTestsRequestOrderKey` 
+**orderKey:** `*junctiongo.GetLabTestsRequestOrderKey` 
     
 </dd>
 </dl>
@@ -9442,7 +9442,7 @@ client.LabTests.Get(
 <dl>
 <dd>
 
-**orderDirection:** `*v3.GetLabTestsRequestOrderDirection` 
+**orderDirection:** `*junctiongo.GetLabTestsRequestOrderDirection` 
     
 </dd>
 </dl>
@@ -9454,7 +9454,7 @@ client.LabTests.Get(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.Create(request) -> *v3.ClientFacingLabTest</code></summary>
+<details><summary><code>client.LabTests.Create(request) -> *junctiongo.ClientFacingLabTest</code></summary>
 <dl>
 <dd>
 
@@ -9467,9 +9467,9 @@ client.LabTests.Get(
 <dd>
 
 ```go
-request := &v3.CreateLabTestRequest{
+request := &junctiongo.CreateLabTestRequest{
         Name: "name",
-        Method: v3.LabTestCollectionMethodTestkit,
+        Method: junctiongo.LabTestCollectionMethodTestkit,
         Description: "description",
     }
 client.LabTests.Create(
@@ -9515,7 +9515,7 @@ client.LabTests.Create(
 <dl>
 <dd>
 
-**method:** `*v3.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
+**method:** `*junctiongo.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -9547,7 +9547,7 @@ client.LabTests.Create(
 <dl>
 <dd>
 
-**labSlug:** `*v3.Labs` — ℹ️ This enum is non-exhaustive.
+**labSlug:** `*junctiongo.Labs` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -9559,7 +9559,7 @@ client.LabTests.Create(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetById(LabTestId) -> *v3.ClientFacingLabTest</code></summary>
+<details><summary><code>client.LabTests.GetById(LabTestId) -> *junctiongo.ClientFacingLabTest</code></summary>
 <dl>
 <dd>
 
@@ -9586,12 +9586,12 @@ GET all the lab tests the team has access to.
 <dd>
 
 ```go
-request := &v3.GetByIdLabTestsRequest{
+request := &junctiongo.GetByIdLabTestsRequest{
         LabTestId: "lab_test_id",
-        Version: v3.Int(
+        Version: junctiongo.Int(
             1,
         ),
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
     }
@@ -9642,7 +9642,7 @@ client.LabTests.GetById(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.UpdateLabTest(LabTestId, request) -> *v3.ClientFacingLabTest</code></summary>
+<details><summary><code>client.LabTests.UpdateLabTest(LabTestId, request) -> *junctiongo.ClientFacingLabTest</code></summary>
 <dl>
 <dd>
 
@@ -9655,7 +9655,7 @@ client.LabTests.GetById(
 <dd>
 
 ```go
-request := &v3.UpdateLabTestRequest{
+request := &junctiongo.UpdateLabTestRequest{
         LabTestId: "lab_test_id",
     }
 client.LabTests.UpdateLabTest(
@@ -9729,7 +9729,7 @@ client.LabTests.UpdateLabTest(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetMarkers() -> *v3.GetMarkersResponse</code></summary>
+<details><summary><code>client.LabTests.GetMarkers() -> *junctiongo.GetMarkersResponse</code></summary>
 <dl>
 <dd>
 
@@ -9756,31 +9756,31 @@ List active and orderable markers for a given Lab. Note that reflex markers are 
 <dd>
 
 ```go
-request := &v3.GetMarkersLabTestsRequest{
+request := &junctiongo.GetMarkersLabTestsRequest{
         LabId: []*int{
-            v3.Int(
+            junctiongo.Int(
                 1,
             ),
         },
-        LabSlug: v3.String(
+        LabSlug: junctiongo.String(
             "lab_slug",
         ),
-        Name: v3.String(
+        Name: junctiongo.String(
             "name",
         ),
-        ALaCarteEnabled: v3.Bool(
+        ALaCarteEnabled: junctiongo.Bool(
             true,
         ),
-        IncludePricing: v3.Bool(
+        IncludePricing: junctiongo.Bool(
             true,
         ),
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
-        Page: v3.Int(
+        Page: junctiongo.Int(
             1,
         ),
-        Size: v3.Int(
+        Size: junctiongo.Int(
             1,
         ),
     }
@@ -9879,7 +9879,7 @@ client.LabTests.GetMarkers(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetMarkersForOrderSet(request) -> *v3.GetMarkersResponse</code></summary>
+<details><summary><code>client.LabTests.GetMarkersForOrderSet(request) -> *junctiongo.GetMarkersResponse</code></summary>
 <dl>
 <dd>
 
@@ -9892,14 +9892,14 @@ client.LabTests.GetMarkers(
 <dd>
 
 ```go
-request := &v3.GetMarkersForOrderSetLabTestsRequest{
-        Page: v3.Int(
+request := &junctiongo.GetMarkersForOrderSetLabTestsRequest{
+        Page: junctiongo.Int(
             1,
         ),
-        Size: v3.Int(
+        Size: junctiongo.Int(
             1,
         ),
-        Body: &v3.OrderSetRequest{},
+        Body: &junctiongo.OrderSetRequest{},
     }
 client.LabTests.GetMarkersForOrderSet(
         context.TODO(),
@@ -9936,7 +9936,7 @@ client.LabTests.GetMarkersForOrderSet(
 <dl>
 <dd>
 
-**request:** `*v3.OrderSetRequest` 
+**request:** `*junctiongo.OrderSetRequest` 
     
 </dd>
 </dl>
@@ -9948,7 +9948,7 @@ client.LabTests.GetMarkersForOrderSet(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetMarkersForLabTest(LabTestId) -> *v3.GetMarkersResponse</code></summary>
+<details><summary><code>client.LabTests.GetMarkersForLabTest(LabTestId) -> *junctiongo.GetMarkersResponse</code></summary>
 <dl>
 <dd>
 
@@ -9975,18 +9975,18 @@ List all markers for a given Lab Test, as well as any associated reflex markers.
 <dd>
 
 ```go
-request := &v3.GetMarkersForLabTestLabTestsRequest{
+request := &junctiongo.GetMarkersForLabTestLabTestsRequest{
         LabTestId: "lab_test_id",
-        Version: v3.Int(
+        Version: junctiongo.Int(
             1,
         ),
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
-        Page: v3.Int(
+        Page: junctiongo.Int(
             1,
         ),
-        Size: v3.Int(
+        Size: junctiongo.Int(
             1,
         ),
     }
@@ -10053,7 +10053,7 @@ client.LabTests.GetMarkersForLabTest(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetMarkersByLabAndProviderId(ProviderId, LabId) -> *v3.ClientFacingMarker</code></summary>
+<details><summary><code>client.LabTests.GetMarkersByLabAndProviderId(ProviderId, LabId) -> *junctiongo.ClientFacingMarker</code></summary>
 <dl>
 <dd>
 
@@ -10080,10 +10080,10 @@ GET a specific marker for the given lab and provider_id
 <dd>
 
 ```go
-request := &v3.GetMarkersByLabAndProviderIdLabTestsRequest{
+request := &junctiongo.GetMarkersByLabAndProviderIdLabTestsRequest{
         ProviderId: "provider_id",
         LabId: 1,
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
     }
@@ -10134,7 +10134,7 @@ client.LabTests.GetMarkersByLabAndProviderId(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetLabs() -> []*v3.ClientFacingLab</code></summary>
+<details><summary><code>client.LabTests.GetLabs() -> []*junctiongo.ClientFacingLab</code></summary>
 <dl>
 <dd>
 
@@ -10176,7 +10176,7 @@ client.LabTests.GetLabs(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetVersionHistory(LabTestId) -> *v3.GetLabTestVersionHistoryResponse</code></summary>
+<details><summary><code>client.LabTests.GetVersionHistory(LabTestId) -> *junctiongo.GetLabTestVersionHistoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -10203,12 +10203,12 @@ List immutable marker-set versions under the established lab-tests resource.
 <dd>
 
 ```go
-request := &v3.GetVersionHistoryLabTestsRequest{
+request := &junctiongo.GetVersionHistoryLabTestsRequest{
         LabTestId: "lab_test_id",
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Size: v3.Int(
+        Size: junctiongo.Int(
             1,
         ),
     }
@@ -10259,7 +10259,7 @@ client.LabTests.GetVersionHistory(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ListPromotions() -> []*v3.LabTestPromotion</code></summary>
+<details><summary><code>client.LabTests.ListPromotions() -> []*junctiongo.LabTestPromotion</code></summary>
 <dl>
 <dd>
 
@@ -10272,9 +10272,9 @@ client.LabTests.GetVersionHistory(
 <dd>
 
 ```go
-request := &v3.ListPromotionsLabTestsRequest{
+request := &junctiongo.ListPromotionsLabTestsRequest{
         SourceSandboxLabTestIds: []*string{
-            v3.String(
+            junctiongo.String(
                 "source_sandbox_lab_test_ids",
             ),
         },
@@ -10310,7 +10310,7 @@ client.LabTests.ListPromotions(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ResolveOrgTemplateLabTest(TemplateId) -> *v3.ResolveLabTestTemplateResponse</code></summary>
+<details><summary><code>client.LabTests.ResolveOrgTemplateLabTest(TemplateId) -> *junctiongo.ResolveLabTestTemplateResponse</code></summary>
 <dl>
 <dd>
 
@@ -10323,7 +10323,7 @@ client.LabTests.ListPromotions(
 <dd>
 
 ```go
-request := &v3.ResolveOrgTemplateLabTestLabTestsRequest{
+request := &junctiongo.ResolveOrgTemplateLabTestLabTestsRequest{
         TemplateId: "template_id",
     }
 client.LabTests.ResolveOrgTemplateLabTest(
@@ -10357,7 +10357,7 @@ client.LabTests.ResolveOrgTemplateLabTest(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.EstimateOrderSetPricing(request) -> *v3.EstimateOrderSetPricingResponse</code></summary>
+<details><summary><code>client.LabTests.EstimateOrderSetPricing(request) -> *junctiongo.EstimateOrderSetPricingResponse</code></summary>
 <dl>
 <dd>
 
@@ -10370,11 +10370,11 @@ client.LabTests.ResolveOrgTemplateLabTest(
 <dd>
 
 ```go
-request := &v3.EstimateOrderSetPricingBody{
-        OrderSets: []*v3.OrderSetRequest{
-            &v3.OrderSetRequest{},
+request := &junctiongo.EstimateOrderSetPricingBody{
+        OrderSets: []*junctiongo.OrderSetRequest{
+            &junctiongo.OrderSetRequest{},
         },
-        Modality: v3.LabTestCollectionMethodTestkit,
+        Modality: junctiongo.LabTestCollectionMethodTestkit,
         UsState: "us_state",
     }
 client.LabTests.EstimateOrderSetPricing(
@@ -10396,7 +10396,7 @@ client.LabTests.EstimateOrderSetPricing(
 <dl>
 <dd>
 
-**orderSets:** `[]*v3.OrderSetRequest` 
+**orderSets:** `[]*junctiongo.OrderSetRequest` 
     
 </dd>
 </dl>
@@ -10404,7 +10404,7 @@ client.LabTests.EstimateOrderSetPricing(
 <dl>
 <dd>
 
-**modality:** `*v3.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
+**modality:** `*junctiongo.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -10420,7 +10420,7 @@ client.LabTests.EstimateOrderSetPricing(
 <dl>
 <dd>
 
-**billing:** `*v3.Billing` — ℹ️ This enum is non-exhaustive.
+**billing:** `*junctiongo.Billing` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -10432,7 +10432,7 @@ client.LabTests.EstimateOrderSetPricing(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPaginated() -> *v3.LabTestResourcesResponse</code></summary>
+<details><summary><code>client.LabTests.GetPaginated() -> *junctiongo.LabTestResourcesResponse</code></summary>
 <dl>
 <dd>
 
@@ -10459,41 +10459,41 @@ GET lab tests the team has access to as a paginated list.
 <dd>
 
 ```go
-request := &v3.GetPaginatedLabTestsRequest{
-        LabTestLimit: v3.Int(
+request := &junctiongo.GetPaginatedLabTestsRequest{
+        LabTestLimit: junctiongo.Int(
             1,
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        IncludePricing: v3.Bool(
+        IncludePricing: junctiongo.Bool(
             true,
         ),
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
-        Visibility: v3.GetPaginatedLabTestsRequestVisibilityTeam.Ptr(),
-        GenerationMethod: v3.LabTestGenerationMethodFilterAuto.Ptr(),
-        LabSlug: v3.String(
+        Visibility: junctiongo.GetPaginatedLabTestsRequestVisibilityTeam.Ptr(),
+        GenerationMethod: junctiongo.LabTestGenerationMethodFilterAuto.Ptr(),
+        LabSlug: junctiongo.String(
             "lab_slug",
         ),
-        CollectionMethod: v3.LabTestCollectionMethodTestkit.Ptr(),
-        Status: v3.LabTestStatusActive.Ptr(),
+        CollectionMethod: junctiongo.LabTestCollectionMethodTestkit.Ptr(),
+        Status: junctiongo.LabTestStatusActive.Ptr(),
         MarkerIds: []*int{
-            v3.Int(
+            junctiongo.Int(
                 1,
             ),
         },
         ProviderIds: []*string{
-            v3.String(
+            junctiongo.String(
                 "provider_ids",
             ),
         },
-        Name: v3.String(
+        Name: junctiongo.String(
             "name",
         ),
-        OrderKey: v3.GetPaginatedLabTestsRequestOrderKeyPrice.Ptr(),
-        OrderDirection: v3.GetPaginatedLabTestsRequestOrderDirectionAsc.Ptr(),
+        OrderKey: junctiongo.GetPaginatedLabTestsRequestOrderKeyPrice.Ptr(),
+        OrderDirection: junctiongo.GetPaginatedLabTestsRequestOrderDirectionAsc.Ptr(),
     }
 client.LabTests.GetPaginated(
         context.TODO(),
@@ -10554,7 +10554,7 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**visibility:** `*v3.GetPaginatedLabTestsRequestVisibility` 
+**visibility:** `*junctiongo.GetPaginatedLabTestsRequestVisibility` 
     
 </dd>
 </dl>
@@ -10562,7 +10562,7 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**generationMethod:** `*v3.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
+**generationMethod:** `*junctiongo.LabTestGenerationMethodFilter` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
     
 </dd>
 </dl>
@@ -10578,7 +10578,7 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**collectionMethod:** `*v3.LabTestCollectionMethod` — Filter by the collection method for these lab tests.
+**collectionMethod:** `*junctiongo.LabTestCollectionMethod` — Filter by the collection method for these lab tests.
     
 </dd>
 </dl>
@@ -10586,7 +10586,7 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**status:** `*v3.LabTestStatus` — Filter by the status of these lab tests.
+**status:** `*junctiongo.LabTestStatus` — Filter by the status of these lab tests.
     
 </dd>
 </dl>
@@ -10618,7 +10618,7 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**orderKey:** `*v3.GetPaginatedLabTestsRequestOrderKey` 
+**orderKey:** `*junctiongo.GetPaginatedLabTestsRequestOrderKey` 
     
 </dd>
 </dl>
@@ -10626,7 +10626,7 @@ client.LabTests.GetPaginated(
 <dl>
 <dd>
 
-**orderDirection:** `*v3.GetPaginatedLabTestsRequestOrderDirection` 
+**orderDirection:** `*junctiongo.GetPaginatedLabTestsRequestOrderDirection` 
     
 </dd>
 </dl>
@@ -10638,7 +10638,7 @@ client.LabTests.GetPaginated(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetLabTestCollectionInstructions(LabTestId) -> *v3.GetLabTestCollectionInstructionsResponse</code></summary>
+<details><summary><code>client.LabTests.GetLabTestCollectionInstructions(LabTestId) -> *junctiongo.GetLabTestCollectionInstructionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -10668,7 +10668,7 @@ account. Other labs may also generate and store a collection-instructions PDF.
 <dd>
 
 ```go
-request := &v3.GetLabTestCollectionInstructionsLabTestsRequest{
+request := &junctiongo.GetLabTestCollectionInstructionsLabTestsRequest{
         LabTestId: "lab_test_id",
     }
 client.LabTests.GetLabTestCollectionInstructions(
@@ -10729,7 +10729,7 @@ GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{
 <dd>
 
 ```go
-request := &v3.GetLabTestCollectionInstructionPdfLabTestsRequest{
+request := &junctiongo.GetLabTestCollectionInstructionPdfLabTestsRequest{
         LabTestId: "lab_test_id",
     }
 client.LabTests.GetLabTestCollectionInstructionPdf(
@@ -10763,7 +10763,7 @@ client.LabTests.GetLabTestCollectionInstructionPdf(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateLabTestCollectionInstructionUrl(LabTestId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.LabTests.CreateLabTestCollectionInstructionUrl(LabTestId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -10790,7 +10790,7 @@ Create a short-lived download URL for a lab test's collection instructions PDF.
 <dd>
 
 ```go
-request := &v3.CreateLabTestCollectionInstructionUrlLabTestsRequest{
+request := &junctiongo.CreateLabTestCollectionInstructionUrlLabTestsRequest{
         LabTestId: "lab_test_id",
     }
 client.LabTests.CreateLabTestCollectionInstructionUrl(
@@ -10824,7 +10824,7 @@ client.LabTests.CreateLabTestCollectionInstructionUrl(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPromotionSource(LabTestId) -> *v3.LabTestPromotionSource</code></summary>
+<details><summary><code>client.LabTests.GetPromotionSource(LabTestId) -> *junctiongo.LabTestPromotionSource</code></summary>
 <dl>
 <dd>
 
@@ -10837,7 +10837,7 @@ client.LabTests.CreateLabTestCollectionInstructionUrl(
 <dd>
 
 ```go
-request := &v3.GetPromotionSourceLabTestsRequest{
+request := &junctiongo.GetPromotionSourceLabTestsRequest{
         LabTestId: "lab_test_id",
     }
 client.LabTests.GetPromotionSource(
@@ -10871,7 +10871,7 @@ client.LabTests.GetPromotionSource(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetOrders() -> *v3.GetOrdersResponse</code></summary>
+<details><summary><code>client.LabTests.GetOrders() -> *junctiongo.GetOrdersResponse</code></summary>
 <dl>
 <dd>
 
@@ -10898,79 +10898,82 @@ GET many orders with filters.
 <dd>
 
 ```go
-request := &v3.GetOrdersLabTestsRequest{
-        SearchInput: v3.String(
+request := &junctiongo.GetOrdersLabTestsRequest{
+        SearchInput: junctiongo.String(
             "search_input",
         ),
-        StartDate: v3.Time(
-            v3.MustParseDateTime(
+        SampleId: junctiongo.String(
+            "sample_id",
+        ),
+        StartDate: junctiongo.Time(
+            junctiongo.MustParseDateTime(
                 "2024-01-15T09:30:00Z",
             ),
         ),
-        EndDate: v3.Time(
-            v3.MustParseDateTime(
+        EndDate: junctiongo.Time(
+            junctiongo.MustParseDateTime(
                 "2024-01-15T09:30:00Z",
             ),
         ),
-        UpdatedStartDate: v3.Time(
-            v3.MustParseDateTime(
+        UpdatedStartDate: junctiongo.Time(
+            junctiongo.MustParseDateTime(
                 "2024-01-15T09:30:00Z",
             ),
         ),
-        UpdatedEndDate: v3.Time(
-            v3.MustParseDateTime(
+        UpdatedEndDate: junctiongo.Time(
+            junctiongo.MustParseDateTime(
                 "2024-01-15T09:30:00Z",
             ),
         ),
-        Status: []*v3.OrderLowLevelStatus{
-            v3.OrderLowLevelStatusOrdered.Ptr(),
+        Status: []*junctiongo.OrderLowLevelStatus{
+            junctiongo.OrderLowLevelStatusOrdered.Ptr(),
         },
-        OrderKey: v3.GetOrdersLabTestsRequestOrderKeyCreatedAt.Ptr(),
-        OrderDirection: v3.GetOrdersLabTestsRequestOrderDirectionAsc.Ptr(),
-        OrderType: []*v3.LabTestCollectionMethod{
-            v3.LabTestCollectionMethodTestkit.Ptr(),
+        OrderKey: junctiongo.GetOrdersLabTestsRequestOrderKeyCreatedAt.Ptr(),
+        OrderDirection: junctiongo.GetOrdersLabTestsRequestOrderDirectionAsc.Ptr(),
+        OrderType: []*junctiongo.LabTestCollectionMethod{
+            junctiongo.LabTestCollectionMethodTestkit.Ptr(),
         },
-        IsCritical: v3.Bool(
+        IsCritical: junctiongo.Bool(
             true,
         ),
-        Interpretation: v3.InterpretationNormal.Ptr(),
-        OrderActivationTypes: []*v3.OrderActivationType{
-            v3.OrderActivationTypeCurrent.Ptr(),
+        Interpretation: junctiongo.InterpretationNormal.Ptr(),
+        OrderActivationTypes: []*junctiongo.OrderActivationType{
+            junctiongo.OrderActivationTypeCurrent.Ptr(),
         },
-        UserId: v3.String(
+        UserId: junctiongo.String(
             "user_id",
         ),
-        PatientName: v3.String(
+        PatientName: junctiongo.String(
             "patient_name",
         ),
-        ShippingRecipientName: v3.String(
+        ShippingRecipientName: junctiongo.String(
             "shipping_recipient_name",
         ),
         OrderIds: []*string{
-            v3.String(
+            junctiongo.String(
                 "order_ids",
             ),
         },
         LabIds: []*int{
-            v3.Int(
+            junctiongo.Int(
                 1,
             ),
         },
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
         LabTestIds: []*string{
-            v3.String(
+            junctiongo.String(
                 "lab_test_ids",
             ),
         },
-        OrderTransactionId: v3.String(
+        OrderTransactionId: junctiongo.String(
             "order_transaction_id",
         ),
-        Page: v3.Int(
+        Page: junctiongo.Int(
             1,
         ),
-        Size: v3.Int(
+        Size: junctiongo.Int(
             1,
         ),
     }
@@ -10993,7 +10996,15 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**searchInput:** `*string` — Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+**searchInput:** `*string` — Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sampleId:** `*string` — Exact, case-insensitive sample ID.
     
 </dd>
 </dl>
@@ -11033,7 +11044,7 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**status:** `*v3.OrderLowLevelStatus` — Filter by low level status.
+**status:** `*junctiongo.OrderLowLevelStatus` — Filter by low level status.
     
 </dd>
 </dl>
@@ -11041,7 +11052,7 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**orderKey:** `*v3.GetOrdersLabTestsRequestOrderKey` — Order key to sort by.
+**orderKey:** `*junctiongo.GetOrdersLabTestsRequestOrderKey` — Order key to sort by.
     
 </dd>
 </dl>
@@ -11049,7 +11060,7 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**orderDirection:** `*v3.GetOrdersLabTestsRequestOrderDirection` — Order direction to sort by.
+**orderDirection:** `*junctiongo.GetOrdersLabTestsRequestOrderDirection` — Order direction to sort by.
     
 </dd>
 </dl>
@@ -11057,7 +11068,7 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**orderType:** `*v3.LabTestCollectionMethod` — Filter by method used to perform the lab test.
+**orderType:** `*junctiongo.LabTestCollectionMethod` — Filter by method used to perform the lab test.
     
 </dd>
 </dl>
@@ -11073,7 +11084,7 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**interpretation:** `*v3.Interpretation` — Filter by result interpretation of the lab test.
+**interpretation:** `*junctiongo.Interpretation` — Filter by result interpretation of the lab test.
     
 </dd>
 </dl>
@@ -11081,7 +11092,7 @@ client.LabTests.GetOrders(
 <dl>
 <dd>
 
-**orderActivationTypes:** `*v3.OrderActivationType` — Filter by activation type.
+**orderActivationTypes:** `*junctiongo.OrderActivationType` — Filter by activation type.
     
 </dd>
 </dl>
@@ -11173,7 +11184,7 @@ client.LabTests.GetOrders(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPhlebotomyAppointmentAvailability(request) -> *v3.AppointmentAvailabilitySlots</code></summary>
+<details><summary><code>client.LabTests.GetPhlebotomyAppointmentAvailability(request) -> *junctiongo.AppointmentAvailabilitySlots</code></summary>
 <dl>
 <dd>
 
@@ -11201,11 +11212,11 @@ for the given address and order.
 <dd>
 
 ```go
-request := &v3.GetPhlebotomyAppointmentAvailabilityLabTestsRequest{
-        StartDate: v3.String(
+request := &junctiongo.GetPhlebotomyAppointmentAvailabilityLabTestsRequest{
+        StartDate: junctiongo.String(
             "start_date",
         ),
-        Body: &v3.UsAddress{
+        Body: &junctiongo.UsAddress{
             FirstLine: "first_line",
             City: "city",
             State: "state",
@@ -11239,7 +11250,7 @@ client.LabTests.GetPhlebotomyAppointmentAvailability(
 <dl>
 <dd>
 
-**request:** `*v3.UsAddress` — At-home phlebotomy appointment address.
+**request:** `*junctiongo.UsAddress` — At-home phlebotomy appointment address.
     
 </dd>
 </dl>
@@ -11251,7 +11262,7 @@ client.LabTests.GetPhlebotomyAppointmentAvailability(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.BookPhlebotomyAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.BookPhlebotomyAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -11278,9 +11289,9 @@ Book an at-home phlebotomy appointment.
 <dd>
 
 ```go
-request := &v3.BookPhlebotomyAppointmentLabTestsRequest{
+request := &junctiongo.BookPhlebotomyAppointmentLabTestsRequest{
         OrderId: "order_id",
-        Body: &v3.AppointmentBookingRequest{
+        Body: &junctiongo.AppointmentBookingRequest{
             BookingKey: "booking_key",
         },
     }
@@ -11311,7 +11322,7 @@ client.LabTests.BookPhlebotomyAppointment(
 <dl>
 <dd>
 
-**request:** `*v3.AppointmentBookingRequest` 
+**request:** `*junctiongo.AppointmentBookingRequest` 
     
 </dd>
 </dl>
@@ -11323,7 +11334,7 @@ client.LabTests.BookPhlebotomyAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.RequestPhlebotomyAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.RequestPhlebotomyAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -11350,15 +11361,15 @@ Request an at-home phlebotomy appointment.
 <dd>
 
 ```go
-request := &v3.RequestAppointmentRequest{
+request := &junctiongo.RequestAppointmentRequest{
         OrderId: "order_id",
-        Address: &v3.UsAddress{
+        Address: &junctiongo.UsAddress{
             FirstLine: "first_line",
             City: "city",
             State: "state",
             ZipCode: "zip_code",
         },
-        Provider: v3.AppointmentProviderGetlabs,
+        Provider: junctiongo.AppointmentProviderGetlabs,
     }
 client.LabTests.RequestPhlebotomyAppointment(
         context.TODO(),
@@ -11387,7 +11398,7 @@ client.LabTests.RequestPhlebotomyAppointment(
 <dl>
 <dd>
 
-**address:** `*v3.UsAddress` — At-home phlebotomy appointment address.
+**address:** `*junctiongo.UsAddress` — At-home phlebotomy appointment address.
     
 </dd>
 </dl>
@@ -11395,7 +11406,7 @@ client.LabTests.RequestPhlebotomyAppointment(
 <dl>
 <dd>
 
-**provider:** `*v3.AppointmentProvider` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.AppointmentProvider` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -11415,7 +11426,7 @@ client.LabTests.RequestPhlebotomyAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ReschedulePhlebotomyAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.ReschedulePhlebotomyAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -11442,9 +11453,9 @@ Reschedule a previously booked at-home phlebotomy appointment.
 <dd>
 
 ```go
-request := &v3.ReschedulePhlebotomyAppointmentLabTestsRequest{
+request := &junctiongo.ReschedulePhlebotomyAppointmentLabTestsRequest{
         OrderId: "order_id",
-        Body: &v3.AppointmentRescheduleRequest{
+        Body: &junctiongo.AppointmentRescheduleRequest{
             BookingKey: "booking_key",
         },
     }
@@ -11475,7 +11486,7 @@ client.LabTests.ReschedulePhlebotomyAppointment(
 <dl>
 <dd>
 
-**request:** `*v3.AppointmentRescheduleRequest` 
+**request:** `*junctiongo.AppointmentRescheduleRequest` 
     
 </dd>
 </dl>
@@ -11487,7 +11498,7 @@ client.LabTests.ReschedulePhlebotomyAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CancelPhlebotomyAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.CancelPhlebotomyAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -11514,7 +11525,7 @@ Cancel a previously booked at-home phlebotomy appointment.
 <dd>
 
 ```go
-request := &v3.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest{
+request := &junctiongo.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest{
         OrderId: "order_id",
     }
 client.LabTests.CancelPhlebotomyAppointment(
@@ -11544,7 +11555,7 @@ client.LabTests.CancelPhlebotomyAppointment(
 <dl>
 <dd>
 
-**cancellationReason:** `*v3.PhlebotomyAppointmentCancellationReasonCode` — Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+**cancellationReason:** `*junctiongo.PhlebotomyAppointmentCancellationReasonCode` — Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -11572,7 +11583,7 @@ client.LabTests.CancelPhlebotomyAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPhlebotomyAppointmentCancellationReason() -> []*v3.ClientFacingAppointmentCancellationReason</code></summary>
+<details><summary><code>client.LabTests.GetPhlebotomyAppointmentCancellationReason() -> []*junctiongo.ClientFacingAppointmentCancellationReason</code></summary>
 <dl>
 <dd>
 
@@ -11616,7 +11627,7 @@ client.LabTests.GetPhlebotomyAppointmentCancellationReason(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPhlebotomyCancellationReasons(OrderId) -> v3.GetOrderPhlebotomyAppointmentCancellationReasonsResponse</code></summary>
+<details><summary><code>client.LabTests.GetPhlebotomyCancellationReasons(OrderId) -> junctiongo.GetOrderPhlebotomyAppointmentCancellationReasonsResponse</code></summary>
 <dl>
 <dd>
 
@@ -11643,7 +11654,7 @@ Get the reasons accepted when cancelling the order's at-home phlebotomy appointm
 <dd>
 
 ```go
-request := &v3.GetPhlebotomyCancellationReasonsLabTestsRequest{
+request := &junctiongo.GetPhlebotomyCancellationReasonsLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetPhlebotomyCancellationReasons(
@@ -11677,7 +11688,7 @@ client.LabTests.GetPhlebotomyCancellationReasons(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPhlebotomyAppointment(OrderId) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.GetPhlebotomyAppointment(OrderId) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -11704,7 +11715,7 @@ Get the appointment associated with an order.
 <dd>
 
 ```go
-request := &v3.GetPhlebotomyAppointmentLabTestsRequest{
+request := &junctiongo.GetPhlebotomyAppointmentLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetPhlebotomyAppointment(
@@ -11738,7 +11749,7 @@ client.LabTests.GetPhlebotomyAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetAreaInfo() -> *v3.AreaInfo</code></summary>
+<details><summary><code>client.LabTests.GetAreaInfo() -> *junctiongo.AreaInfo</code></summary>
 <dl>
 <dd>
 
@@ -11769,14 +11780,14 @@ Information returned:
 <dd>
 
 ```go
-request := &v3.GetAreaInfoLabTestsRequest{
+request := &junctiongo.GetAreaInfoLabTestsRequest{
         ZipCode: "zip_code",
-        Radius: v3.AllowedRadiusTen.Ptr(),
-        Lab: v3.ClientFacingLabsQuest.Ptr(),
-        Labs: []*v3.ClientFacingLabs{
-            v3.ClientFacingLabsQuest.Ptr(),
+        Radius: junctiongo.AllowedRadiusTen.Ptr(),
+        Lab: junctiongo.ClientFacingLabsQuest.Ptr(),
+        Labs: []*junctiongo.ClientFacingLabs{
+            junctiongo.ClientFacingLabsQuest.Ptr(),
         },
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
     }
@@ -11807,7 +11818,7 @@ client.LabTests.GetAreaInfo(
 <dl>
 <dd>
 
-**radius:** `*v3.AllowedRadius` — Radius in which to search in miles
+**radius:** `*junctiongo.AllowedRadius` — Radius in which to search in miles
     
 </dd>
 </dl>
@@ -11815,7 +11826,7 @@ client.LabTests.GetAreaInfo(
 <dl>
 <dd>
 
-**lab:** `*v3.ClientFacingLabs` — Lab to check for PSCs
+**lab:** `*junctiongo.ClientFacingLabs` — Lab to check for PSCs
     
 </dd>
 </dl>
@@ -11823,7 +11834,7 @@ client.LabTests.GetAreaInfo(
 <dl>
 <dd>
 
-**labs:** `*v3.ClientFacingLabs` — List of labs to check for PSCs
+**labs:** `*junctiongo.ClientFacingLabs` — List of labs to check for PSCs
     
 </dd>
 </dl>
@@ -11843,7 +11854,7 @@ client.LabTests.GetAreaInfo(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPscInfo() -> *v3.PscInfo</code></summary>
+<details><summary><code>client.LabTests.GetPscInfo() -> *junctiongo.PscInfo</code></summary>
 <dl>
 <dd>
 
@@ -11856,14 +11867,14 @@ client.LabTests.GetAreaInfo(
 <dd>
 
 ```go
-request := &v3.GetPscInfoLabTestsRequest{
+request := &junctiongo.GetPscInfoLabTestsRequest{
         ZipCode: "zip_code",
         LabId: 1,
-        Radius: v3.AllowedRadiusTen.Ptr(),
-        Capabilities: []*v3.LabLocationCapability{
-            v3.LabLocationCapabilityStat.Ptr(),
+        Radius: junctiongo.AllowedRadiusTen.Ptr(),
+        Capabilities: []*junctiongo.LabLocationCapability{
+            junctiongo.LabLocationCapabilityStat.Ptr(),
         },
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
     }
@@ -11902,7 +11913,7 @@ client.LabTests.GetPscInfo(
 <dl>
 <dd>
 
-**radius:** `*v3.AllowedRadius` — Radius in which to search in miles. Note that we limit to 30 PSCs.
+**radius:** `*junctiongo.AllowedRadius` — Radius in which to search in miles. Note that we limit to 30 PSCs.
     
 </dd>
 </dl>
@@ -11910,7 +11921,7 @@ client.LabTests.GetPscInfo(
 <dl>
 <dd>
 
-**capabilities:** `*v3.LabLocationCapability` — Filter for only locations with certain capabilities
+**capabilities:** `*junctiongo.LabLocationCapability` — Filter for only locations with certain capabilities
     
 </dd>
 </dl>
@@ -11930,7 +11941,7 @@ client.LabTests.GetPscInfo(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetOrderPscInfo(OrderId) -> *v3.PscInfo</code></summary>
+<details><summary><code>client.LabTests.GetOrderPscInfo(OrderId) -> *junctiongo.PscInfo</code></summary>
 <dl>
 <dd>
 
@@ -11943,11 +11954,11 @@ client.LabTests.GetPscInfo(
 <dd>
 
 ```go
-request := &v3.GetOrderPscInfoLabTestsRequest{
+request := &junctiongo.GetOrderPscInfoLabTestsRequest{
         OrderId: "order_id",
-        Radius: v3.AllowedRadiusTen.Ptr(),
-        Capabilities: []*v3.LabLocationCapability{
-            v3.LabLocationCapabilityStat.Ptr(),
+        Radius: junctiongo.AllowedRadiusTen.Ptr(),
+        Capabilities: []*junctiongo.LabLocationCapability{
+            junctiongo.LabLocationCapabilityStat.Ptr(),
         },
     }
 client.LabTests.GetOrderPscInfo(
@@ -11977,7 +11988,7 @@ client.LabTests.GetOrderPscInfo(
 <dl>
 <dd>
 
-**radius:** `*v3.AllowedRadius` — Radius in which to search in miles
+**radius:** `*junctiongo.AllowedRadius` — Radius in which to search in miles
     
 </dd>
 </dl>
@@ -11985,7 +11996,7 @@ client.LabTests.GetOrderPscInfo(
 <dl>
 <dd>
 
-**capabilities:** `*v3.LabLocationCapability` — Filter for only locations with certain capabilities
+**capabilities:** `*junctiongo.LabLocationCapability` — Filter for only locations with certain capabilities
     
 </dd>
 </dl>
@@ -12024,7 +12035,7 @@ This endpoint returns the lab results for the order. Deprecated: use `POST /v3/o
 <dd>
 
 ```go
-request := &v3.GetResultPdfLabTestsRequest{
+request := &junctiongo.GetResultPdfLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetResultPdf(
@@ -12058,7 +12069,7 @@ client.LabTests.GetResultPdf(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateResultUrl(OrderId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.LabTests.CreateResultUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -12085,7 +12096,7 @@ Create a short-lived download URL for the order's result PDF.
 <dd>
 
 ```go
-request := &v3.CreateResultUrlLabTestsRequest{
+request := &junctiongo.CreateResultUrlLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.CreateResultUrl(
@@ -12119,7 +12130,7 @@ client.LabTests.CreateResultUrl(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetResultMetadata(OrderId) -> *v3.LabResultsMetadata</code></summary>
+<details><summary><code>client.LabTests.GetResultMetadata(OrderId) -> *junctiongo.LabResultsMetadata</code></summary>
 <dl>
 <dd>
 
@@ -12147,7 +12158,7 @@ provider and sample dates.
 <dd>
 
 ```go
-request := &v3.GetResultMetadataLabTestsRequest{
+request := &junctiongo.GetResultMetadataLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetResultMetadata(
@@ -12181,7 +12192,7 @@ client.LabTests.GetResultMetadata(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetResultRaw(OrderId) -> *v3.LabResultsRaw</code></summary>
+<details><summary><code>client.LabTests.GetResultRaw(OrderId) -> *junctiongo.LabResultsRaw</code></summary>
 <dl>
 <dd>
 
@@ -12208,7 +12219,7 @@ Return both metadata and raw json test data
 <dd>
 
 ```go
-request := &v3.GetResultRawLabTestsRequest{
+request := &junctiongo.GetResultRawLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetResultRaw(
@@ -12242,7 +12253,7 @@ client.LabTests.GetResultRaw(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetClinicalReport(OrderId) -> *v3.GetOrderClinicalReportResponse</code></summary>
+<details><summary><code>client.LabTests.GetClinicalReport(OrderId) -> *junctiongo.GetOrderClinicalReportResponse</code></summary>
 <dl>
 <dd>
 
@@ -12272,7 +12283,7 @@ structure. Lab times retain their source precision and have no inferred timezone
 <dd>
 
 ```go
-request := &v3.GetClinicalReportLabTestsRequest{
+request := &junctiongo.GetClinicalReportLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetClinicalReport(
@@ -12333,9 +12344,9 @@ This endpoint returns the printed labels for the order. Deprecated: use `POST /v
 <dd>
 
 ```go
-request := &v3.GetLabelsPdfLabTestsRequest{
+request := &junctiongo.GetLabelsPdfLabTestsRequest{
         OrderId: "order_id",
-        CollectionDate: v3.MustParseDateTime(
+        CollectionDate: junctiongo.MustParseDateTime(
             "2024-01-15T09:30:00Z",
         ),
     }
@@ -12386,7 +12397,7 @@ client.LabTests.GetLabelsPdf(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateOrderLabelsUrl(OrderId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.LabTests.CreateOrderLabelsUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -12413,12 +12424,12 @@ Create a short-lived download URL for the order's printed labels PDF.
 <dd>
 
 ```go
-request := &v3.CreateOrderLabelsUrlLabTestsRequest{
+request := &junctiongo.CreateOrderLabelsUrlLabTestsRequest{
         OrderId: "order_id",
-        NumberOfLabels: v3.Int(
+        NumberOfLabels: junctiongo.Int(
             1,
         ),
-        CollectionDate: v3.MustParseDateTime(
+        CollectionDate: junctiongo.MustParseDateTime(
             "2024-01-15T09:30:00Z",
         ),
     }
@@ -12469,7 +12480,7 @@ client.LabTests.CreateOrderLabelsUrl(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPscAppointmentAvailability() -> *v3.AppointmentAvailabilitySlots</code></summary>
+<details><summary><code>client.LabTests.GetPscAppointmentAvailability() -> *junctiongo.AppointmentAvailabilitySlots</code></summary>
 <dl>
 <dd>
 
@@ -12482,24 +12493,24 @@ client.LabTests.CreateOrderLabelsUrl(
 <dd>
 
 ```go
-request := &v3.GetPscAppointmentAvailabilityLabTestsRequest{
-        Lab: v3.AppointmentPscLabsQuest,
-        StartDate: v3.String(
+request := &junctiongo.GetPscAppointmentAvailabilityLabTestsRequest{
+        Lab: junctiongo.AppointmentPscLabsQuest,
+        StartDate: junctiongo.String(
             "start_date",
         ),
         SiteCodes: []*string{
-            v3.String(
+            junctiongo.String(
                 "site_codes",
             ),
         },
-        ZipCode: v3.String(
+        ZipCode: junctiongo.String(
             "zip_code",
         ),
-        Radius: v3.AllowedRadiusTen.Ptr(),
-        AllowStale: v3.Bool(
+        Radius: junctiongo.AllowedRadiusTen.Ptr(),
+        AllowStale: junctiongo.Bool(
             true,
         ),
-        OrderId: v3.String(
+        OrderId: junctiongo.String(
             "order_id",
         ),
     }
@@ -12522,7 +12533,7 @@ client.LabTests.GetPscAppointmentAvailability(
 <dl>
 <dd>
 
-**lab:** `*v3.AppointmentPscLabs` — Lab to check for availability
+**lab:** `*junctiongo.AppointmentPscLabs` — Lab to check for availability
     
 </dd>
 </dl>
@@ -12554,7 +12565,7 @@ client.LabTests.GetPscAppointmentAvailability(
 <dl>
 <dd>
 
-**radius:** `*v3.AllowedRadius` — Radius in which to search in miles
+**radius:** `*junctiongo.AllowedRadius` — Radius in which to search in miles
     
 </dd>
 </dl>
@@ -12582,7 +12593,7 @@ client.LabTests.GetPscAppointmentAvailability(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.BookPscAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.BookPscAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -12595,9 +12606,9 @@ client.LabTests.GetPscAppointmentAvailability(
 <dd>
 
 ```go
-request := &v3.BookPscAppointmentLabTestsRequest{
+request := &junctiongo.BookPscAppointmentLabTestsRequest{
         OrderId: "order_id",
-        Body: &v3.AppointmentBookingRequest{
+        Body: &junctiongo.AppointmentBookingRequest{
             BookingKey: "booking_key",
         },
     }
@@ -12644,7 +12655,7 @@ client.LabTests.BookPscAppointment(
 <dl>
 <dd>
 
-**request:** `*v3.AppointmentBookingRequest` 
+**request:** `*junctiongo.AppointmentBookingRequest` 
     
 </dd>
 </dl>
@@ -12656,7 +12667,7 @@ client.LabTests.BookPscAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ReschedulePscAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.ReschedulePscAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -12669,9 +12680,9 @@ client.LabTests.BookPscAppointment(
 <dd>
 
 ```go
-request := &v3.ReschedulePscAppointmentLabTestsRequest{
+request := &junctiongo.ReschedulePscAppointmentLabTestsRequest{
         OrderId: "order_id",
-        Body: &v3.AppointmentRescheduleRequest{
+        Body: &junctiongo.AppointmentRescheduleRequest{
             BookingKey: "booking_key",
         },
     }
@@ -12702,7 +12713,7 @@ client.LabTests.ReschedulePscAppointment(
 <dl>
 <dd>
 
-**request:** `*v3.AppointmentRescheduleRequest` 
+**request:** `*junctiongo.AppointmentRescheduleRequest` 
     
 </dd>
 </dl>
@@ -12714,7 +12725,7 @@ client.LabTests.ReschedulePscAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CancelPscAppointment(OrderId, request) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.CancelPscAppointment(OrderId, request) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -12727,7 +12738,7 @@ client.LabTests.ReschedulePscAppointment(
 <dd>
 
 ```go
-request := &v3.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest{
+request := &junctiongo.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest{
         OrderId: "order_id",
         CancellationReasonId: "cancellationReasonId",
     }
@@ -12778,7 +12789,7 @@ client.LabTests.CancelPscAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPscAppointmentCancellationReason() -> []*v3.ClientFacingAppointmentCancellationReason</code></summary>
+<details><summary><code>client.LabTests.GetPscAppointmentCancellationReason() -> []*junctiongo.ClientFacingAppointmentCancellationReason</code></summary>
 <dl>
 <dd>
 
@@ -12806,7 +12817,7 @@ client.LabTests.GetPscAppointmentCancellationReason(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetPscAppointment(OrderId) -> *v3.ClientFacingAppointment</code></summary>
+<details><summary><code>client.LabTests.GetPscAppointment(OrderId) -> *junctiongo.ClientFacingAppointment</code></summary>
 <dl>
 <dd>
 
@@ -12833,7 +12844,7 @@ Get the appointment associated with an order.
 <dd>
 
 ```go
-request := &v3.GetPscAppointmentLabTestsRequest{
+request := &junctiongo.GetPscAppointmentLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetPscAppointment(
@@ -12867,7 +12878,7 @@ client.LabTests.GetPscAppointment(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetOrderTracking(OrderId) -> *v3.OrderTracking</code></summary>
+<details><summary><code>client.LabTests.GetOrderTracking(OrderId) -> *junctiongo.OrderTracking</code></summary>
 <dl>
 <dd>
 
@@ -12894,7 +12905,7 @@ Get current estimates and immutable ETA update history for an order.
 <dd>
 
 ```go
-request := &v3.GetOrderTrackingLabTestsRequest{
+request := &junctiongo.GetOrderTrackingLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetOrderTracking(
@@ -12928,7 +12939,7 @@ client.LabTests.GetOrderTracking(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetOrderCommunications(OrderId) -> *v3.GetOrderCommunicationsResponse</code></summary>
+<details><summary><code>client.LabTests.GetOrderCommunications(OrderId) -> *junctiongo.GetOrderCommunicationsResponse</code></summary>
 <dl>
 <dd>
 
@@ -12955,13 +12966,13 @@ List the email and SMS messages Junction sent for an order, newest first, with e
 <dd>
 
 ```go
-request := &v3.GetOrderCommunicationsLabTestsRequest{
+request := &junctiongo.GetOrderCommunicationsLabTestsRequest{
         OrderId: "order_id",
-        Channel: v3.OrderCommunicationTypeSms.Ptr(),
-        Limit: v3.Int(
+        Channel: junctiongo.OrderCommunicationTypeSms.Ptr(),
+        Limit: junctiongo.Int(
             1,
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
     }
@@ -12992,7 +13003,7 @@ client.LabTests.GetOrderCommunications(
 <dl>
 <dd>
 
-**channel:** `*v3.OrderCommunicationType` — Return only messages on this channel.
+**channel:** `*junctiongo.OrderCommunicationType` — Return only messages on this channel.
     
 </dd>
 </dl>
@@ -13047,7 +13058,7 @@ GET collection instructions for an order. Deprecated: use `POST /v3/order/{order
 <dd>
 
 ```go
-request := &v3.GetOrderCollectionInstructionPdfLabTestsRequest{
+request := &junctiongo.GetOrderCollectionInstructionPdfLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetOrderCollectionInstructionPdf(
@@ -13081,7 +13092,7 @@ client.LabTests.GetOrderCollectionInstructionPdf(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateOrderCollectionInstructionUrl(OrderId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.LabTests.CreateOrderCollectionInstructionUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -13108,7 +13119,7 @@ Create a short-lived download URL for an order's collection instructions PDF.
 <dd>
 
 ```go
-request := &v3.CreateOrderCollectionInstructionUrlLabTestsRequest{
+request := &junctiongo.CreateOrderCollectionInstructionUrlLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.CreateOrderCollectionInstructionUrl(
@@ -13169,7 +13180,7 @@ GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/cre
 <dd>
 
 ```go
-request := &v3.GetOrderRequistionPdfLabTestsRequest{
+request := &junctiongo.GetOrderRequistionPdfLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetOrderRequistionPdf(
@@ -13203,7 +13214,7 @@ client.LabTests.GetOrderRequistionPdf(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateOrderRequisitionUrl(OrderId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.LabTests.CreateOrderRequisitionUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -13230,7 +13241,7 @@ Create a short-lived download URL for an order's requisition PDF.
 <dd>
 
 ```go
-request := &v3.CreateOrderRequisitionUrlLabTestsRequest{
+request := &junctiongo.CreateOrderRequisitionUrlLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.CreateOrderRequisitionUrl(
@@ -13291,7 +13302,7 @@ GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_
 <dd>
 
 ```go
-request := &v3.GetOrderAbnPdfLabTestsRequest{
+request := &junctiongo.GetOrderAbnPdfLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetOrderAbnPdf(
@@ -13325,7 +13336,7 @@ client.LabTests.GetOrderAbnPdf(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateOrderAbnUrl(OrderId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.LabTests.CreateOrderAbnUrl(OrderId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -13352,7 +13363,7 @@ Create a short-lived download URL for an order's ABN PDF.
 <dd>
 
 ```go
-request := &v3.CreateOrderAbnUrlLabTestsRequest{
+request := &junctiongo.CreateOrderAbnUrlLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.CreateOrderAbnUrl(
@@ -13386,7 +13397,7 @@ client.LabTests.CreateOrderAbnUrl(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetOrder(OrderId) -> *v3.ClientFacingOrder</code></summary>
+<details><summary><code>client.LabTests.GetOrder(OrderId) -> *junctiongo.ClientFacingOrder</code></summary>
 <dl>
 <dd>
 
@@ -13413,7 +13424,7 @@ GET individual order by ID.
 <dd>
 
 ```go
-request := &v3.GetOrderLabTestsRequest{
+request := &junctiongo.GetOrderLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.GetOrder(
@@ -13447,7 +13458,7 @@ client.LabTests.GetOrder(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.UpdateOrder(OrderId, request) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.LabTests.UpdateOrder(OrderId, request) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -13484,7 +13495,7 @@ Returns 400 when:
 <dd>
 
 ```go
-request := &v3.UpdateOrderBody{
+request := &junctiongo.UpdateOrderBody{
         OrderId: "order_id",
     }
 client.LabTests.UpdateOrder(
@@ -13526,7 +13537,7 @@ client.LabTests.UpdateOrder(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateOrder(request) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.LabTests.CreateOrder(request) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -13539,17 +13550,17 @@ client.LabTests.UpdateOrder(
 <dd>
 
 ```go
-request := &v3.CreateOrderRequestCompatible{
+request := &junctiongo.CreateOrderRequestCompatible{
         UserId: "user_id",
-        PatientDetails: &v3.PatientDetailsWithValidation{
+        PatientDetails: &junctiongo.PatientDetailsWithValidation{
             FirstName: "first_name",
             LastName: "last_name",
             Dob: "dob",
-            Gender: v3.GenderFemale,
+            Gender: junctiongo.GenderFemale,
             PhoneNumber: "phone_number",
             Email: "email",
         },
-        PatientAddress: &v3.PatientAddressWithValidation{
+        PatientAddress: &junctiongo.PatientAddressWithValidation{
             FirstLine: "first_line",
             City: "city",
             State: "state",
@@ -13608,7 +13619,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**orderSet:** `*v3.OrderSetRequest` 
+**orderSet:** `*junctiongo.OrderSetRequest` 
     
 </dd>
 </dl>
@@ -13616,7 +13627,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**collectionMethod:** `*v3.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
+**collectionMethod:** `*junctiongo.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -13624,7 +13635,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**physician:** `*v3.PhysicianCreateRequest` 
+**physician:** `*junctiongo.PhysicianCreateRequest` 
     
 </dd>
 </dl>
@@ -13632,7 +13643,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**healthInsurance:** `*v3.HealthInsuranceCreateRequest` 
+**healthInsurance:** `*junctiongo.HealthInsuranceCreateRequest` 
     
 </dd>
 </dl>
@@ -13648,7 +13659,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**billingType:** `*v3.Billing` — ℹ️ This enum is non-exhaustive.
+**billingType:** `*junctiongo.Billing` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -13664,7 +13675,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**consents:** `[]*v3.Consent` 
+**consents:** `[]*junctiongo.Consent` 
     
 </dd>
 </dl>
@@ -13680,7 +13691,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**aoeAnswers:** `[]*v3.AoEAnswer` 
+**aoeAnswers:** `[]*junctiongo.AoEAnswer` 
     
 </dd>
 </dl>
@@ -13704,7 +13715,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**patientCommunicationOverride:** `*v3.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+**patientCommunicationOverride:** `*junctiongo.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -13728,7 +13739,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**patientDetails:** `*v3.PatientDetailsWithValidation` 
+**patientDetails:** `*junctiongo.PatientDetailsWithValidation` 
     
 </dd>
 </dl>
@@ -13736,7 +13747,7 @@ client.LabTests.CreateOrder(
 <dl>
 <dd>
 
-**patientAddress:** `*v3.PatientAddressWithValidation` 
+**patientAddress:** `*junctiongo.PatientAddressWithValidation` 
     
 </dd>
 </dl>
@@ -13748,7 +13759,7 @@ client.LabTests.CreateOrder(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ImportOrder(request) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.LabTests.ImportOrder(request) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -13761,20 +13772,20 @@ client.LabTests.CreateOrder(
 <dd>
 
 ```go
-request := &v3.ImportOrderBody{
+request := &junctiongo.ImportOrderBody{
         UserId: "user_id",
-        BillingType: v3.BillingClientBill,
-        OrderSet: &v3.OrderSetRequest{},
-        CollectionMethod: v3.LabTestCollectionMethodTestkit,
-        PatientDetails: &v3.PatientDetailsWithValidation{
+        BillingType: junctiongo.BillingClientBill,
+        OrderSet: &junctiongo.OrderSetRequest{},
+        CollectionMethod: junctiongo.LabTestCollectionMethodTestkit,
+        PatientDetails: &junctiongo.PatientDetailsWithValidation{
             FirstName: "first_name",
             LastName: "last_name",
             Dob: "dob",
-            Gender: v3.GenderFemale,
+            Gender: junctiongo.GenderFemale,
             PhoneNumber: "phone_number",
             Email: "email",
         },
-        PatientAddress: &v3.PatientAddress{
+        PatientAddress: &junctiongo.PatientAddress{
             ReceiverName: "receiver_name",
             FirstLine: "first_line",
             City: "city",
@@ -13811,7 +13822,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**billingType:** `*v3.Billing` — ℹ️ This enum is non-exhaustive.
+**billingType:** `*junctiongo.Billing` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -13819,7 +13830,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**orderSet:** `*v3.OrderSetRequest` 
+**orderSet:** `*junctiongo.OrderSetRequest` 
     
 </dd>
 </dl>
@@ -13827,7 +13838,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**collectionMethod:** `*v3.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
+**collectionMethod:** `*junctiongo.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -13835,7 +13846,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**physician:** `*v3.PhysicianCreateRequest` 
+**physician:** `*junctiongo.PhysicianCreateRequest` 
     
 </dd>
 </dl>
@@ -13843,7 +13854,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**patientDetails:** `*v3.PatientDetailsWithValidation` 
+**patientDetails:** `*junctiongo.PatientDetailsWithValidation` 
     
 </dd>
 </dl>
@@ -13851,7 +13862,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**patientAddress:** `*v3.PatientAddress` 
+**patientAddress:** `*junctiongo.PatientAddress` 
     
 </dd>
 </dl>
@@ -13875,7 +13886,7 @@ client.LabTests.ImportOrder(
 <dl>
 <dd>
 
-**patientCommunicationOverride:** `*v3.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+**patientCommunicationOverride:** `*junctiongo.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -13887,7 +13898,7 @@ client.LabTests.ImportOrder(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CancelOrder(OrderId) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.LabTests.CancelOrder(OrderId) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -13914,7 +13925,7 @@ POST cancel order
 <dd>
 
 ```go
-request := &v3.CancelOrderLabTestsRequest{
+request := &junctiongo.CancelOrderLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.CancelOrder(
@@ -13975,13 +13986,13 @@ Get available test kits.
 <dd>
 
 ```go
-request := &v3.SimulateOrderProcessLabTestsRequest{
+request := &junctiongo.SimulateOrderProcessLabTestsRequest{
         OrderId: "order_id",
-        FinalStatus: v3.OrderStatusReceivedWalkInTestOrdered.Ptr(),
-        Delay: v3.Int(
+        FinalStatus: junctiongo.OrderStatusReceivedWalkInTestOrdered.Ptr(),
+        Delay: junctiongo.Int(
             1,
         ),
-        Body: &v3.SimulationFlags{},
+        Body: &junctiongo.SimulationFlags{},
     }
 client.LabTests.SimulateOrderProcess(
         context.TODO(),
@@ -14010,7 +14021,7 @@ client.LabTests.SimulateOrderProcess(
 <dl>
 <dd>
 
-**finalStatus:** `*v3.OrderStatus` 
+**finalStatus:** `*junctiongo.OrderStatus` 
     
 </dd>
 </dl>
@@ -14026,7 +14037,7 @@ client.LabTests.SimulateOrderProcess(
 <dl>
 <dd>
 
-**request:** `*v3.SimulationFlags` 
+**request:** `*junctiongo.SimulationFlags` 
     
 </dd>
 </dl>
@@ -14038,7 +14049,7 @@ client.LabTests.SimulateOrderProcess(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.UpdateOnSiteCollectionOrderDrawCompleted(OrderId) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.LabTests.UpdateOnSiteCollectionOrderDrawCompleted(OrderId) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -14065,7 +14076,7 @@ PATCH update on site collection order when draw is completed
 <dd>
 
 ```go
-request := &v3.UpdateOnSiteCollectionOrderDrawCompletedLabTestsRequest{
+request := &junctiongo.UpdateOnSiteCollectionOrderDrawCompletedLabTestsRequest{
         OrderId: "order_id",
     }
 client.LabTests.UpdateOnSiteCollectionOrderDrawCompleted(
@@ -14099,7 +14110,7 @@ client.LabTests.UpdateOnSiteCollectionOrderDrawCompleted(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ListUnmatchedResultPhysicians() -> *v3.ListUnmatchedResultPhysiciansResponse</code></summary>
+<details><summary><code>client.LabTests.ListUnmatchedResultPhysicians() -> *junctiongo.ListUnmatchedResultPhysiciansResponse</code></summary>
 <dl>
 <dd>
 
@@ -14112,11 +14123,11 @@ client.LabTests.UpdateOnSiteCollectionOrderDrawCompleted(
 <dd>
 
 ```go
-request := &v3.ListUnmatchedResultPhysiciansLabTestsRequest{
-        Limit: v3.Int(
+request := &junctiongo.ListUnmatchedResultPhysiciansLabTestsRequest{
+        Limit: junctiongo.Int(
             1,
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
     }
@@ -14159,7 +14170,7 @@ client.LabTests.ListUnmatchedResultPhysicians(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ListUnmatchedResultTestCases() -> *v3.ListUnmatchedResultTestCasesResponse</code></summary>
+<details><summary><code>client.LabTests.ListUnmatchedResultTestCases() -> *junctiongo.ListUnmatchedResultTestCasesResponse</code></summary>
 <dl>
 <dd>
 
@@ -14187,7 +14198,7 @@ client.LabTests.ListUnmatchedResultTestCases(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateUnmatchedResultTest(request) -> *v3.CreateUnmatchedResultTestResponse</code></summary>
+<details><summary><code>client.LabTests.CreateUnmatchedResultTest(request) -> *junctiongo.CreateUnmatchedResultTestResponse</code></summary>
 <dl>
 <dd>
 
@@ -14200,10 +14211,10 @@ client.LabTests.ListUnmatchedResultTestCases(
 <dd>
 
 ```go
-request := &v3.CreateUnmatchedResultTestBody{
+request := &junctiongo.CreateUnmatchedResultTestBody{
         IdempotencyKey: "X-Idempotency-Key",
-        Case: v3.UnmatchedResultTestCaseMatchCompleted,
-        OrderSource: v3.UnmatchedResultTestOrderSourceManaged,
+        Case: junctiongo.UnmatchedResultTestCaseMatchCompleted,
+        OrderSource: junctiongo.UnmatchedResultTestOrderSourceManaged,
     }
 client.LabTests.CreateUnmatchedResultTest(
         context.TODO(),
@@ -14232,7 +14243,7 @@ client.LabTests.CreateUnmatchedResultTest(
 <dl>
 <dd>
 
-**case_:** `*v3.UnmatchedResultTestCase` — ℹ️ This enum is non-exhaustive.
+**case_:** `*junctiongo.UnmatchedResultTestCase` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -14240,7 +14251,7 @@ client.LabTests.CreateUnmatchedResultTest(
 <dl>
 <dd>
 
-**orderSource:** `*v3.UnmatchedResultTestOrderSource` — ℹ️ This enum is non-exhaustive.
+**orderSource:** `*junctiongo.UnmatchedResultTestOrderSource` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -14256,7 +14267,7 @@ client.LabTests.CreateUnmatchedResultTest(
 <dl>
 <dd>
 
-**resultStatus:** `*v3.ResultStatus` — ℹ️ This enum is non-exhaustive.
+**resultStatus:** `*junctiongo.ResultStatus` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -14264,7 +14275,7 @@ client.LabTests.CreateUnmatchedResultTest(
 <dl>
 <dd>
 
-**interpretation:** `*v3.Interpretation` — ℹ️ This enum is non-exhaustive.
+**interpretation:** `*junctiongo.Interpretation` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -14292,7 +14303,7 @@ client.LabTests.CreateUnmatchedResultTest(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetUnmatchedResultTest(RunId) -> *v3.GetUnmatchedResultTestResponse</code></summary>
+<details><summary><code>client.LabTests.GetUnmatchedResultTest(RunId) -> *junctiongo.GetUnmatchedResultTestResponse</code></summary>
 <dl>
 <dd>
 
@@ -14305,7 +14316,7 @@ client.LabTests.CreateUnmatchedResultTest(
 <dd>
 
 ```go
-request := &v3.GetUnmatchedResultTestLabTestsRequest{
+request := &junctiongo.GetUnmatchedResultTestLabTestsRequest{
         RunId: "run_id",
     }
 client.LabTests.GetUnmatchedResultTest(
@@ -14339,7 +14350,7 @@ client.LabTests.GetUnmatchedResultTest(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ListUnmatchedResults() -> *v3.ListUnmatchedResultResponse</code></summary>
+<details><summary><code>client.LabTests.ListUnmatchedResults() -> *junctiongo.ListUnmatchedResultResponse</code></summary>
 <dl>
 <dd>
 
@@ -14352,44 +14363,44 @@ client.LabTests.GetUnmatchedResultTest(
 <dd>
 
 ```go
-request := &v3.ListUnmatchedResultsLabTestsRequest{
-        Limit: v3.Int(
+request := &junctiongo.ListUnmatchedResultsLabTestsRequest{
+        Limit: junctiongo.Int(
             1,
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        DecisionCode: v3.MatchDecisionCodeMatchSampleId.Ptr(),
-        LabSlug: v3.String(
+        DecisionCode: junctiongo.MatchDecisionCodeMatchSampleId.Ptr(),
+        LabSlug: junctiongo.String(
             "lab_slug",
         ),
-        Status: v3.MatchReviewStatusFilterPendingCustomerReview.Ptr(),
-        CreatedAtStart: v3.String(
+        Status: junctiongo.MatchReviewStatusFilterPendingCustomerReview.Ptr(),
+        CreatedAtStart: junctiongo.String(
             "created_at_start",
         ),
-        CreatedAtEnd: v3.String(
+        CreatedAtEnd: junctiongo.String(
             "created_at_end",
         ),
-        SearchInput: v3.String(
+        SearchInput: junctiongo.String(
             "search_input",
         ),
-        CriticalOnly: v3.Bool(
+        CriticalOnly: junctiongo.Bool(
             true,
         ),
-        PhysicianNpi: v3.String(
+        PhysicianNpi: junctiongo.String(
             "physician_npi",
         ),
         PhysicianNpis: []*string{
-            v3.String(
+            junctiongo.String(
                 "physician_npis",
             ),
         },
         ExcludePhysicianNpis: []*string{
-            v3.String(
+            junctiongo.String(
                 "exclude_physician_npis",
             ),
         },
-        LabAccountId: v3.String(
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
     }
@@ -14428,7 +14439,7 @@ client.LabTests.ListUnmatchedResults(
 <dl>
 <dd>
 
-**decisionCode:** `*v3.MatchDecisionCode` — Filter by match decision code.
+**decisionCode:** `*junctiongo.MatchDecisionCode` — Filter by match decision code.
     
 </dd>
 </dl>
@@ -14444,7 +14455,7 @@ client.LabTests.ListUnmatchedResults(
 <dl>
 <dd>
 
-**status:** `*v3.MatchReviewStatusFilter` — Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
+**status:** `*junctiongo.MatchReviewStatusFilter` — Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
     
 </dd>
 </dl>
@@ -14520,7 +14531,7 @@ client.LabTests.ListUnmatchedResults(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.GetUnmatchedResult(RawResultId) -> *v3.UnmatchedResult</code></summary>
+<details><summary><code>client.LabTests.GetUnmatchedResult(RawResultId) -> *junctiongo.UnmatchedResult</code></summary>
 <dl>
 <dd>
 
@@ -14533,7 +14544,7 @@ client.LabTests.ListUnmatchedResults(
 <dd>
 
 ```go
-request := &v3.GetUnmatchedResultLabTestsRequest{
+request := &junctiongo.GetUnmatchedResultLabTestsRequest{
         RawResultId: "raw_result_id",
     }
 client.LabTests.GetUnmatchedResult(
@@ -14567,7 +14578,7 @@ client.LabTests.GetUnmatchedResult(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.AcceptUnmatchedResult(RawResultId, request) -> *v3.ClientFacingOrder</code></summary>
+<details><summary><code>client.LabTests.AcceptUnmatchedResult(RawResultId, request) -> *junctiongo.ClientFacingOrder</code></summary>
 <dl>
 <dd>
 
@@ -14580,7 +14591,7 @@ client.LabTests.GetUnmatchedResult(
 <dd>
 
 ```go
-request := &v3.AcceptUnmatchedResultBody{
+request := &junctiongo.AcceptUnmatchedResultBody{
         RawResultId: "raw_result_id",
     }
 client.LabTests.AcceptUnmatchedResult(
@@ -14646,7 +14657,7 @@ client.LabTests.AcceptUnmatchedResult(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ResolveUnmatchedResult(RawResultId, request) -> *v3.UnmatchedResult</code></summary>
+<details><summary><code>client.LabTests.ResolveUnmatchedResult(RawResultId, request) -> *junctiongo.UnmatchedResult</code></summary>
 <dl>
 <dd>
 
@@ -14659,9 +14670,9 @@ client.LabTests.AcceptUnmatchedResult(
 <dd>
 
 ```go
-request := &v3.ResolveUnmatchedResultBody{
+request := &junctiongo.ResolveUnmatchedResultBody{
         RawResultId: "raw_result_id",
-        Action: v3.UnmatchedResultResolutionActionReject,
+        Action: junctiongo.UnmatchedResultResolutionActionReject,
     }
 client.LabTests.ResolveUnmatchedResult(
         context.TODO(),
@@ -14690,7 +14701,7 @@ client.LabTests.ResolveUnmatchedResult(
 <dl>
 <dd>
 
-**action:** `*v3.UnmatchedResultResolutionAction` — ℹ️ This enum is non-exhaustive.
+**action:** `*junctiongo.UnmatchedResultResolutionAction` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -14710,7 +14721,7 @@ client.LabTests.ResolveUnmatchedResult(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ListUnmatchedResultUpdates(RawResultId) -> *v3.ListUnmatchedResultUpdatesResponse</code></summary>
+<details><summary><code>client.LabTests.ListUnmatchedResultUpdates(RawResultId) -> *junctiongo.ListUnmatchedResultUpdatesResponse</code></summary>
 <dl>
 <dd>
 
@@ -14723,12 +14734,12 @@ client.LabTests.ResolveUnmatchedResult(
 <dd>
 
 ```go
-request := &v3.ListUnmatchedResultUpdatesLabTestsRequest{
+request := &junctiongo.ListUnmatchedResultUpdatesLabTestsRequest{
         RawResultId: "raw_result_id",
-        Limit: v3.Int(
+        Limit: junctiongo.Int(
             1,
         ),
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
     }
@@ -14779,7 +14790,7 @@ client.LabTests.ListUnmatchedResultUpdates(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.CreateUnmatchedResultUpdate(RawResultId, request) -> *v3.UnmatchedResult</code></summary>
+<details><summary><code>client.LabTests.CreateUnmatchedResultUpdate(RawResultId, request) -> *junctiongo.UnmatchedResult</code></summary>
 <dl>
 <dd>
 
@@ -14792,7 +14803,7 @@ client.LabTests.ListUnmatchedResultUpdates(
 <dd>
 
 ```go
-request := &v3.CreateUnmatchedResultUpdateBody{
+request := &junctiongo.CreateUnmatchedResultUpdateBody{
         RawResultId: "raw_result_id",
     }
 client.LabTests.CreateUnmatchedResultUpdate(
@@ -14830,7 +14841,7 @@ client.LabTests.CreateUnmatchedResultUpdate(
 <dl>
 <dd>
 
-**status:** `*v3.UnmatchedResultUpdateStatus` — ℹ️ This enum is non-exhaustive.
+**status:** `*junctiongo.UnmatchedResultUpdateStatus` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -14842,7 +14853,7 @@ client.LabTests.CreateUnmatchedResultUpdate(
 </dl>
 </details>
 
-<details><summary><code>client.LabTests.ValidateIcdCodes(request) -> *v3.ValidateIcdCodesResponse</code></summary>
+<details><summary><code>client.LabTests.ValidateIcdCodes(request) -> *junctiongo.ValidateIcdCodesResponse</code></summary>
 <dl>
 <dd>
 
@@ -14855,7 +14866,7 @@ client.LabTests.CreateUnmatchedResultUpdate(
 <dd>
 
 ```go
-request := &v3.ValidateIcdCodesBody{
+request := &junctiongo.ValidateIcdCodesBody{
         Codes: []string{
             "codes",
         },
@@ -14892,7 +14903,7 @@ client.LabTests.ValidateIcdCodes(
 </details>
 
 ## TestkitFulfillment
-<details><summary><code>client.TestkitFulfillment.Cancel(TestkitFulfillmentId) -> *v3.ClientFacingTestkitFulfillment</code></summary>
+<details><summary><code>client.TestkitFulfillment.Cancel(TestkitFulfillmentId) -> *junctiongo.ClientFacingTestkitFulfillment</code></summary>
 <dl>
 <dd>
 
@@ -14905,7 +14916,7 @@ client.LabTests.ValidateIcdCodes(
 <dd>
 
 ```go
-request := &v3.CancelTestkitFulfillmentRequest{
+request := &junctiongo.CancelTestkitFulfillmentRequest{
         TestkitFulfillmentId: "testkit_fulfillment_id",
     }
 client.TestkitFulfillment.Cancel(
@@ -14939,7 +14950,7 @@ client.TestkitFulfillment.Cancel(
 </dl>
 </details>
 
-<details><summary><code>client.TestkitFulfillment.GetMany() -> *v3.ListTestkitFulfillmentsResponse</code></summary>
+<details><summary><code>client.TestkitFulfillment.GetMany() -> *junctiongo.ListTestkitFulfillmentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -14952,11 +14963,11 @@ client.TestkitFulfillment.Cancel(
 <dd>
 
 ```go
-request := &v3.GetManyTestkitFulfillmentRequest{
-        NextCursor: v3.String(
+request := &junctiongo.GetManyTestkitFulfillmentRequest{
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Limit: v3.Int(
+        Limit: junctiongo.Int(
             1,
         ),
     }
@@ -14999,7 +15010,7 @@ client.TestkitFulfillment.GetMany(
 </dl>
 </details>
 
-<details><summary><code>client.TestkitFulfillment.Create(request) -> *v3.CreateTestkitFulfillmentResponse</code></summary>
+<details><summary><code>client.TestkitFulfillment.Create(request) -> *junctiongo.CreateTestkitFulfillmentResponse</code></summary>
 <dl>
 <dd>
 
@@ -15012,8 +15023,8 @@ client.TestkitFulfillment.GetMany(
 <dd>
 
 ```go
-request := &v3.CreateTestkitFulfillmentBody{
-        ShippingDetails: &v3.CreateTestkitFulfillmentShippingDetails{
+request := &junctiongo.CreateTestkitFulfillmentBody{
+        ShippingDetails: &junctiongo.CreateTestkitFulfillmentShippingDetails{
             ReceiverName: "receiver_name",
             FirstLine: "first_line",
             City: "city",
@@ -15022,8 +15033,8 @@ request := &v3.CreateTestkitFulfillmentBody{
             Country: "country",
             PhoneNumber: "phone_number",
         },
-        Items: []*v3.CreateTestkitFulfillmentItemBody{
-            &v3.CreateTestkitFulfillmentItemBody{
+        Items: []*junctiongo.CreateTestkitFulfillmentItemBody{
+            &junctiongo.CreateTestkitFulfillmentItemBody{
                 LabTestId: "lab_test_id",
                 Quantity: 1,
             },
@@ -15064,7 +15075,7 @@ client.TestkitFulfillment.Create(
 <dl>
 <dd>
 
-**shippingDetails:** `*v3.CreateTestkitFulfillmentShippingDetails` 
+**shippingDetails:** `*junctiongo.CreateTestkitFulfillmentShippingDetails` 
     
 </dd>
 </dl>
@@ -15072,7 +15083,7 @@ client.TestkitFulfillment.Create(
 <dl>
 <dd>
 
-**items:** `[]*v3.CreateTestkitFulfillmentItemBody` 
+**items:** `[]*junctiongo.CreateTestkitFulfillmentItemBody` 
     
 </dd>
 </dl>
@@ -15084,7 +15095,7 @@ client.TestkitFulfillment.Create(
 </dl>
 </details>
 
-<details><summary><code>client.TestkitFulfillment.GetOrders(TestkitFulfillmentId) -> *v3.ListTestkitFulfillmentOrdersResponse</code></summary>
+<details><summary><code>client.TestkitFulfillment.GetOrders(TestkitFulfillmentId) -> *junctiongo.ListTestkitFulfillmentOrdersResponse</code></summary>
 <dl>
 <dd>
 
@@ -15097,12 +15108,12 @@ client.TestkitFulfillment.Create(
 <dd>
 
 ```go
-request := &v3.GetOrdersTestkitFulfillmentRequest{
+request := &junctiongo.GetOrdersTestkitFulfillmentRequest{
         TestkitFulfillmentId: "testkit_fulfillment_id",
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Limit: v3.Int(
+        Limit: junctiongo.Int(
             1,
         ),
     }
@@ -15153,7 +15164,7 @@ client.TestkitFulfillment.GetOrders(
 </dl>
 </details>
 
-<details><summary><code>client.TestkitFulfillment.Get(TestkitFulfillmentId) -> *v3.ClientFacingTestkitFulfillment</code></summary>
+<details><summary><code>client.TestkitFulfillment.Get(TestkitFulfillmentId) -> *junctiongo.ClientFacingTestkitFulfillment</code></summary>
 <dl>
 <dd>
 
@@ -15166,7 +15177,7 @@ client.TestkitFulfillment.GetOrders(
 <dd>
 
 ```go
-request := &v3.GetTestkitFulfillmentRequest{
+request := &junctiongo.GetTestkitFulfillmentRequest{
         TestkitFulfillmentId: "testkit_fulfillment_id",
     }
 client.TestkitFulfillment.Get(
@@ -15201,7 +15212,7 @@ client.TestkitFulfillment.Get(
 </details>
 
 ## Compendium
-<details><summary><code>client.Compendium.Search(request) -> *v3.SearchCompendiumResponse</code></summary>
+<details><summary><code>client.Compendium.Search(request) -> *junctiongo.SearchCompendiumResponse</code></summary>
 <dl>
 <dd>
 
@@ -15214,8 +15225,8 @@ client.TestkitFulfillment.Get(
 <dd>
 
 ```go
-request := &v3.SearchCompendiumBody{
-        Mode: v3.SearchModeCanonical,
+request := &junctiongo.SearchCompendiumBody{
+        Mode: junctiongo.SearchModeCanonical,
     }
 client.Compendium.Search(
         context.TODO(),
@@ -15236,7 +15247,7 @@ client.Compendium.Search(
 <dl>
 <dd>
 
-**mode:** `*v3.SearchMode` — ℹ️ This enum is non-exhaustive.
+**mode:** `*junctiongo.SearchMode` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -15268,7 +15279,7 @@ client.Compendium.Search(
 <dl>
 <dd>
 
-**labs:** `[]*v3.CompendiumSearchLabs` 
+**labs:** `[]*junctiongo.CompendiumSearchLabs` 
     
 </dd>
 </dl>
@@ -15296,7 +15307,7 @@ client.Compendium.Search(
 </dl>
 </details>
 
-<details><summary><code>client.Compendium.Convert(request) -> *v3.ConvertCompendiumResponse</code></summary>
+<details><summary><code>client.Compendium.Convert(request) -> *junctiongo.ConvertCompendiumResponse</code></summary>
 <dl>
 <dd>
 
@@ -15309,8 +15320,8 @@ client.Compendium.Search(
 <dd>
 
 ```go
-request := &v3.ConvertCompendiumBody{
-        TargetLab: v3.CompendiumSearchLabsLabcorp,
+request := &junctiongo.ConvertCompendiumBody{
+        TargetLab: junctiongo.CompendiumSearchLabsLabcorp,
     }
 client.Compendium.Convert(
         context.TODO(),
@@ -15347,7 +15358,7 @@ client.Compendium.Convert(
 <dl>
 <dd>
 
-**targetLab:** `*v3.CompendiumSearchLabs` — ℹ️ This enum is non-exhaustive.
+**targetLab:** `*junctiongo.CompendiumSearchLabs` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -15367,7 +15378,7 @@ client.Compendium.Convert(
 </dl>
 </details>
 
-<details><summary><code>client.Compendium.SearchOrderableTests(request) -> *v3.SearchOrderableTestsResponse</code></summary>
+<details><summary><code>client.Compendium.SearchOrderableTests(request) -> *junctiongo.SearchOrderableTestsResponse</code></summary>
 <dl>
 <dd>
 
@@ -15380,11 +15391,11 @@ client.Compendium.Convert(
 <dd>
 
 ```go
-request := &v3.SearchOrderableTestsBody{
+request := &junctiongo.SearchOrderableTestsBody{
         ProviderIds: []string{
             "provider_ids",
         },
-        TargetLab: v3.CompendiumSearchLabsLabcorp,
+        TargetLab: junctiongo.CompendiumSearchLabsLabcorp,
     }
 client.Compendium.SearchOrderableTests(
         context.TODO(),
@@ -15413,7 +15424,7 @@ client.Compendium.SearchOrderableTests(
 <dl>
 <dd>
 
-**targetLab:** `*v3.CompendiumSearchLabs` — ℹ️ This enum is non-exhaustive.
+**targetLab:** `*junctiongo.CompendiumSearchLabs` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -15442,7 +15453,7 @@ client.Compendium.SearchOrderableTests(
 </details>
 
 ## LabAccount
-<details><summary><code>client.LabAccount.GetTeamLabAccounts() -> *v3.GetTeamLabAccountsResponse</code></summary>
+<details><summary><code>client.LabAccount.GetTeamLabAccounts() -> *junctiongo.GetTeamLabAccountsResponse</code></summary>
 <dl>
 <dd>
 
@@ -15455,12 +15466,12 @@ client.Compendium.SearchOrderableTests(
 <dd>
 
 ```go
-request := &v3.GetTeamLabAccountsLabAccountRequest{
-        LabAccountId: v3.String(
+request := &junctiongo.GetTeamLabAccountsLabAccountRequest{
+        LabAccountId: junctiongo.String(
             "lab_account_id",
         ),
-        Status: v3.LabAccountStatusActive.Ptr(),
-        LabSlug: v3.LabsAyumetrix.Ptr(),
+        Status: junctiongo.LabAccountStatusActive.Ptr(),
+        LabSlug: junctiongo.LabsAyumetrix.Ptr(),
     }
 client.LabAccount.GetTeamLabAccounts(
         context.TODO(),
@@ -15489,7 +15500,7 @@ client.LabAccount.GetTeamLabAccounts(
 <dl>
 <dd>
 
-**status:** `*v3.LabAccountStatus` 
+**status:** `*junctiongo.LabAccountStatus` 
     
 </dd>
 </dl>
@@ -15497,7 +15508,7 @@ client.LabAccount.GetTeamLabAccounts(
 <dl>
 <dd>
 
-**labSlug:** `*v3.Labs` 
+**labSlug:** `*junctiongo.Labs` 
     
 </dd>
 </dl>
@@ -15510,7 +15521,7 @@ client.LabAccount.GetTeamLabAccounts(
 </details>
 
 ## OrderTransaction
-<details><summary><code>client.OrderTransaction.GetTransaction(TransactionId) -> *v3.GetOrderTransactionResponse</code></summary>
+<details><summary><code>client.OrderTransaction.GetTransaction(TransactionId) -> *junctiongo.GetOrderTransactionResponse</code></summary>
 <dl>
 <dd>
 
@@ -15523,7 +15534,7 @@ client.LabAccount.GetTeamLabAccounts(
 <dd>
 
 ```go
-request := &v3.GetTransactionOrderTransactionRequest{
+request := &junctiongo.GetTransactionOrderTransactionRequest{
         TransactionId: "transaction_id",
     }
 client.OrderTransaction.GetTransaction(
@@ -15557,7 +15568,7 @@ client.OrderTransaction.GetTransaction(
 </dl>
 </details>
 
-<details><summary><code>client.OrderTransaction.GetTransactionResult(TransactionId) -> *v3.LabResultsRaw</code></summary>
+<details><summary><code>client.OrderTransaction.GetTransactionResult(TransactionId) -> *junctiongo.LabResultsRaw</code></summary>
 <dl>
 <dd>
 
@@ -15570,7 +15581,7 @@ client.OrderTransaction.GetTransaction(
 <dd>
 
 ```go
-request := &v3.GetTransactionResultOrderTransactionRequest{
+request := &junctiongo.GetTransactionResultOrderTransactionRequest{
         TransactionId: "transaction_id",
     }
 client.OrderTransaction.GetTransactionResult(
@@ -15631,7 +15642,7 @@ Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
 <dd>
 
 ```go
-request := &v3.GetTransactionResultPdfOrderTransactionRequest{
+request := &junctiongo.GetTransactionResultPdfOrderTransactionRequest{
         TransactionId: "transaction_id",
     }
 client.OrderTransaction.GetTransactionResultPdf(
@@ -15665,7 +15676,7 @@ client.OrderTransaction.GetTransactionResultPdf(
 </dl>
 </details>
 
-<details><summary><code>client.OrderTransaction.CreateTransactionResultUrl(TransactionId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.OrderTransaction.CreateTransactionResultUrl(TransactionId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -15692,7 +15703,7 @@ Create a short-lived download URL for the transaction's merged result PDF.
 <dd>
 
 ```go
-request := &v3.CreateTransactionResultUrlOrderTransactionRequest{
+request := &junctiongo.CreateTransactionResultUrlOrderTransactionRequest{
         TransactionId: "transaction_id",
     }
 client.OrderTransaction.CreateTransactionResultUrl(
@@ -15727,7 +15738,7 @@ client.OrderTransaction.CreateTransactionResultUrl(
 </details>
 
 ## Testkit
-<details><summary><code>client.Testkit.Register(request) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.Testkit.Register(request) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -15740,17 +15751,17 @@ client.OrderTransaction.CreateTransactionResultUrl(
 <dd>
 
 ```go
-request := &v3.RegisterTestkitRequest{
+request := &junctiongo.RegisterTestkitRequest{
         SampleId: "sample_id",
-        PatientDetails: &v3.PatientDetailsWithValidation{
+        PatientDetails: &junctiongo.PatientDetailsWithValidation{
             FirstName: "first_name",
             LastName: "last_name",
             Dob: "dob",
-            Gender: v3.GenderFemale,
+            Gender: junctiongo.GenderFemale,
             PhoneNumber: "phone_number",
             Email: "email",
         },
-        PatientAddress: &v3.PatientAddressWithValidation{
+        PatientAddress: &junctiongo.PatientAddressWithValidation{
             FirstLine: "first_line",
             City: "city",
             State: "state",
@@ -15793,7 +15804,7 @@ client.Testkit.Register(
 <dl>
 <dd>
 
-**patientDetails:** `*v3.PatientDetailsWithValidation` 
+**patientDetails:** `*junctiongo.PatientDetailsWithValidation` 
     
 </dd>
 </dl>
@@ -15801,7 +15812,7 @@ client.Testkit.Register(
 <dl>
 <dd>
 
-**patientAddress:** `*v3.PatientAddressWithValidation` 
+**patientAddress:** `*junctiongo.PatientAddressWithValidation` 
     
 </dd>
 </dl>
@@ -15809,7 +15820,7 @@ client.Testkit.Register(
 <dl>
 <dd>
 
-**physician:** `*v3.PhysicianCreateRequestBase` 
+**physician:** `*junctiongo.PhysicianCreateRequestBase` 
     
 </dd>
 </dl>
@@ -15817,7 +15828,7 @@ client.Testkit.Register(
 <dl>
 <dd>
 
-**healthInsurance:** `*v3.HealthInsuranceCreateRequest` 
+**healthInsurance:** `*junctiongo.HealthInsuranceCreateRequest` 
     
 </dd>
 </dl>
@@ -15825,7 +15836,7 @@ client.Testkit.Register(
 <dl>
 <dd>
 
-**consents:** `[]*v3.Consent` 
+**consents:** `[]*junctiongo.Consent` 
     
 </dd>
 </dl>
@@ -15837,7 +15848,7 @@ client.Testkit.Register(
 </dl>
 </details>
 
-<details><summary><code>client.Testkit.CreateOrder(request) -> *v3.PostOrderResponse</code></summary>
+<details><summary><code>client.Testkit.CreateOrder(request) -> *junctiongo.PostOrderResponse</code></summary>
 <dl>
 <dd>
 
@@ -15864,10 +15875,10 @@ Creates an order for an unregistered testkit
 <dd>
 
 ```go
-request := &v3.CreateRegistrableTestkitOrderRequest{
+request := &junctiongo.CreateRegistrableTestkitOrderRequest{
         UserId: "user_id",
         LabTestId: "lab_test_id",
-        ShippingDetails: &v3.ShippingAddressWithValidation{
+        ShippingDetails: &junctiongo.ShippingAddressWithValidation{
             ReceiverName: "receiver_name",
             FirstLine: "first_line",
             City: "city",
@@ -15928,7 +15939,7 @@ client.Testkit.CreateOrder(
 <dl>
 <dd>
 
-**shippingDetails:** `*v3.ShippingAddressWithValidation` 
+**shippingDetails:** `*junctiongo.ShippingAddressWithValidation` 
     
 </dd>
 </dl>
@@ -15952,7 +15963,7 @@ client.Testkit.CreateOrder(
 <dl>
 <dd>
 
-**patientCommunicationOverride:** `*v3.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+**patientCommunicationOverride:** `*junctiongo.PatientCommunicationOverride` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -15965,7 +15976,7 @@ client.Testkit.CreateOrder(
 </details>
 
 ## Order
-<details><summary><code>client.Order.ResendEvents(request) -> *v3.ResendWebhookResponse</code></summary>
+<details><summary><code>client.Order.ResendEvents(request) -> *junctiongo.ResendWebhookResponse</code></summary>
 <dl>
 <dd>
 
@@ -15992,7 +16003,7 @@ Replay a webhook for a given set of orders
 <dd>
 
 ```go
-request := &v3.ResendWebhookBody{}
+request := &junctiongo.ResendWebhookBody{}
 client.Order.ResendEvents(
         context.TODO(),
         request,
@@ -16041,7 +16052,7 @@ client.Order.ResendEvents(
 </details>
 
 ## Insurance
-<details><summary><code>client.Insurance.SearchGetPayorInfo() -> []*v3.ClientFacingPayorSearchResponse</code></summary>
+<details><summary><code>client.Insurance.SearchGetPayorInfo() -> []*junctiongo.ClientFacingPayorSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -16054,12 +16065,12 @@ client.Order.ResendEvents(
 <dd>
 
 ```go
-request := &v3.SearchGetPayorInfoInsuranceRequest{
-        InsuranceName: v3.String(
+request := &junctiongo.SearchGetPayorInfoInsuranceRequest{
+        InsuranceName: junctiongo.String(
             "insurance_name",
         ),
-        Provider: v3.PayorCodeExternalProviderChangeHealthcare.Ptr(),
-        ProviderPayorId: v3.String(
+        Provider: junctiongo.PayorCodeExternalProviderChangeHealthcare.Ptr(),
+        ProviderPayorId: junctiongo.String(
             "provider_payor_id",
         ),
     }
@@ -16090,7 +16101,7 @@ client.Insurance.SearchGetPayorInfo(
 <dl>
 <dd>
 
-**provider:** `*v3.PayorCodeExternalProvider` 
+**provider:** `*junctiongo.PayorCodeExternalProvider` 
     
 </dd>
 </dl>
@@ -16110,7 +16121,7 @@ client.Insurance.SearchGetPayorInfo(
 </dl>
 </details>
 
-<details><summary><code>client.Insurance.SearchPayorInfo(request) -> []*v3.ClientFacingPayorSearchResponseDeprecated</code></summary>
+<details><summary><code>client.Insurance.SearchPayorInfo(request) -> []*junctiongo.ClientFacingPayorSearchResponseDeprecated</code></summary>
 <dl>
 <dd>
 
@@ -16123,7 +16134,7 @@ client.Insurance.SearchGetPayorInfo(
 <dd>
 
 ```go
-request := &v3.PayorSearchRequest{}
+request := &junctiongo.PayorSearchRequest{}
 client.Insurance.SearchPayorInfo(
         context.TODO(),
         request,
@@ -16151,7 +16162,7 @@ client.Insurance.SearchPayorInfo(
 <dl>
 <dd>
 
-**provider:** `*v3.PayorCodeExternalProvider` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.PayorCodeExternalProvider` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -16171,7 +16182,7 @@ client.Insurance.SearchPayorInfo(
 </dl>
 </details>
 
-<details><summary><code>client.Insurance.SearchDiagnosis() -> []*v3.ClientFacingDiagnosisInformation</code></summary>
+<details><summary><code>client.Insurance.SearchDiagnosis() -> []*junctiongo.ClientFacingDiagnosisInformation</code></summary>
 <dl>
 <dd>
 
@@ -16184,7 +16195,7 @@ client.Insurance.SearchPayorInfo(
 <dd>
 
 ```go
-request := &v3.SearchDiagnosisInsuranceRequest{
+request := &junctiongo.SearchDiagnosisInsuranceRequest{
         DiagnosisQuery: "diagnosis_query",
     }
 client.Insurance.SearchDiagnosis(
@@ -16219,7 +16230,7 @@ client.Insurance.SearchDiagnosis(
 </details>
 
 ## Payor
-<details><summary><code>client.Payor.CreatePayor(request) -> *v3.ClientFacingPayor</code></summary>
+<details><summary><code>client.Payor.CreatePayor(request) -> *junctiongo.ClientFacingPayor</code></summary>
 <dl>
 <dd>
 
@@ -16232,9 +16243,9 @@ client.Insurance.SearchDiagnosis(
 <dd>
 
 ```go
-request := &v3.CreatePayorBody{
+request := &junctiongo.CreatePayorBody{
         Name: "name",
-        Address: &v3.Address{
+        Address: &junctiongo.Address{
             FirstLine: "first_line",
             Country: "country",
             Zip: "zip",
@@ -16269,7 +16280,7 @@ client.Payor.CreatePayor(
 <dl>
 <dd>
 
-**address:** `*v3.Address` 
+**address:** `*junctiongo.Address` 
     
 </dd>
 </dl>
@@ -16277,7 +16288,7 @@ client.Payor.CreatePayor(
 <dl>
 <dd>
 
-**provider:** `*v3.PayorCodeExternalProvider` — ℹ️ This enum is non-exhaustive.
+**provider:** `*junctiongo.PayorCodeExternalProvider` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -16298,7 +16309,7 @@ client.Payor.CreatePayor(
 </details>
 
 ## LabReport
-<details><summary><code>client.LabReport.ParserCreateJob(request) -> *v3.ParsingJob</code></summary>
+<details><summary><code>client.LabReport.ParserCreateJob(request) -> *junctiongo.ParsingJob</code></summary>
 <dl>
 <dd>
 
@@ -16326,7 +16337,7 @@ and starts the ParseLabReport. Returns a generated job_id.
 <dd>
 
 ```go
-request := &v3.CreateLabReportParserJobBody{
+request := &junctiongo.CreateLabReportParserJobBody{
         UserId: "user_id",
     }
 client.LabReport.ParserCreateJob(
@@ -16345,7 +16356,7 @@ client.LabReport.ParserCreateJob(
 </dl>
 </details>
 
-<details><summary><code>client.LabReport.ParserGetJob(JobId) -> *v3.ParsingJob</code></summary>
+<details><summary><code>client.LabReport.ParserGetJob(JobId) -> *junctiongo.ParsingJob</code></summary>
 <dl>
 <dd>
 
@@ -16375,7 +16386,7 @@ Returns:
 <dd>
 
 ```go
-request := &v3.ParserGetJobLabReportRequest{
+request := &junctiongo.ParserGetJobLabReportRequest{
         JobId: "job_id",
     }
 client.LabReport.ParserGetJob(
@@ -16410,7 +16421,7 @@ client.LabReport.ParserGetJob(
 </details>
 
 ## Checkout
-<details><summary><code>client.Checkout.CreateCheckoutSession(request) -> *v3.CheckoutSession</code></summary>
+<details><summary><code>client.Checkout.CreateCheckoutSession(request) -> *junctiongo.CheckoutSession</code></summary>
 <dl>
 <dd>
 
@@ -16442,21 +16453,21 @@ creation, whichever comes first.
 <dd>
 
 ```go
-request := &v3.CreateCheckoutSessionBody{
+request := &junctiongo.CreateCheckoutSessionBody{
         QuoteId: "quote_id",
         UserId: "user_id",
-        Payment: &v3.CheckoutSessionPayment{
-            Flow: v3.CheckoutSessionPaymentFlowHostedCheckout,
+        Payment: &junctiongo.CheckoutSessionPayment{
+            Flow: junctiongo.CheckoutSessionPaymentFlowHostedCheckout,
         },
-        PatientDetails: &v3.PatientDetailsWithValidation{
+        PatientDetails: &junctiongo.PatientDetailsWithValidation{
             FirstName: "first_name",
             LastName: "last_name",
             Dob: "dob",
-            Gender: v3.GenderFemale,
+            Gender: junctiongo.GenderFemale,
             PhoneNumber: "phone_number",
             Email: "email",
         },
-        PatientAddress: &v3.PatientAddressWithValidation{
+        PatientAddress: &junctiongo.PatientAddressWithValidation{
             FirstLine: "first_line",
             City: "city",
             State: "state",
@@ -16507,7 +16518,7 @@ client.Checkout.CreateCheckoutSession(
 <dl>
 <dd>
 
-**payment:** `*v3.CheckoutSessionPayment` 
+**payment:** `*junctiongo.CheckoutSessionPayment` 
     
 </dd>
 </dl>
@@ -16515,7 +16526,7 @@ client.Checkout.CreateCheckoutSession(
 <dl>
 <dd>
 
-**patientDetails:** `*v3.PatientDetailsWithValidation` 
+**patientDetails:** `*junctiongo.PatientDetailsWithValidation` 
     
 </dd>
 </dl>
@@ -16523,7 +16534,7 @@ client.Checkout.CreateCheckoutSession(
 <dl>
 <dd>
 
-**patientAddress:** `*v3.PatientAddressWithValidation` 
+**patientAddress:** `*junctiongo.PatientAddressWithValidation` 
     
 </dd>
 </dl>
@@ -16531,7 +16542,7 @@ client.Checkout.CreateCheckoutSession(
 <dl>
 <dd>
 
-**appointment:** `*v3.CheckoutSessionAppointment` 
+**appointment:** `*junctiongo.CheckoutSessionAppointment` 
     
 </dd>
 </dl>
@@ -16543,7 +16554,7 @@ client.Checkout.CreateCheckoutSession(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.GetCheckoutSession(CheckoutSessionId) -> *v3.CheckoutSession</code></summary>
+<details><summary><code>client.Checkout.GetCheckoutSession(CheckoutSessionId) -> *junctiongo.CheckoutSession</code></summary>
 <dl>
 <dd>
 
@@ -16574,9 +16585,9 @@ creation can 404 until the workflow's first persistence write commits.
 <dd>
 
 ```go
-request := &v3.GetCheckoutSessionCheckoutRequest{
+request := &junctiongo.GetCheckoutSessionCheckoutRequest{
         CheckoutSessionId: "checkout_session_id",
-        IncludePayment: v3.Bool(
+        IncludePayment: junctiongo.Bool(
             true,
         ),
     }
@@ -16619,7 +16630,7 @@ client.Checkout.GetCheckoutSession(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.CreateCheckoutSessionReceiptUrl(CheckoutSessionId) -> *v3.CreateFileUrlResponse</code></summary>
+<details><summary><code>client.Checkout.CreateCheckoutSessionReceiptUrl(CheckoutSessionId) -> *junctiongo.CreateFileUrlResponse</code></summary>
 <dl>
 <dd>
 
@@ -16652,7 +16663,7 @@ can differ.
 <dd>
 
 ```go
-request := &v3.CreateCheckoutSessionReceiptUrlCheckoutRequest{
+request := &junctiongo.CreateCheckoutSessionReceiptUrlCheckoutRequest{
         CheckoutSessionId: "checkout_session_id",
     }
 client.Checkout.CreateCheckoutSessionReceiptUrl(
@@ -16686,7 +16697,7 @@ client.Checkout.CreateCheckoutSessionReceiptUrl(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.ConfirmCheckoutSession(CheckoutSessionId) -> *v3.CheckoutSession</code></summary>
+<details><summary><code>client.Checkout.ConfirmCheckoutSession(CheckoutSessionId) -> *junctiongo.CheckoutSession</code></summary>
 <dl>
 <dd>
 
@@ -16716,7 +16727,7 @@ order progress; terminal sessions return the persisted snapshot untouched.
 <dd>
 
 ```go
-request := &v3.ConfirmCheckoutSessionCheckoutRequest{
+request := &junctiongo.ConfirmCheckoutSessionCheckoutRequest{
         CheckoutSessionId: "checkout_session_id",
     }
 client.Checkout.ConfirmCheckoutSession(
@@ -16750,7 +16761,7 @@ client.Checkout.ConfirmCheckoutSession(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.ListAddenda() -> *v3.ListCheckoutAddendaResponse</code></summary>
+<details><summary><code>client.Checkout.ListAddenda() -> *junctiongo.ListCheckoutAddendaResponse</code></summary>
 <dl>
 <dd>
 
@@ -16763,11 +16774,11 @@ client.Checkout.ConfirmCheckoutSession(
 <dd>
 
 ```go
-request := &v3.ListAddendaCheckoutRequest{
-        NextCursor: v3.String(
+request := &junctiongo.ListAddendaCheckoutRequest{
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Limit: v3.Int(
+        Limit: junctiongo.Int(
             1,
         ),
     }
@@ -16810,7 +16821,7 @@ client.Checkout.ListAddenda(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.CreateAddendum(request) -> *v3.CheckoutAddendum</code></summary>
+<details><summary><code>client.Checkout.GetAddendum(AddendumId) -> *junctiongo.CheckoutAddendum</code></summary>
 <dl>
 <dd>
 
@@ -16823,79 +16834,7 @@ client.Checkout.ListAddenda(
 <dd>
 
 ```go
-request := &v3.CreateCheckoutAddendumBody{
-        Description: "description",
-        LineItems: []*v3.CheckoutAddendumLineItem{
-            &v3.CheckoutAddendumLineItem{
-                PublicLineItemCode: v3.CheckoutAddendumLineItemPublicLineItemCodeOrder,
-                Code: "code",
-                Description: "description",
-                CalculationType: v3.CheckoutAddendumCalculationTypeFixed,
-                TaxCategory: v3.TaxLineCategoryLab,
-            },
-        },
-    }
-client.Checkout.CreateAddendum(
-        context.TODO(),
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**description:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**currency:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**lineItems:** `[]*v3.CheckoutAddendumLineItem` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Checkout.GetAddendum(AddendumId) -> *v3.CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &v3.GetAddendumCheckoutRequest{
+request := &junctiongo.GetAddendumCheckoutRequest{
         AddendumId: "addendum_id",
     }
 client.Checkout.GetAddendum(
@@ -16929,7 +16868,7 @@ client.Checkout.GetAddendum(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.UpdateAddendum(AddendumId, request) -> *v3.CheckoutAddendum</code></summary>
+<details><summary><code>client.Checkout.CreateQuote(request) -> *junctiongo.CheckoutQuote</code></summary>
 <dl>
 <dd>
 
@@ -16942,178 +16881,13 @@ client.Checkout.GetAddendum(
 <dd>
 
 ```go
-request := &v3.UpdateCheckoutAddendumBody{
-        AddendumId: "addendum_id",
-    }
-client.Checkout.UpdateAddendum(
-        context.TODO(),
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**addendumId:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**description:** `*string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**currency:** `*string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**lineItems:** `[]*v3.CheckoutAddendumLineItem` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Checkout.SubmitAddendum(AddendumId) -> *v3.CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &v3.SubmitAddendumCheckoutRequest{
-        AddendumId: "addendum_id",
-    }
-client.Checkout.SubmitAddendum(
-        context.TODO(),
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**addendumId:** `string` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Checkout.ArchiveAddendum(AddendumId) -> *v3.CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &v3.ArchiveAddendumCheckoutRequest{
-        AddendumId: "addendum_id",
-    }
-client.Checkout.ArchiveAddendum(
-        context.TODO(),
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**addendumId:** `string` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Checkout.CreateQuote(request) -> *v3.CheckoutQuote</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &v3.CreateCheckoutQuoteBody{
-        OrderSet: &v3.CreateCheckoutQuoteBodyOrderSet{
-            SingleLabTest: &v3.CheckoutOrderSetSingleLabTestRequest{
+request := &junctiongo.CreateCheckoutQuoteBody{
+        OrderSet: &junctiongo.CreateCheckoutQuoteBodyOrderSet{
+            SingleLabTest: &junctiongo.CheckoutOrderSetSingleLabTestRequest{
                 LabTestId: "lab_test_id",
             },
         },
-        Modality: v3.LabTestCollectionMethodTestkit,
+        Modality: junctiongo.LabTestCollectionMethodTestkit,
         Priority: true,
         UsState: "us_state",
     }
@@ -17136,7 +16910,7 @@ client.Checkout.CreateQuote(
 <dl>
 <dd>
 
-**orderSet:** `*v3.CreateCheckoutQuoteBodyOrderSet` 
+**orderSet:** `*junctiongo.CreateCheckoutQuoteBodyOrderSet` 
     
 </dd>
 </dl>
@@ -17152,7 +16926,7 @@ client.Checkout.CreateQuote(
 <dl>
 <dd>
 
-**modality:** `*v3.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
+**modality:** `*junctiongo.LabTestCollectionMethod` — ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -17184,7 +16958,7 @@ client.Checkout.CreateQuote(
 <dl>
 <dd>
 
-**walkInCollectionNetworks:** `[]*v3.WalkInCollectionNetworkSlug` — The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
+**walkInCollectionNetworks:** `[]*junctiongo.WalkInCollectionNetworkSlug` — The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
     
 </dd>
 </dl>
@@ -17196,7 +16970,7 @@ client.Checkout.CreateQuote(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.RefineQuote(QuoteId, request) -> *v3.CheckoutQuote</code></summary>
+<details><summary><code>client.Checkout.RefineQuote(QuoteId, request) -> *junctiongo.CheckoutQuote</code></summary>
 <dl>
 <dd>
 
@@ -17209,7 +16983,7 @@ client.Checkout.CreateQuote(
 <dd>
 
 ```go
-request := &v3.RefineCheckoutQuoteBody{
+request := &junctiongo.RefineCheckoutQuoteBody{
         QuoteId: "quote_id",
     }
 client.Checkout.RefineQuote(
@@ -17247,7 +17021,7 @@ client.Checkout.RefineQuote(
 <dl>
 <dd>
 
-**walkInCollectionNetworks:** `[]*v3.WalkInCollectionNetworkSlug` — Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
+**walkInCollectionNetworks:** `[]*junctiongo.WalkInCollectionNetworkSlug` — Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
     
 </dd>
 </dl>
@@ -17259,7 +17033,7 @@ client.Checkout.RefineQuote(
 </dl>
 </details>
 
-<details><summary><code>client.Checkout.GetQuote(QuoteId) -> *v3.CheckoutQuote</code></summary>
+<details><summary><code>client.Checkout.GetQuote(QuoteId) -> *junctiongo.CheckoutQuote</code></summary>
 <dl>
 <dd>
 
@@ -17272,7 +17046,7 @@ client.Checkout.RefineQuote(
 <dd>
 
 ```go
-request := &v3.GetQuoteCheckoutRequest{
+request := &junctiongo.GetQuoteCheckoutRequest{
         QuoteId: "quote_id",
     }
 client.Checkout.GetQuote(
@@ -17307,7 +17081,7 @@ client.Checkout.GetQuote(
 </details>
 
 ## Aggregate
-<details><summary><code>client.Aggregate.QueryOne(UserId, request) -> *v3.AggregationResponse</code></summary>
+<details><summary><code>client.Aggregate.QueryOne(UserId, request) -> *junctiongo.AggregationResponse</code></summary>
 <dl>
 <dd>
 
@@ -17320,27 +17094,27 @@ client.Checkout.GetQuote(
 <dd>
 
 ```go
-request := &v3.QueryBatch{
+request := &junctiongo.QueryBatch{
         UserId: "user_id",
-        Timeframe: &v3.QueryBatchTimeframe{
-            RelativeTimeframe: &v3.RelativeTimeframe{
+        Timeframe: &junctiongo.QueryBatchTimeframe{
+            RelativeTimeframe: &junctiongo.RelativeTimeframe{
                 Anchor: "anchor",
-                Past: &v3.Period{
-                    Unit: v3.PeriodUnitMinute,
+                Past: &junctiongo.Period{
+                    Unit: junctiongo.PeriodUnitMinute,
                 },
             },
         },
-        Queries: []*v3.Query{
-            &v3.Query{
-                Select: []*v3.QuerySelectItem{
-                    &v3.QuerySelectItem{
-                        AggregateExpr: &v3.AggregateExpr{
-                            Arg: &v3.AggregateExprArg{
-                                SleepColumnExpr: &v3.SleepColumnExpr{
-                                    Sleep: v3.SleepColumnExprSleepId,
+        Queries: []*junctiongo.Query{
+            &junctiongo.Query{
+                Select: []*junctiongo.QuerySelectItem{
+                    &junctiongo.QuerySelectItem{
+                        AggregateExpr: &junctiongo.AggregateExpr{
+                            Arg: &junctiongo.AggregateExprArg{
+                                SleepColumnExpr: &junctiongo.SleepColumnExpr{
+                                    Sleep: junctiongo.SleepColumnExprSleepId,
                                 },
                             },
-                            Func: v3.AggregateExprFuncMean,
+                            Func: junctiongo.AggregateExprFuncMean,
                         },
                     },
                 },
@@ -17382,7 +17156,7 @@ client.Aggregate.QueryOne(
 <dl>
 <dd>
 
-**timeframe:** `*v3.QueryBatchTimeframe` 
+**timeframe:** `*junctiongo.QueryBatchTimeframe` 
     
 </dd>
 </dl>
@@ -17390,7 +17164,7 @@ client.Aggregate.QueryOne(
 <dl>
 <dd>
 
-**queries:** `[]*v3.Query` 
+**queries:** `[]*junctiongo.Query` 
     
 </dd>
 </dl>
@@ -17398,7 +17172,7 @@ client.Aggregate.QueryOne(
 <dl>
 <dd>
 
-**config:** `*v3.QueryConfig` 
+**config:** `*junctiongo.QueryConfig` 
     
 </dd>
 </dl>
@@ -17410,7 +17184,7 @@ client.Aggregate.QueryOne(
 </dl>
 </details>
 
-<details><summary><code>client.Aggregate.GetResultTableForContinuousQuery(UserId, QueryIdOrSlug) -> *v3.AggregationResult</code></summary>
+<details><summary><code>client.Aggregate.GetResultTableForContinuousQuery(UserId, QueryIdOrSlug) -> *junctiongo.AggregationResult</code></summary>
 <dl>
 <dd>
 
@@ -17423,7 +17197,7 @@ client.Aggregate.QueryOne(
 <dd>
 
 ```go
-request := &v3.GetResultTableForContinuousQueryAggregateRequest{
+request := &junctiongo.GetResultTableForContinuousQueryAggregateRequest{
         UserId: "user_id",
         QueryIdOrSlug: "query_id_or_slug",
     }
@@ -17474,7 +17248,7 @@ client.Aggregate.GetResultTableForContinuousQuery(
 </dl>
 </details>
 
-<details><summary><code>client.Aggregate.GetTaskHistoryForContinuousQuery(UserId, QueryIdOrSlug) -> *v3.ContinuousQueryTaskHistoryResponse</code></summary>
+<details><summary><code>client.Aggregate.GetTaskHistoryForContinuousQuery(UserId, QueryIdOrSlug) -> *junctiongo.ContinuousQueryTaskHistoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -17487,13 +17261,13 @@ client.Aggregate.GetResultTableForContinuousQuery(
 <dd>
 
 ```go
-request := &v3.GetTaskHistoryForContinuousQueryAggregateRequest{
+request := &junctiongo.GetTaskHistoryForContinuousQueryAggregateRequest{
         UserId: "user_id",
         QueryIdOrSlug: "query_id_or_slug",
-        NextCursor: v3.String(
+        NextCursor: junctiongo.String(
             "next_cursor",
         ),
-        Limit: v3.Int(
+        Limit: junctiongo.Int(
             1,
         ),
     }

@@ -1,6 +1,6 @@
 # Junction Go Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fjunction-api%2Fjunction-go)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Vital%2FGo)
 
 Power Every Diagnostic Touchpoint – at Scale. Integrate 300+ wearables, streamline lab operations, and build your own lab testing experience spanning all 50 states – with a single API.
 
@@ -25,7 +25,7 @@ API reference documentation is available [here](https://docs.junction.com/).
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/junction-api/junction-go/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -37,9 +37,9 @@ package example
 import (
     context "context"
 
-    v3 "github.com/junction-api/junction-go/v3"
-    client "github.com/junction-api/junction-go/v3/client"
-    option "github.com/junction-api/junction-go/v3/option"
+    junctiongo "github.com/junction-api/junction-go"
+    client "github.com/junction-api/junction-go/client"
+    option "github.com/junction-api/junction-go/option"
 )
 
 func do() {
@@ -48,10 +48,10 @@ func do() {
             "<value>",
         ),
     )
-    request := &v3.BulkImportConnectionsBody{
-        Provider: v3.OAuthProvidersOura,
-        Connections: []*v3.ConnectionRecipe{
-            &v3.ConnectionRecipe{
+    request := &junctiongo.BulkImportConnectionsBody{
+        Provider: junctiongo.OAuthProvidersOura,
+        Connections: []*junctiongo.ConnectionRecipe{
+            &junctiongo.ConnectionRecipe{
                 UserId: "user_id",
                 AccessToken: "access_token",
                 RefreshToken: "refresh_token",

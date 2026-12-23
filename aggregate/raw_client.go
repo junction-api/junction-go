@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) QueryOne(
 	ctx context.Context,
-	request *v3.QueryBatch,
+	request *junctiongo.QueryBatch,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.AggregationResponse], error) {
+) (*core.Response[*junctiongo.AggregationResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -53,7 +53,7 @@ func (r *RawClient) QueryOne(
 	)
 	headers.Add("accept", "*/*")
 	headers.Add("Content-Type", "application/json")
-	var response *v3.AggregationResponse
+	var response *junctiongo.AggregationResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -67,13 +67,13 @@ func (r *RawClient) QueryOne(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.AggregationResponse]{
+	return &core.Response[*junctiongo.AggregationResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -82,9 +82,9 @@ func (r *RawClient) QueryOne(
 
 func (r *RawClient) GetResultTableForContinuousQuery(
 	ctx context.Context,
-	request *v3.GetResultTableForContinuousQueryAggregateRequest,
+	request *junctiongo.GetResultTableForContinuousQueryAggregateRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.AggregationResult], error) {
+) (*core.Response[*junctiongo.AggregationResult], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -101,7 +101,7 @@ func (r *RawClient) GetResultTableForContinuousQuery(
 		options.ToHeader(),
 	)
 	headers.Add("accept", "*/*")
-	var response *v3.AggregationResult
+	var response *junctiongo.AggregationResult
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -114,13 +114,13 @@ func (r *RawClient) GetResultTableForContinuousQuery(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.AggregationResult]{
+	return &core.Response[*junctiongo.AggregationResult]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -129,9 +129,9 @@ func (r *RawClient) GetResultTableForContinuousQuery(
 
 func (r *RawClient) GetTaskHistoryForContinuousQuery(
 	ctx context.Context,
-	request *v3.GetTaskHistoryForContinuousQueryAggregateRequest,
+	request *junctiongo.GetTaskHistoryForContinuousQueryAggregateRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ContinuousQueryTaskHistoryResponse], error) {
+) (*core.Response[*junctiongo.ContinuousQueryTaskHistoryResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -154,7 +154,7 @@ func (r *RawClient) GetTaskHistoryForContinuousQuery(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ContinuousQueryTaskHistoryResponse
+	var response *junctiongo.ContinuousQueryTaskHistoryResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -167,13 +167,13 @@ func (r *RawClient) GetTaskHistoryForContinuousQuery(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ContinuousQueryTaskHistoryResponse]{
+	return &core.Response[*junctiongo.ContinuousQueryTaskHistoryResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

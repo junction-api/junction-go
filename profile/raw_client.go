@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *v3.GetProfileRequest,
+	request *junctiongo.GetProfileRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ClientFacingProfile], error) {
+) (*core.Response[*junctiongo.ClientFacingProfile], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -58,7 +58,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ClientFacingProfile
+	var response *junctiongo.ClientFacingProfile
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -71,13 +71,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ClientFacingProfile]{
+	return &core.Response[*junctiongo.ClientFacingProfile]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -86,9 +86,9 @@ func (r *RawClient) Get(
 
 func (r *RawClient) GetRaw(
 	ctx context.Context,
-	request *v3.GetRawProfileRequest,
+	request *junctiongo.GetRawProfileRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.RawProfile], error) {
+) (*core.Response[*junctiongo.RawProfile], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -110,7 +110,7 @@ func (r *RawClient) GetRaw(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.RawProfile
+	var response *junctiongo.RawProfile
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -123,13 +123,13 @@ func (r *RawClient) GetRaw(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.RawProfile]{
+	return &core.Response[*junctiongo.RawProfile]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

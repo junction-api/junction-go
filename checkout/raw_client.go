@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) CreateCheckoutSession(
 	ctx context.Context,
-	request *v3.CreateCheckoutSessionBody,
+	request *junctiongo.CreateCheckoutSessionBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutSession], error) {
+) (*core.Response[*junctiongo.CheckoutSession], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -52,7 +52,7 @@ func (r *RawClient) CreateCheckoutSession(
 		headers.Add("X-Idempotency-Key", *request.IdempotencyKey)
 	}
 	headers.Add("Content-Type", "application/json")
-	var response *v3.CheckoutSession
+	var response *junctiongo.CheckoutSession
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -66,13 +66,13 @@ func (r *RawClient) CreateCheckoutSession(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutSession]{
+	return &core.Response[*junctiongo.CheckoutSession]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -81,9 +81,9 @@ func (r *RawClient) CreateCheckoutSession(
 
 func (r *RawClient) GetCheckoutSession(
 	ctx context.Context,
-	request *v3.GetCheckoutSessionCheckoutRequest,
+	request *junctiongo.GetCheckoutSessionCheckoutRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutSession], error) {
+) (*core.Response[*junctiongo.CheckoutSession], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -105,7 +105,7 @@ func (r *RawClient) GetCheckoutSession(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.CheckoutSession
+	var response *junctiongo.CheckoutSession
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -118,13 +118,13 @@ func (r *RawClient) GetCheckoutSession(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutSession]{
+	return &core.Response[*junctiongo.CheckoutSession]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -133,9 +133,9 @@ func (r *RawClient) GetCheckoutSession(
 
 func (r *RawClient) CreateCheckoutSessionReceiptUrl(
 	ctx context.Context,
-	request *v3.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+	request *junctiongo.CreateCheckoutSessionReceiptUrlCheckoutRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CreateFileUrlResponse], error) {
+) (*core.Response[*junctiongo.CreateFileUrlResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -150,7 +150,7 @@ func (r *RawClient) CreateCheckoutSessionReceiptUrl(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.CreateFileUrlResponse
+	var response *junctiongo.CreateFileUrlResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -163,13 +163,13 @@ func (r *RawClient) CreateCheckoutSessionReceiptUrl(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CreateFileUrlResponse]{
+	return &core.Response[*junctiongo.CreateFileUrlResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -178,9 +178,9 @@ func (r *RawClient) CreateCheckoutSessionReceiptUrl(
 
 func (r *RawClient) ConfirmCheckoutSession(
 	ctx context.Context,
-	request *v3.ConfirmCheckoutSessionCheckoutRequest,
+	request *junctiongo.ConfirmCheckoutSessionCheckoutRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutSession], error) {
+) (*core.Response[*junctiongo.CheckoutSession], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -195,7 +195,7 @@ func (r *RawClient) ConfirmCheckoutSession(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.CheckoutSession
+	var response *junctiongo.CheckoutSession
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -208,13 +208,13 @@ func (r *RawClient) ConfirmCheckoutSession(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutSession]{
+	return &core.Response[*junctiongo.CheckoutSession]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -223,9 +223,9 @@ func (r *RawClient) ConfirmCheckoutSession(
 
 func (r *RawClient) ListAddenda(
 	ctx context.Context,
-	request *v3.ListAddendaCheckoutRequest,
+	request *junctiongo.ListAddendaCheckoutRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ListCheckoutAddendaResponse], error) {
+) (*core.Response[*junctiongo.ListCheckoutAddendaResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -244,7 +244,7 @@ func (r *RawClient) ListAddenda(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ListCheckoutAddendaResponse
+	var response *junctiongo.ListCheckoutAddendaResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -257,57 +257,13 @@ func (r *RawClient) ListAddenda(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ListCheckoutAddendaResponse]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
-func (r *RawClient) CreateAddendum(
-	ctx context.Context,
-	request *v3.CreateCheckoutAddendumBody,
-	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutAddendum], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://api.us.junction.com",
-	)
-	endpointURL := baseURL + "/checkout/v1/addendum"
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	headers.Add("Content-Type", "application/json")
-	var response *v3.CheckoutAddendum
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			DisableRetries:  options.DisableRetries,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*v3.CheckoutAddendum]{
+	return &core.Response[*junctiongo.ListCheckoutAddendaResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -316,9 +272,9 @@ func (r *RawClient) CreateAddendum(
 
 func (r *RawClient) GetAddendum(
 	ctx context.Context,
-	request *v3.GetAddendumCheckoutRequest,
+	request *junctiongo.GetAddendumCheckoutRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutAddendum], error) {
+) (*core.Response[*junctiongo.CheckoutAddendum], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -333,7 +289,7 @@ func (r *RawClient) GetAddendum(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.CheckoutAddendum
+	var response *junctiongo.CheckoutAddendum
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -346,150 +302,13 @@ func (r *RawClient) GetAddendum(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutAddendum]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
-func (r *RawClient) UpdateAddendum(
-	ctx context.Context,
-	request *v3.UpdateCheckoutAddendumBody,
-	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutAddendum], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://api.us.junction.com",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/checkout/v1/addendum/%v",
-		request.AddendumId,
-	)
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	headers.Add("Content-Type", "application/json")
-	var response *v3.CheckoutAddendum
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPatch,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			DisableRetries:  options.DisableRetries,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*v3.CheckoutAddendum]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
-func (r *RawClient) SubmitAddendum(
-	ctx context.Context,
-	request *v3.SubmitAddendumCheckoutRequest,
-	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutAddendum], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://api.us.junction.com",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/checkout/v1/addendum/%v/submit",
-		request.AddendumId,
-	)
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	var response *v3.CheckoutAddendum
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			DisableRetries:  options.DisableRetries,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*v3.CheckoutAddendum]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
-func (r *RawClient) ArchiveAddendum(
-	ctx context.Context,
-	request *v3.ArchiveAddendumCheckoutRequest,
-	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutAddendum], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://api.us.junction.com",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/checkout/v1/addendum/%v/archive",
-		request.AddendumId,
-	)
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	var response *v3.CheckoutAddendum
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			DisableRetries:  options.DisableRetries,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*v3.CheckoutAddendum]{
+	return &core.Response[*junctiongo.CheckoutAddendum]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -498,9 +317,9 @@ func (r *RawClient) ArchiveAddendum(
 
 func (r *RawClient) CreateQuote(
 	ctx context.Context,
-	request *v3.CreateCheckoutQuoteBody,
+	request *junctiongo.CreateCheckoutQuoteBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutQuote], error) {
+) (*core.Response[*junctiongo.CheckoutQuote], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -513,7 +332,7 @@ func (r *RawClient) CreateQuote(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *v3.CheckoutQuote
+	var response *junctiongo.CheckoutQuote
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -527,13 +346,13 @@ func (r *RawClient) CreateQuote(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutQuote]{
+	return &core.Response[*junctiongo.CheckoutQuote]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -542,9 +361,9 @@ func (r *RawClient) CreateQuote(
 
 func (r *RawClient) RefineQuote(
 	ctx context.Context,
-	request *v3.RefineCheckoutQuoteBody,
+	request *junctiongo.RefineCheckoutQuoteBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutQuote], error) {
+) (*core.Response[*junctiongo.CheckoutQuote], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -560,7 +379,7 @@ func (r *RawClient) RefineQuote(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *v3.CheckoutQuote
+	var response *junctiongo.CheckoutQuote
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -574,13 +393,13 @@ func (r *RawClient) RefineQuote(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutQuote]{
+	return &core.Response[*junctiongo.CheckoutQuote]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -589,9 +408,9 @@ func (r *RawClient) RefineQuote(
 
 func (r *RawClient) GetQuote(
 	ctx context.Context,
-	request *v3.GetQuoteCheckoutRequest,
+	request *junctiongo.GetQuoteCheckoutRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.CheckoutQuote], error) {
+) (*core.Response[*junctiongo.CheckoutQuote], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -606,7 +425,7 @@ func (r *RawClient) GetQuote(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.CheckoutQuote
+	var response *junctiongo.CheckoutQuote
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -619,13 +438,13 @@ func (r *RawClient) GetQuote(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.CheckoutQuote]{
+	return &core.Response[*junctiongo.CheckoutQuote]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

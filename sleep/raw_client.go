@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Get(
 	ctx context.Context,
-	request *v3.GetSleepRequest,
+	request *junctiongo.GetSleepRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ClientSleepResponse], error) {
+) (*core.Response[*junctiongo.ClientSleepResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -58,7 +58,7 @@ func (r *RawClient) Get(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ClientSleepResponse
+	var response *junctiongo.ClientSleepResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -71,13 +71,13 @@ func (r *RawClient) Get(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ClientSleepResponse]{
+	return &core.Response[*junctiongo.ClientSleepResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -86,9 +86,9 @@ func (r *RawClient) Get(
 
 func (r *RawClient) GetRaw(
 	ctx context.Context,
-	request *v3.GetRawSleepRequest,
+	request *junctiongo.GetRawSleepRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.RawSleepResponse], error) {
+) (*core.Response[*junctiongo.RawSleepResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -110,7 +110,7 @@ func (r *RawClient) GetRaw(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.RawSleepResponse
+	var response *junctiongo.RawSleepResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -123,13 +123,13 @@ func (r *RawClient) GetRaw(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.RawSleepResponse]{
+	return &core.Response[*junctiongo.RawSleepResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -138,9 +138,9 @@ func (r *RawClient) GetRaw(
 
 func (r *RawClient) GetStreamBySleepId(
 	ctx context.Context,
-	request *v3.GetStreamBySleepIdSleepRequest,
+	request *junctiongo.GetStreamBySleepIdSleepRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ClientFacingSleepStream], error) {
+) (*core.Response[*junctiongo.ClientFacingSleepStream], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -155,7 +155,7 @@ func (r *RawClient) GetStreamBySleepId(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ClientFacingSleepStream
+	var response *junctiongo.ClientFacingSleepStream
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -168,13 +168,13 @@ func (r *RawClient) GetStreamBySleepId(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ClientFacingSleepStream]{
+	return &core.Response[*junctiongo.ClientFacingSleepStream]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

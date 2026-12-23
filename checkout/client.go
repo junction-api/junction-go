@@ -5,10 +5,10 @@ package checkout
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -42,9 +42,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // creation, whichever comes first.
 func (c *Client) CreateCheckoutSession(
 	ctx context.Context,
-	request *v3.CreateCheckoutSessionBody,
+	request *junctiongo.CreateCheckoutSessionBody,
 	opts ...option.RequestOption,
-) (*v3.CheckoutSession, error) {
+) (*junctiongo.CheckoutSession, error) {
 	response, err := c.WithRawResponse.CreateCheckoutSession(
 		ctx,
 		request,
@@ -63,9 +63,9 @@ func (c *Client) CreateCheckoutSession(
 // creation can 404 until the workflow's first persistence write commits.
 func (c *Client) GetCheckoutSession(
 	ctx context.Context,
-	request *v3.GetCheckoutSessionCheckoutRequest,
+	request *junctiongo.GetCheckoutSessionCheckoutRequest,
 	opts ...option.RequestOption,
-) (*v3.CheckoutSession, error) {
+) (*junctiongo.CheckoutSession, error) {
 	response, err := c.WithRawResponse.GetCheckoutSession(
 		ctx,
 		request,
@@ -86,9 +86,9 @@ func (c *Client) GetCheckoutSession(
 // can differ.
 func (c *Client) CreateCheckoutSessionReceiptUrl(
 	ctx context.Context,
-	request *v3.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+	request *junctiongo.CreateCheckoutSessionReceiptUrlCheckoutRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateCheckoutSessionReceiptUrl(
 		ctx,
 		request,
@@ -106,9 +106,9 @@ func (c *Client) CreateCheckoutSessionReceiptUrl(
 // order progress; terminal sessions return the persisted snapshot untouched.
 func (c *Client) ConfirmCheckoutSession(
 	ctx context.Context,
-	request *v3.ConfirmCheckoutSessionCheckoutRequest,
+	request *junctiongo.ConfirmCheckoutSessionCheckoutRequest,
 	opts ...option.RequestOption,
-) (*v3.CheckoutSession, error) {
+) (*junctiongo.CheckoutSession, error) {
 	response, err := c.WithRawResponse.ConfirmCheckoutSession(
 		ctx,
 		request,
@@ -122,26 +122,10 @@ func (c *Client) ConfirmCheckoutSession(
 
 func (c *Client) ListAddenda(
 	ctx context.Context,
-	request *v3.ListAddendaCheckoutRequest,
+	request *junctiongo.ListAddendaCheckoutRequest,
 	opts ...option.RequestOption,
-) (*v3.ListCheckoutAddendaResponse, error) {
+) (*junctiongo.ListCheckoutAddendaResponse, error) {
 	response, err := c.WithRawResponse.ListAddenda(
-		ctx,
-		request,
-		opts...,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return response.Body, nil
-}
-
-func (c *Client) CreateAddendum(
-	ctx context.Context,
-	request *v3.CreateCheckoutAddendumBody,
-	opts ...option.RequestOption,
-) (*v3.CheckoutAddendum, error) {
-	response, err := c.WithRawResponse.CreateAddendum(
 		ctx,
 		request,
 		opts...,
@@ -154,58 +138,10 @@ func (c *Client) CreateAddendum(
 
 func (c *Client) GetAddendum(
 	ctx context.Context,
-	request *v3.GetAddendumCheckoutRequest,
+	request *junctiongo.GetAddendumCheckoutRequest,
 	opts ...option.RequestOption,
-) (*v3.CheckoutAddendum, error) {
+) (*junctiongo.CheckoutAddendum, error) {
 	response, err := c.WithRawResponse.GetAddendum(
-		ctx,
-		request,
-		opts...,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return response.Body, nil
-}
-
-func (c *Client) UpdateAddendum(
-	ctx context.Context,
-	request *v3.UpdateCheckoutAddendumBody,
-	opts ...option.RequestOption,
-) (*v3.CheckoutAddendum, error) {
-	response, err := c.WithRawResponse.UpdateAddendum(
-		ctx,
-		request,
-		opts...,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return response.Body, nil
-}
-
-func (c *Client) SubmitAddendum(
-	ctx context.Context,
-	request *v3.SubmitAddendumCheckoutRequest,
-	opts ...option.RequestOption,
-) (*v3.CheckoutAddendum, error) {
-	response, err := c.WithRawResponse.SubmitAddendum(
-		ctx,
-		request,
-		opts...,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return response.Body, nil
-}
-
-func (c *Client) ArchiveAddendum(
-	ctx context.Context,
-	request *v3.ArchiveAddendumCheckoutRequest,
-	opts ...option.RequestOption,
-) (*v3.CheckoutAddendum, error) {
-	response, err := c.WithRawResponse.ArchiveAddendum(
 		ctx,
 		request,
 		opts...,
@@ -218,9 +154,9 @@ func (c *Client) ArchiveAddendum(
 
 func (c *Client) CreateQuote(
 	ctx context.Context,
-	request *v3.CreateCheckoutQuoteBody,
+	request *junctiongo.CreateCheckoutQuoteBody,
 	opts ...option.RequestOption,
-) (*v3.CheckoutQuote, error) {
+) (*junctiongo.CheckoutQuote, error) {
 	response, err := c.WithRawResponse.CreateQuote(
 		ctx,
 		request,
@@ -234,9 +170,9 @@ func (c *Client) CreateQuote(
 
 func (c *Client) RefineQuote(
 	ctx context.Context,
-	request *v3.RefineCheckoutQuoteBody,
+	request *junctiongo.RefineCheckoutQuoteBody,
 	opts ...option.RequestOption,
-) (*v3.CheckoutQuote, error) {
+) (*junctiongo.CheckoutQuote, error) {
 	response, err := c.WithRawResponse.RefineQuote(
 		ctx,
 		request,
@@ -250,9 +186,9 @@ func (c *Client) RefineQuote(
 
 func (c *Client) GetQuote(
 	ctx context.Context,
-	request *v3.GetQuoteCheckoutRequest,
+	request *junctiongo.GetQuoteCheckoutRequest,
 	opts ...option.RequestOption,
-) (*v3.CheckoutQuote, error) {
+) (*junctiongo.CheckoutQuote, error) {
 	response, err := c.WithRawResponse.GetQuote(
 		ctx,
 		request,

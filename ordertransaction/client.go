@@ -6,10 +6,10 @@ import (
 	context "context"
 	io "io"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) GetTransaction(
 	ctx context.Context,
-	request *v3.GetTransactionOrderTransactionRequest,
+	request *junctiongo.GetTransactionOrderTransactionRequest,
 	opts ...option.RequestOption,
-) (*v3.GetOrderTransactionResponse, error) {
+) (*junctiongo.GetOrderTransactionResponse, error) {
 	response, err := c.WithRawResponse.GetTransaction(
 		ctx,
 		request,
@@ -53,9 +53,9 @@ func (c *Client) GetTransaction(
 
 func (c *Client) GetTransactionResult(
 	ctx context.Context,
-	request *v3.GetTransactionResultOrderTransactionRequest,
+	request *junctiongo.GetTransactionResultOrderTransactionRequest,
 	opts ...option.RequestOption,
-) (*v3.LabResultsRaw, error) {
+) (*junctiongo.LabResultsRaw, error) {
 	response, err := c.WithRawResponse.GetTransactionResult(
 		ctx,
 		request,
@@ -70,7 +70,7 @@ func (c *Client) GetTransactionResult(
 // Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
 func (c *Client) GetTransactionResultPdf(
 	ctx context.Context,
-	request *v3.GetTransactionResultPdfOrderTransactionRequest,
+	request *junctiongo.GetTransactionResultPdfOrderTransactionRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetTransactionResultPdf(
@@ -87,9 +87,9 @@ func (c *Client) GetTransactionResultPdf(
 // Create a short-lived download URL for the transaction's merged result PDF.
 func (c *Client) CreateTransactionResultUrl(
 	ctx context.Context,
-	request *v3.CreateTransactionResultUrlOrderTransactionRequest,
+	request *junctiongo.CreateTransactionResultUrlOrderTransactionRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateTransactionResultUrl(
 		ctx,
 		request,

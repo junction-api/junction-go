@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) WorkoutSwimmingStrokeGrouped(
 	ctx context.Context,
-	request *v3.WorkoutSwimmingStrokeGroupedVitalsRequest,
+	request *junctiongo.WorkoutSwimmingStrokeGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedWorkoutSwimmingStrokeResponse], error) {
+) (*core.Response[*junctiongo.GroupedWorkoutSwimmingStrokeResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -58,7 +58,7 @@ func (r *RawClient) WorkoutSwimmingStrokeGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedWorkoutSwimmingStrokeResponse
+	var response *junctiongo.GroupedWorkoutSwimmingStrokeResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -71,13 +71,13 @@ func (r *RawClient) WorkoutSwimmingStrokeGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedWorkoutSwimmingStrokeResponse]{
+	return &core.Response[*junctiongo.GroupedWorkoutSwimmingStrokeResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -86,9 +86,9 @@ func (r *RawClient) WorkoutSwimmingStrokeGrouped(
 
 func (r *RawClient) WorkoutDistanceGrouped(
 	ctx context.Context,
-	request *v3.WorkoutDistanceGroupedVitalsRequest,
+	request *junctiongo.WorkoutDistanceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedWorkoutDistanceResponse], error) {
+) (*core.Response[*junctiongo.GroupedWorkoutDistanceResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -110,7 +110,7 @@ func (r *RawClient) WorkoutDistanceGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedWorkoutDistanceResponse
+	var response *junctiongo.GroupedWorkoutDistanceResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -123,13 +123,13 @@ func (r *RawClient) WorkoutDistanceGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedWorkoutDistanceResponse]{
+	return &core.Response[*junctiongo.GroupedWorkoutDistanceResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -138,9 +138,9 @@ func (r *RawClient) WorkoutDistanceGrouped(
 
 func (r *RawClient) HeartRateRecoveryOneMinuteGrouped(
 	ctx context.Context,
-	request *v3.HeartRateRecoveryOneMinuteGroupedVitalsRequest,
+	request *junctiongo.HeartRateRecoveryOneMinuteGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedHeartRateRecoveryOneMinuteResponse], error) {
+) (*core.Response[*junctiongo.GroupedHeartRateRecoveryOneMinuteResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -162,7 +162,7 @@ func (r *RawClient) HeartRateRecoveryOneMinuteGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedHeartRateRecoveryOneMinuteResponse
+	var response *junctiongo.GroupedHeartRateRecoveryOneMinuteResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -175,13 +175,13 @@ func (r *RawClient) HeartRateRecoveryOneMinuteGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedHeartRateRecoveryOneMinuteResponse]{
+	return &core.Response[*junctiongo.GroupedHeartRateRecoveryOneMinuteResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -190,9 +190,9 @@ func (r *RawClient) HeartRateRecoveryOneMinuteGrouped(
 
 func (r *RawClient) WaistCircumferenceGrouped(
 	ctx context.Context,
-	request *v3.WaistCircumferenceGroupedVitalsRequest,
+	request *junctiongo.WaistCircumferenceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedWaistCircumferenceResponse], error) {
+) (*core.Response[*junctiongo.GroupedWaistCircumferenceResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -214,7 +214,7 @@ func (r *RawClient) WaistCircumferenceGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedWaistCircumferenceResponse
+	var response *junctiongo.GroupedWaistCircumferenceResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -227,13 +227,13 @@ func (r *RawClient) WaistCircumferenceGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedWaistCircumferenceResponse]{
+	return &core.Response[*junctiongo.GroupedWaistCircumferenceResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -242,9 +242,9 @@ func (r *RawClient) WaistCircumferenceGrouped(
 
 func (r *RawClient) LeanBodyMassGrouped(
 	ctx context.Context,
-	request *v3.LeanBodyMassGroupedVitalsRequest,
+	request *junctiongo.LeanBodyMassGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedLeanBodyMassResponse], error) {
+) (*core.Response[*junctiongo.GroupedLeanBodyMassResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -266,7 +266,7 @@ func (r *RawClient) LeanBodyMassGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedLeanBodyMassResponse
+	var response *junctiongo.GroupedLeanBodyMassResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -279,13 +279,13 @@ func (r *RawClient) LeanBodyMassGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedLeanBodyMassResponse]{
+	return &core.Response[*junctiongo.GroupedLeanBodyMassResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -294,9 +294,9 @@ func (r *RawClient) LeanBodyMassGrouped(
 
 func (r *RawClient) BodyMassIndexGrouped(
 	ctx context.Context,
-	request *v3.BodyMassIndexGroupedVitalsRequest,
+	request *junctiongo.BodyMassIndexGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBodyMassIndexResponse], error) {
+) (*core.Response[*junctiongo.GroupedBodyMassIndexResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -318,7 +318,7 @@ func (r *RawClient) BodyMassIndexGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBodyMassIndexResponse
+	var response *junctiongo.GroupedBodyMassIndexResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -331,13 +331,13 @@ func (r *RawClient) BodyMassIndexGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBodyMassIndexResponse]{
+	return &core.Response[*junctiongo.GroupedBodyMassIndexResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -346,9 +346,9 @@ func (r *RawClient) BodyMassIndexGrouped(
 
 func (r *RawClient) BasalBodyTemperatureGrouped(
 	ctx context.Context,
-	request *v3.BasalBodyTemperatureGroupedVitalsRequest,
+	request *junctiongo.BasalBodyTemperatureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBasalBodyTemperatureResponse], error) {
+) (*core.Response[*junctiongo.GroupedBasalBodyTemperatureResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -370,7 +370,7 @@ func (r *RawClient) BasalBodyTemperatureGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBasalBodyTemperatureResponse
+	var response *junctiongo.GroupedBasalBodyTemperatureResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -383,13 +383,13 @@ func (r *RawClient) BasalBodyTemperatureGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBasalBodyTemperatureResponse]{
+	return &core.Response[*junctiongo.GroupedBasalBodyTemperatureResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -398,9 +398,9 @@ func (r *RawClient) BasalBodyTemperatureGrouped(
 
 func (r *RawClient) HandwashingGrouped(
 	ctx context.Context,
-	request *v3.HandwashingGroupedVitalsRequest,
+	request *junctiongo.HandwashingGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedHandwashingResponse], error) {
+) (*core.Response[*junctiongo.GroupedHandwashingResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -422,7 +422,7 @@ func (r *RawClient) HandwashingGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedHandwashingResponse
+	var response *junctiongo.GroupedHandwashingResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -435,13 +435,13 @@ func (r *RawClient) HandwashingGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedHandwashingResponse]{
+	return &core.Response[*junctiongo.GroupedHandwashingResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -450,9 +450,9 @@ func (r *RawClient) HandwashingGrouped(
 
 func (r *RawClient) DaylightExposureGrouped(
 	ctx context.Context,
-	request *v3.DaylightExposureGroupedVitalsRequest,
+	request *junctiongo.DaylightExposureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedDaylightExposureResponse], error) {
+) (*core.Response[*junctiongo.GroupedDaylightExposureResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -474,7 +474,7 @@ func (r *RawClient) DaylightExposureGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedDaylightExposureResponse
+	var response *junctiongo.GroupedDaylightExposureResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -487,13 +487,13 @@ func (r *RawClient) DaylightExposureGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedDaylightExposureResponse]{
+	return &core.Response[*junctiongo.GroupedDaylightExposureResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -502,9 +502,9 @@ func (r *RawClient) DaylightExposureGrouped(
 
 func (r *RawClient) UvExposureGrouped(
 	ctx context.Context,
-	request *v3.UvExposureGroupedVitalsRequest,
+	request *junctiongo.UvExposureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedUvExposureResponse], error) {
+) (*core.Response[*junctiongo.GroupedUvExposureResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -526,7 +526,7 @@ func (r *RawClient) UvExposureGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedUvExposureResponse
+	var response *junctiongo.GroupedUvExposureResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -539,13 +539,13 @@ func (r *RawClient) UvExposureGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedUvExposureResponse]{
+	return &core.Response[*junctiongo.GroupedUvExposureResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -554,9 +554,9 @@ func (r *RawClient) UvExposureGrouped(
 
 func (r *RawClient) FallGrouped(
 	ctx context.Context,
-	request *v3.FallGroupedVitalsRequest,
+	request *junctiongo.FallGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedFallResponse], error) {
+) (*core.Response[*junctiongo.GroupedFallResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -578,7 +578,7 @@ func (r *RawClient) FallGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedFallResponse
+	var response *junctiongo.GroupedFallResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -591,13 +591,13 @@ func (r *RawClient) FallGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedFallResponse]{
+	return &core.Response[*junctiongo.GroupedFallResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -606,9 +606,9 @@ func (r *RawClient) FallGrouped(
 
 func (r *RawClient) InhalerUsageGrouped(
 	ctx context.Context,
-	request *v3.InhalerUsageGroupedVitalsRequest,
+	request *junctiongo.InhalerUsageGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedInhalerUsageResponse], error) {
+) (*core.Response[*junctiongo.GroupedInhalerUsageResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -630,7 +630,7 @@ func (r *RawClient) InhalerUsageGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedInhalerUsageResponse
+	var response *junctiongo.GroupedInhalerUsageResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -643,13 +643,13 @@ func (r *RawClient) InhalerUsageGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedInhalerUsageResponse]{
+	return &core.Response[*junctiongo.GroupedInhalerUsageResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -658,9 +658,9 @@ func (r *RawClient) InhalerUsageGrouped(
 
 func (r *RawClient) PeakExpiratoryFlowRateGrouped(
 	ctx context.Context,
-	request *v3.PeakExpiratoryFlowRateGroupedVitalsRequest,
+	request *junctiongo.PeakExpiratoryFlowRateGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedPeakExpiratoryFlowRateResponse], error) {
+) (*core.Response[*junctiongo.GroupedPeakExpiratoryFlowRateResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -682,7 +682,7 @@ func (r *RawClient) PeakExpiratoryFlowRateGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedPeakExpiratoryFlowRateResponse
+	var response *junctiongo.GroupedPeakExpiratoryFlowRateResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -695,13 +695,13 @@ func (r *RawClient) PeakExpiratoryFlowRateGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedPeakExpiratoryFlowRateResponse]{
+	return &core.Response[*junctiongo.GroupedPeakExpiratoryFlowRateResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -710,9 +710,9 @@ func (r *RawClient) PeakExpiratoryFlowRateGrouped(
 
 func (r *RawClient) ForcedVitalCapacityGrouped(
 	ctx context.Context,
-	request *v3.ForcedVitalCapacityGroupedVitalsRequest,
+	request *junctiongo.ForcedVitalCapacityGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedForcedVitalCapacityResponse], error) {
+) (*core.Response[*junctiongo.GroupedForcedVitalCapacityResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -734,7 +734,7 @@ func (r *RawClient) ForcedVitalCapacityGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedForcedVitalCapacityResponse
+	var response *junctiongo.GroupedForcedVitalCapacityResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -747,13 +747,13 @@ func (r *RawClient) ForcedVitalCapacityGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedForcedVitalCapacityResponse]{
+	return &core.Response[*junctiongo.GroupedForcedVitalCapacityResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -762,9 +762,9 @@ func (r *RawClient) ForcedVitalCapacityGrouped(
 
 func (r *RawClient) ForcedExpiratoryVolume1Grouped(
 	ctx context.Context,
-	request *v3.ForcedExpiratoryVolume1GroupedVitalsRequest,
+	request *junctiongo.ForcedExpiratoryVolume1GroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedForcedExpiratoryVolume1Response], error) {
+) (*core.Response[*junctiongo.GroupedForcedExpiratoryVolume1Response], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -786,7 +786,7 @@ func (r *RawClient) ForcedExpiratoryVolume1Grouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedForcedExpiratoryVolume1Response
+	var response *junctiongo.GroupedForcedExpiratoryVolume1Response
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -799,13 +799,13 @@ func (r *RawClient) ForcedExpiratoryVolume1Grouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedForcedExpiratoryVolume1Response]{
+	return &core.Response[*junctiongo.GroupedForcedExpiratoryVolume1Response]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -814,9 +814,9 @@ func (r *RawClient) ForcedExpiratoryVolume1Grouped(
 
 func (r *RawClient) WheelchairPushGrouped(
 	ctx context.Context,
-	request *v3.WheelchairPushGroupedVitalsRequest,
+	request *junctiongo.WheelchairPushGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedWheelchairPushResponse], error) {
+) (*core.Response[*junctiongo.GroupedWheelchairPushResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -838,7 +838,7 @@ func (r *RawClient) WheelchairPushGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedWheelchairPushResponse
+	var response *junctiongo.GroupedWheelchairPushResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -851,13 +851,13 @@ func (r *RawClient) WheelchairPushGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedWheelchairPushResponse]{
+	return &core.Response[*junctiongo.GroupedWheelchairPushResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -866,9 +866,9 @@ func (r *RawClient) WheelchairPushGrouped(
 
 func (r *RawClient) SleepBreathingDisturbanceGrouped(
 	ctx context.Context,
-	request *v3.SleepBreathingDisturbanceGroupedVitalsRequest,
+	request *junctiongo.SleepBreathingDisturbanceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedSleepBreathingDisturbanceResponse], error) {
+) (*core.Response[*junctiongo.GroupedSleepBreathingDisturbanceResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -890,7 +890,7 @@ func (r *RawClient) SleepBreathingDisturbanceGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedSleepBreathingDisturbanceResponse
+	var response *junctiongo.GroupedSleepBreathingDisturbanceResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -903,13 +903,13 @@ func (r *RawClient) SleepBreathingDisturbanceGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedSleepBreathingDisturbanceResponse]{
+	return &core.Response[*junctiongo.GroupedSleepBreathingDisturbanceResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -918,9 +918,9 @@ func (r *RawClient) SleepBreathingDisturbanceGrouped(
 
 func (r *RawClient) SleepApneaAlertGrouped(
 	ctx context.Context,
-	request *v3.SleepApneaAlertGroupedVitalsRequest,
+	request *junctiongo.SleepApneaAlertGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedSleepApneaAlertResponse], error) {
+) (*core.Response[*junctiongo.GroupedSleepApneaAlertResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -942,7 +942,7 @@ func (r *RawClient) SleepApneaAlertGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedSleepApneaAlertResponse
+	var response *junctiongo.GroupedSleepApneaAlertResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -955,13 +955,13 @@ func (r *RawClient) SleepApneaAlertGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedSleepApneaAlertResponse]{
+	return &core.Response[*junctiongo.GroupedSleepApneaAlertResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -970,9 +970,9 @@ func (r *RawClient) SleepApneaAlertGrouped(
 
 func (r *RawClient) StandDurationGrouped(
 	ctx context.Context,
-	request *v3.StandDurationGroupedVitalsRequest,
+	request *junctiongo.StandDurationGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedStandDurationResponse], error) {
+) (*core.Response[*junctiongo.GroupedStandDurationResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -994,7 +994,7 @@ func (r *RawClient) StandDurationGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedStandDurationResponse
+	var response *junctiongo.GroupedStandDurationResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1007,13 +1007,13 @@ func (r *RawClient) StandDurationGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedStandDurationResponse]{
+	return &core.Response[*junctiongo.GroupedStandDurationResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1022,9 +1022,9 @@ func (r *RawClient) StandDurationGrouped(
 
 func (r *RawClient) StandHourGrouped(
 	ctx context.Context,
-	request *v3.StandHourGroupedVitalsRequest,
+	request *junctiongo.StandHourGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedStandHourResponse], error) {
+) (*core.Response[*junctiongo.GroupedStandHourResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1046,7 +1046,7 @@ func (r *RawClient) StandHourGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedStandHourResponse
+	var response *junctiongo.GroupedStandHourResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1059,13 +1059,13 @@ func (r *RawClient) StandHourGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedStandHourResponse]{
+	return &core.Response[*junctiongo.GroupedStandHourResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1074,9 +1074,9 @@ func (r *RawClient) StandHourGrouped(
 
 func (r *RawClient) HeartRateAlertGrouped(
 	ctx context.Context,
-	request *v3.HeartRateAlertGroupedVitalsRequest,
+	request *junctiongo.HeartRateAlertGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedHeartRateAlertResponse], error) {
+) (*core.Response[*junctiongo.GroupedHeartRateAlertResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1098,7 +1098,7 @@ func (r *RawClient) HeartRateAlertGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedHeartRateAlertResponse
+	var response *junctiongo.GroupedHeartRateAlertResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1111,13 +1111,13 @@ func (r *RawClient) HeartRateAlertGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedHeartRateAlertResponse]{
+	return &core.Response[*junctiongo.GroupedHeartRateAlertResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1126,9 +1126,9 @@ func (r *RawClient) HeartRateAlertGrouped(
 
 func (r *RawClient) AfibBurdenGrouped(
 	ctx context.Context,
-	request *v3.AfibBurdenGroupedVitalsRequest,
+	request *junctiongo.AfibBurdenGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedAFibBurdenResponse], error) {
+) (*core.Response[*junctiongo.GroupedAFibBurdenResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1150,7 +1150,7 @@ func (r *RawClient) AfibBurdenGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedAFibBurdenResponse
+	var response *junctiongo.GroupedAFibBurdenResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1163,13 +1163,13 @@ func (r *RawClient) AfibBurdenGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedAFibBurdenResponse]{
+	return &core.Response[*junctiongo.GroupedAFibBurdenResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1178,9 +1178,9 @@ func (r *RawClient) AfibBurdenGrouped(
 
 func (r *RawClient) WorkoutDurationGrouped(
 	ctx context.Context,
-	request *v3.WorkoutDurationGroupedVitalsRequest,
+	request *junctiongo.WorkoutDurationGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedWorkoutDurationResponse], error) {
+) (*core.Response[*junctiongo.GroupedWorkoutDurationResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1202,7 +1202,7 @@ func (r *RawClient) WorkoutDurationGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedWorkoutDurationResponse
+	var response *junctiongo.GroupedWorkoutDurationResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1215,13 +1215,13 @@ func (r *RawClient) WorkoutDurationGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedWorkoutDurationResponse]{
+	return &core.Response[*junctiongo.GroupedWorkoutDurationResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1230,9 +1230,9 @@ func (r *RawClient) WorkoutDurationGrouped(
 
 func (r *RawClient) Vo2MaxGrouped(
 	ctx context.Context,
-	request *v3.Vo2MaxGroupedVitalsRequest,
+	request *junctiongo.Vo2MaxGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedVo2MaxResponse], error) {
+) (*core.Response[*junctiongo.GroupedVo2MaxResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1254,7 +1254,7 @@ func (r *RawClient) Vo2MaxGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedVo2MaxResponse
+	var response *junctiongo.GroupedVo2MaxResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1267,13 +1267,13 @@ func (r *RawClient) Vo2MaxGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedVo2MaxResponse]{
+	return &core.Response[*junctiongo.GroupedVo2MaxResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1282,9 +1282,9 @@ func (r *RawClient) Vo2MaxGrouped(
 
 func (r *RawClient) StressLevelGrouped(
 	ctx context.Context,
-	request *v3.StressLevelGroupedVitalsRequest,
+	request *junctiongo.StressLevelGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedStressLevelResponse], error) {
+) (*core.Response[*junctiongo.GroupedStressLevelResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1306,7 +1306,7 @@ func (r *RawClient) StressLevelGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedStressLevelResponse
+	var response *junctiongo.GroupedStressLevelResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1319,13 +1319,13 @@ func (r *RawClient) StressLevelGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedStressLevelResponse]{
+	return &core.Response[*junctiongo.GroupedStressLevelResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1334,9 +1334,9 @@ func (r *RawClient) StressLevelGrouped(
 
 func (r *RawClient) MindfulnessMinutesGrouped(
 	ctx context.Context,
-	request *v3.MindfulnessMinutesGroupedVitalsRequest,
+	request *junctiongo.MindfulnessMinutesGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedMindfulnessMinutesResponse], error) {
+) (*core.Response[*junctiongo.GroupedMindfulnessMinutesResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1358,7 +1358,7 @@ func (r *RawClient) MindfulnessMinutesGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedMindfulnessMinutesResponse
+	var response *junctiongo.GroupedMindfulnessMinutesResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1371,13 +1371,13 @@ func (r *RawClient) MindfulnessMinutesGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedMindfulnessMinutesResponse]{
+	return &core.Response[*junctiongo.GroupedMindfulnessMinutesResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1386,9 +1386,9 @@ func (r *RawClient) MindfulnessMinutesGrouped(
 
 func (r *RawClient) CaffeineGrouped(
 	ctx context.Context,
-	request *v3.CaffeineGroupedVitalsRequest,
+	request *junctiongo.CaffeineGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedCaffeineResponse], error) {
+) (*core.Response[*junctiongo.GroupedCaffeineResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1410,7 +1410,7 @@ func (r *RawClient) CaffeineGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedCaffeineResponse
+	var response *junctiongo.GroupedCaffeineResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1423,13 +1423,13 @@ func (r *RawClient) CaffeineGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedCaffeineResponse]{
+	return &core.Response[*junctiongo.GroupedCaffeineResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1438,9 +1438,9 @@ func (r *RawClient) CaffeineGrouped(
 
 func (r *RawClient) WaterGrouped(
 	ctx context.Context,
-	request *v3.WaterGroupedVitalsRequest,
+	request *junctiongo.WaterGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedWaterResponse], error) {
+) (*core.Response[*junctiongo.GroupedWaterResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1462,7 +1462,7 @@ func (r *RawClient) WaterGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedWaterResponse
+	var response *junctiongo.GroupedWaterResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1475,13 +1475,13 @@ func (r *RawClient) WaterGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedWaterResponse]{
+	return &core.Response[*junctiongo.GroupedWaterResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1490,9 +1490,9 @@ func (r *RawClient) WaterGrouped(
 
 func (r *RawClient) StepsGrouped(
 	ctx context.Context,
-	request *v3.StepsGroupedVitalsRequest,
+	request *junctiongo.StepsGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedStepsResponse], error) {
+) (*core.Response[*junctiongo.GroupedStepsResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1514,7 +1514,7 @@ func (r *RawClient) StepsGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedStepsResponse
+	var response *junctiongo.GroupedStepsResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1527,13 +1527,13 @@ func (r *RawClient) StepsGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedStepsResponse]{
+	return &core.Response[*junctiongo.GroupedStepsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1542,9 +1542,9 @@ func (r *RawClient) StepsGrouped(
 
 func (r *RawClient) FloorsClimbedGrouped(
 	ctx context.Context,
-	request *v3.FloorsClimbedGroupedVitalsRequest,
+	request *junctiongo.FloorsClimbedGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedFloorsClimbedResponse], error) {
+) (*core.Response[*junctiongo.GroupedFloorsClimbedResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1566,7 +1566,7 @@ func (r *RawClient) FloorsClimbedGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedFloorsClimbedResponse
+	var response *junctiongo.GroupedFloorsClimbedResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1579,13 +1579,13 @@ func (r *RawClient) FloorsClimbedGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedFloorsClimbedResponse]{
+	return &core.Response[*junctiongo.GroupedFloorsClimbedResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1594,9 +1594,9 @@ func (r *RawClient) FloorsClimbedGrouped(
 
 func (r *RawClient) DistanceGrouped(
 	ctx context.Context,
-	request *v3.DistanceGroupedVitalsRequest,
+	request *junctiongo.DistanceGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedDistanceResponse], error) {
+) (*core.Response[*junctiongo.GroupedDistanceResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1618,7 +1618,7 @@ func (r *RawClient) DistanceGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedDistanceResponse
+	var response *junctiongo.GroupedDistanceResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1631,13 +1631,13 @@ func (r *RawClient) DistanceGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedDistanceResponse]{
+	return &core.Response[*junctiongo.GroupedDistanceResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1646,9 +1646,9 @@ func (r *RawClient) DistanceGrouped(
 
 func (r *RawClient) CaloriesBasalGrouped(
 	ctx context.Context,
-	request *v3.CaloriesBasalGroupedVitalsRequest,
+	request *junctiongo.CaloriesBasalGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedCaloriesBasalResponse], error) {
+) (*core.Response[*junctiongo.GroupedCaloriesBasalResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1670,7 +1670,7 @@ func (r *RawClient) CaloriesBasalGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedCaloriesBasalResponse
+	var response *junctiongo.GroupedCaloriesBasalResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1683,13 +1683,13 @@ func (r *RawClient) CaloriesBasalGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedCaloriesBasalResponse]{
+	return &core.Response[*junctiongo.GroupedCaloriesBasalResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1698,9 +1698,9 @@ func (r *RawClient) CaloriesBasalGrouped(
 
 func (r *RawClient) CaloriesActiveGrouped(
 	ctx context.Context,
-	request *v3.CaloriesActiveGroupedVitalsRequest,
+	request *junctiongo.CaloriesActiveGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedCaloriesActiveResponse], error) {
+) (*core.Response[*junctiongo.GroupedCaloriesActiveResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1722,7 +1722,7 @@ func (r *RawClient) CaloriesActiveGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedCaloriesActiveResponse
+	var response *junctiongo.GroupedCaloriesActiveResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1735,13 +1735,13 @@ func (r *RawClient) CaloriesActiveGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedCaloriesActiveResponse]{
+	return &core.Response[*junctiongo.GroupedCaloriesActiveResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1750,9 +1750,9 @@ func (r *RawClient) CaloriesActiveGrouped(
 
 func (r *RawClient) RespiratoryRateGrouped(
 	ctx context.Context,
-	request *v3.RespiratoryRateGroupedVitalsRequest,
+	request *junctiongo.RespiratoryRateGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedRespiratoryRateResponse], error) {
+) (*core.Response[*junctiongo.GroupedRespiratoryRateResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1774,7 +1774,7 @@ func (r *RawClient) RespiratoryRateGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedRespiratoryRateResponse
+	var response *junctiongo.GroupedRespiratoryRateResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1787,13 +1787,13 @@ func (r *RawClient) RespiratoryRateGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedRespiratoryRateResponse]{
+	return &core.Response[*junctiongo.GroupedRespiratoryRateResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1802,9 +1802,9 @@ func (r *RawClient) RespiratoryRateGrouped(
 
 func (r *RawClient) NoteGrouped(
 	ctx context.Context,
-	request *v3.NoteGroupedVitalsRequest,
+	request *junctiongo.NoteGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedNoteResponse], error) {
+) (*core.Response[*junctiongo.GroupedNoteResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1826,7 +1826,7 @@ func (r *RawClient) NoteGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedNoteResponse
+	var response *junctiongo.GroupedNoteResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1839,13 +1839,13 @@ func (r *RawClient) NoteGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedNoteResponse]{
+	return &core.Response[*junctiongo.GroupedNoteResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1854,9 +1854,9 @@ func (r *RawClient) NoteGrouped(
 
 func (r *RawClient) InsulinInjectionGrouped(
 	ctx context.Context,
-	request *v3.InsulinInjectionGroupedVitalsRequest,
+	request *junctiongo.InsulinInjectionGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedInsulinInjectionResponse], error) {
+) (*core.Response[*junctiongo.GroupedInsulinInjectionResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1878,7 +1878,7 @@ func (r *RawClient) InsulinInjectionGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedInsulinInjectionResponse
+	var response *junctiongo.GroupedInsulinInjectionResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1891,13 +1891,13 @@ func (r *RawClient) InsulinInjectionGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedInsulinInjectionResponse]{
+	return &core.Response[*junctiongo.GroupedInsulinInjectionResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1906,9 +1906,9 @@ func (r *RawClient) InsulinInjectionGrouped(
 
 func (r *RawClient) IgeGrouped(
 	ctx context.Context,
-	request *v3.IgeGroupedVitalsRequest,
+	request *junctiongo.IgeGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedIgeResponse], error) {
+) (*core.Response[*junctiongo.GroupedIgeResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1930,7 +1930,7 @@ func (r *RawClient) IgeGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedIgeResponse
+	var response *junctiongo.GroupedIgeResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1943,13 +1943,13 @@ func (r *RawClient) IgeGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedIgeResponse]{
+	return &core.Response[*junctiongo.GroupedIgeResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -1958,9 +1958,9 @@ func (r *RawClient) IgeGrouped(
 
 func (r *RawClient) IggGrouped(
 	ctx context.Context,
-	request *v3.IggGroupedVitalsRequest,
+	request *junctiongo.IggGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedIggResponse], error) {
+) (*core.Response[*junctiongo.GroupedIggResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -1982,7 +1982,7 @@ func (r *RawClient) IggGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedIggResponse
+	var response *junctiongo.GroupedIggResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -1995,13 +1995,13 @@ func (r *RawClient) IggGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedIggResponse]{
+	return &core.Response[*junctiongo.GroupedIggResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2010,9 +2010,9 @@ func (r *RawClient) IggGrouped(
 
 func (r *RawClient) HrvGrouped(
 	ctx context.Context,
-	request *v3.HrvGroupedVitalsRequest,
+	request *junctiongo.HrvGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedHrvResponse], error) {
+) (*core.Response[*junctiongo.GroupedHrvResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2034,7 +2034,7 @@ func (r *RawClient) HrvGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedHrvResponse
+	var response *junctiongo.GroupedHrvResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2047,13 +2047,13 @@ func (r *RawClient) HrvGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedHrvResponse]{
+	return &core.Response[*junctiongo.GroupedHrvResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2062,9 +2062,9 @@ func (r *RawClient) HrvGrouped(
 
 func (r *RawClient) HeartrateGrouped(
 	ctx context.Context,
-	request *v3.HeartrateGroupedVitalsRequest,
+	request *junctiongo.HeartrateGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedHeartRateResponse], error) {
+) (*core.Response[*junctiongo.GroupedHeartRateResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2086,7 +2086,7 @@ func (r *RawClient) HeartrateGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedHeartRateResponse
+	var response *junctiongo.GroupedHeartRateResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2099,13 +2099,13 @@ func (r *RawClient) HeartrateGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedHeartRateResponse]{
+	return &core.Response[*junctiongo.GroupedHeartRateResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2114,9 +2114,9 @@ func (r *RawClient) HeartrateGrouped(
 
 func (r *RawClient) GlucoseGrouped(
 	ctx context.Context,
-	request *v3.GlucoseGroupedVitalsRequest,
+	request *junctiongo.GlucoseGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedGlucoseResponse], error) {
+) (*core.Response[*junctiongo.GroupedGlucoseResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2138,7 +2138,7 @@ func (r *RawClient) GlucoseGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedGlucoseResponse
+	var response *junctiongo.GroupedGlucoseResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2151,13 +2151,13 @@ func (r *RawClient) GlucoseGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedGlucoseResponse]{
+	return &core.Response[*junctiongo.GroupedGlucoseResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2166,9 +2166,9 @@ func (r *RawClient) GlucoseGrouped(
 
 func (r *RawClient) CholesterolGrouped(
 	ctx context.Context,
-	request *v3.CholesterolGroupedVitalsRequest,
+	request *junctiongo.CholesterolGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedCholesterolResponse], error) {
+) (*core.Response[*junctiongo.GroupedCholesterolResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2190,7 +2190,7 @@ func (r *RawClient) CholesterolGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedCholesterolResponse
+	var response *junctiongo.GroupedCholesterolResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2203,13 +2203,13 @@ func (r *RawClient) CholesterolGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedCholesterolResponse]{
+	return &core.Response[*junctiongo.GroupedCholesterolResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2218,9 +2218,9 @@ func (r *RawClient) CholesterolGrouped(
 
 func (r *RawClient) CarbohydratesGrouped(
 	ctx context.Context,
-	request *v3.CarbohydratesGroupedVitalsRequest,
+	request *junctiongo.CarbohydratesGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedCarbohydratesResponse], error) {
+) (*core.Response[*junctiongo.GroupedCarbohydratesResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2242,7 +2242,7 @@ func (r *RawClient) CarbohydratesGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedCarbohydratesResponse
+	var response *junctiongo.GroupedCarbohydratesResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2255,13 +2255,13 @@ func (r *RawClient) CarbohydratesGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedCarbohydratesResponse]{
+	return &core.Response[*junctiongo.GroupedCarbohydratesResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2270,9 +2270,9 @@ func (r *RawClient) CarbohydratesGrouped(
 
 func (r *RawClient) BodyTemperatureDeltaGrouped(
 	ctx context.Context,
-	request *v3.BodyTemperatureDeltaGroupedVitalsRequest,
+	request *junctiongo.BodyTemperatureDeltaGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBodyTemperatureDeltaResponse], error) {
+) (*core.Response[*junctiongo.GroupedBodyTemperatureDeltaResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2294,7 +2294,7 @@ func (r *RawClient) BodyTemperatureDeltaGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBodyTemperatureDeltaResponse
+	var response *junctiongo.GroupedBodyTemperatureDeltaResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2307,13 +2307,13 @@ func (r *RawClient) BodyTemperatureDeltaGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBodyTemperatureDeltaResponse]{
+	return &core.Response[*junctiongo.GroupedBodyTemperatureDeltaResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2322,9 +2322,9 @@ func (r *RawClient) BodyTemperatureDeltaGrouped(
 
 func (r *RawClient) BodyTemperatureGrouped(
 	ctx context.Context,
-	request *v3.BodyTemperatureGroupedVitalsRequest,
+	request *junctiongo.BodyTemperatureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBodyTemperatureResponse], error) {
+) (*core.Response[*junctiongo.GroupedBodyTemperatureResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2346,7 +2346,7 @@ func (r *RawClient) BodyTemperatureGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBodyTemperatureResponse
+	var response *junctiongo.GroupedBodyTemperatureResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2359,13 +2359,13 @@ func (r *RawClient) BodyTemperatureGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBodyTemperatureResponse]{
+	return &core.Response[*junctiongo.GroupedBodyTemperatureResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2374,9 +2374,9 @@ func (r *RawClient) BodyTemperatureGrouped(
 
 func (r *RawClient) BodyWeightGrouped(
 	ctx context.Context,
-	request *v3.BodyWeightGroupedVitalsRequest,
+	request *junctiongo.BodyWeightGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBodyWeightResponse], error) {
+) (*core.Response[*junctiongo.GroupedBodyWeightResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2398,7 +2398,7 @@ func (r *RawClient) BodyWeightGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBodyWeightResponse
+	var response *junctiongo.GroupedBodyWeightResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2411,13 +2411,13 @@ func (r *RawClient) BodyWeightGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBodyWeightResponse]{
+	return &core.Response[*junctiongo.GroupedBodyWeightResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2426,9 +2426,9 @@ func (r *RawClient) BodyWeightGrouped(
 
 func (r *RawClient) BodyFatGrouped(
 	ctx context.Context,
-	request *v3.BodyFatGroupedVitalsRequest,
+	request *junctiongo.BodyFatGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBodyFatResponse], error) {
+) (*core.Response[*junctiongo.GroupedBodyFatResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2450,7 +2450,7 @@ func (r *RawClient) BodyFatGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBodyFatResponse
+	var response *junctiongo.GroupedBodyFatResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2463,13 +2463,13 @@ func (r *RawClient) BodyFatGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBodyFatResponse]{
+	return &core.Response[*junctiongo.GroupedBodyFatResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2478,9 +2478,9 @@ func (r *RawClient) BodyFatGrouped(
 
 func (r *RawClient) BloodOxygenGrouped(
 	ctx context.Context,
-	request *v3.BloodOxygenGroupedVitalsRequest,
+	request *junctiongo.BloodOxygenGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBloodOxygenResponse], error) {
+) (*core.Response[*junctiongo.GroupedBloodOxygenResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2502,7 +2502,7 @@ func (r *RawClient) BloodOxygenGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBloodOxygenResponse
+	var response *junctiongo.GroupedBloodOxygenResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2515,13 +2515,13 @@ func (r *RawClient) BloodOxygenGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBloodOxygenResponse]{
+	return &core.Response[*junctiongo.GroupedBloodOxygenResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2530,9 +2530,9 @@ func (r *RawClient) BloodOxygenGrouped(
 
 func (r *RawClient) ElectrocardiogramVoltageGrouped(
 	ctx context.Context,
-	request *v3.ElectrocardiogramVoltageGroupedVitalsRequest,
+	request *junctiongo.ElectrocardiogramVoltageGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedElectrocardiogramVoltageResponse], error) {
+) (*core.Response[*junctiongo.GroupedElectrocardiogramVoltageResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2554,7 +2554,7 @@ func (r *RawClient) ElectrocardiogramVoltageGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedElectrocardiogramVoltageResponse
+	var response *junctiongo.GroupedElectrocardiogramVoltageResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2567,13 +2567,13 @@ func (r *RawClient) ElectrocardiogramVoltageGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedElectrocardiogramVoltageResponse]{
+	return &core.Response[*junctiongo.GroupedElectrocardiogramVoltageResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -2582,9 +2582,9 @@ func (r *RawClient) ElectrocardiogramVoltageGrouped(
 
 func (r *RawClient) BloodPressureGrouped(
 	ctx context.Context,
-	request *v3.BloodPressureGroupedVitalsRequest,
+	request *junctiongo.BloodPressureGroupedVitalsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.GroupedBloodPressureResponse], error) {
+) (*core.Response[*junctiongo.GroupedBloodPressureResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -2606,7 +2606,7 @@ func (r *RawClient) BloodPressureGrouped(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.GroupedBloodPressureResponse
+	var response *junctiongo.GroupedBloodPressureResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -2619,13 +2619,13 @@ func (r *RawClient) BloodPressureGrouped(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.GroupedBloodPressureResponse]{
+	return &core.Response[*junctiongo.GroupedBloodPressureResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

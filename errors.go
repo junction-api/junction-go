@@ -4,7 +4,7 @@ package api
 
 import (
 	json "encoding/json"
-	core "github.com/junction-api/junction-go/v3/core"
+	core "github.com/junction-api/junction-go/v4/core"
 )
 
 // Bad Request

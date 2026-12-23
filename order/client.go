@@ -5,10 +5,10 @@ package order
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Replay a webhook for a given set of orders
 func (c *Client) ResendEvents(
 	ctx context.Context,
-	request *v3.ResendWebhookBody,
+	request *junctiongo.ResendWebhookBody,
 	opts ...option.RequestOption,
-) (*v3.ResendWebhookResponse, error) {
+) (*junctiongo.ResendWebhookResponse, error) {
 	response, err := c.WithRawResponse.ResendEvents(
 		ctx,
 		request,
