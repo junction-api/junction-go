@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) GetUserResources(
 	ctx context.Context,
-	request *v3.GetUserResourcesIntrospectRequest,
+	request *junctiongo.GetUserResourcesIntrospectRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.UserResourcesResponse], error) {
+) (*core.Response[*junctiongo.UserResourcesResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -55,7 +55,7 @@ func (r *RawClient) GetUserResources(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.UserResourcesResponse
+	var response *junctiongo.UserResourcesResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -68,13 +68,13 @@ func (r *RawClient) GetUserResources(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.UserResourcesResponse]{
+	return &core.Response[*junctiongo.UserResourcesResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -83,9 +83,9 @@ func (r *RawClient) GetUserResources(
 
 func (r *RawClient) GetUserHistoricalPulls(
 	ctx context.Context,
-	request *v3.GetUserHistoricalPullsIntrospectRequest,
+	request *junctiongo.GetUserHistoricalPullsIntrospectRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.UserHistoricalPullsResponse], error) {
+) (*core.Response[*junctiongo.UserHistoricalPullsResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -104,7 +104,7 @@ func (r *RawClient) GetUserHistoricalPulls(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.UserHistoricalPullsResponse
+	var response *junctiongo.UserHistoricalPullsResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -117,13 +117,13 @@ func (r *RawClient) GetUserHistoricalPulls(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.UserHistoricalPullsResponse]{
+	return &core.Response[*junctiongo.UserHistoricalPullsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

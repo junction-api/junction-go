@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -34,9 +34,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) Search(
 	ctx context.Context,
-	request *v3.SearchCompendiumBody,
+	request *junctiongo.SearchCompendiumBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.SearchCompendiumResponse], error) {
+) (*core.Response[*junctiongo.SearchCompendiumResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -49,7 +49,7 @@ func (r *RawClient) Search(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *v3.SearchCompendiumResponse
+	var response *junctiongo.SearchCompendiumResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -63,13 +63,13 @@ func (r *RawClient) Search(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.SearchCompendiumResponse]{
+	return &core.Response[*junctiongo.SearchCompendiumResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -78,9 +78,9 @@ func (r *RawClient) Search(
 
 func (r *RawClient) Convert(
 	ctx context.Context,
-	request *v3.ConvertCompendiumBody,
+	request *junctiongo.ConvertCompendiumBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ConvertCompendiumResponse], error) {
+) (*core.Response[*junctiongo.ConvertCompendiumResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -93,7 +93,7 @@ func (r *RawClient) Convert(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *v3.ConvertCompendiumResponse
+	var response *junctiongo.ConvertCompendiumResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -107,13 +107,13 @@ func (r *RawClient) Convert(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ConvertCompendiumResponse]{
+	return &core.Response[*junctiongo.ConvertCompendiumResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -122,9 +122,9 @@ func (r *RawClient) Convert(
 
 func (r *RawClient) SearchOrderableTests(
 	ctx context.Context,
-	request *v3.SearchOrderableTestsBody,
+	request *junctiongo.SearchOrderableTestsBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.SearchOrderableTestsResponse], error) {
+) (*core.Response[*junctiongo.SearchOrderableTestsResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -137,7 +137,7 @@ func (r *RawClient) SearchOrderableTests(
 		options.ToHeader(),
 	)
 	headers.Add("Content-Type", "application/json")
-	var response *v3.SearchOrderableTestsResponse
+	var response *junctiongo.SearchOrderableTestsResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -151,13 +151,13 @@ func (r *RawClient) SearchOrderableTests(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.SearchOrderableTestsResponse]{
+	return &core.Response[*junctiongo.SearchOrderableTestsResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

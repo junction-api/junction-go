@@ -6,10 +6,10 @@ import (
 	context "context"
 	io "io"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -38,9 +38,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // GET all the lab tests the team has access to.
 func (c *Client) Get(
 	ctx context.Context,
-	request *v3.GetLabTestsRequest,
+	request *junctiongo.GetLabTestsRequest,
 	opts ...option.RequestOption,
-) ([]*v3.ClientFacingLabTest, error) {
+) ([]*junctiongo.ClientFacingLabTest, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) Get(
 
 func (c *Client) Create(
 	ctx context.Context,
-	request *v3.CreateLabTestRequest,
+	request *junctiongo.CreateLabTestRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingLabTest, error) {
+) (*junctiongo.ClientFacingLabTest, error) {
 	response, err := c.WithRawResponse.Create(
 		ctx,
 		request,
@@ -71,9 +71,9 @@ func (c *Client) Create(
 // GET all the lab tests the team has access to.
 func (c *Client) GetById(
 	ctx context.Context,
-	request *v3.GetByIdLabTestsRequest,
+	request *junctiongo.GetByIdLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingLabTest, error) {
+) (*junctiongo.ClientFacingLabTest, error) {
 	response, err := c.WithRawResponse.GetById(
 		ctx,
 		request,
@@ -87,9 +87,9 @@ func (c *Client) GetById(
 
 func (c *Client) UpdateLabTest(
 	ctx context.Context,
-	request *v3.UpdateLabTestRequest,
+	request *junctiongo.UpdateLabTestRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingLabTest, error) {
+) (*junctiongo.ClientFacingLabTest, error) {
 	response, err := c.WithRawResponse.UpdateLabTest(
 		ctx,
 		request,
@@ -104,9 +104,9 @@ func (c *Client) UpdateLabTest(
 // List active and orderable markers for a given Lab. Note that reflex markers are not included.
 func (c *Client) GetMarkers(
 	ctx context.Context,
-	request *v3.GetMarkersLabTestsRequest,
+	request *junctiongo.GetMarkersLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetMarkersResponse, error) {
+) (*junctiongo.GetMarkersResponse, error) {
 	response, err := c.WithRawResponse.GetMarkers(
 		ctx,
 		request,
@@ -120,9 +120,9 @@ func (c *Client) GetMarkers(
 
 func (c *Client) GetMarkersForOrderSet(
 	ctx context.Context,
-	request *v3.GetMarkersForOrderSetLabTestsRequest,
+	request *junctiongo.GetMarkersForOrderSetLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetMarkersResponse, error) {
+) (*junctiongo.GetMarkersResponse, error) {
 	response, err := c.WithRawResponse.GetMarkersForOrderSet(
 		ctx,
 		request,
@@ -137,9 +137,9 @@ func (c *Client) GetMarkersForOrderSet(
 // List all markers for a given Lab Test, as well as any associated reflex markers.
 func (c *Client) GetMarkersForLabTest(
 	ctx context.Context,
-	request *v3.GetMarkersForLabTestLabTestsRequest,
+	request *junctiongo.GetMarkersForLabTestLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetMarkersResponse, error) {
+) (*junctiongo.GetMarkersResponse, error) {
 	response, err := c.WithRawResponse.GetMarkersForLabTest(
 		ctx,
 		request,
@@ -154,9 +154,9 @@ func (c *Client) GetMarkersForLabTest(
 // GET a specific marker for the given lab and provider_id
 func (c *Client) GetMarkersByLabAndProviderId(
 	ctx context.Context,
-	request *v3.GetMarkersByLabAndProviderIdLabTestsRequest,
+	request *junctiongo.GetMarkersByLabAndProviderIdLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingMarker, error) {
+) (*junctiongo.ClientFacingMarker, error) {
 	response, err := c.WithRawResponse.GetMarkersByLabAndProviderId(
 		ctx,
 		request,
@@ -172,7 +172,7 @@ func (c *Client) GetMarkersByLabAndProviderId(
 func (c *Client) GetLabs(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) ([]*v3.ClientFacingLab, error) {
+) ([]*junctiongo.ClientFacingLab, error) {
 	response, err := c.WithRawResponse.GetLabs(
 		ctx,
 		opts...,
@@ -186,9 +186,9 @@ func (c *Client) GetLabs(
 // List immutable marker-set versions under the established lab-tests resource.
 func (c *Client) GetVersionHistory(
 	ctx context.Context,
-	request *v3.GetVersionHistoryLabTestsRequest,
+	request *junctiongo.GetVersionHistoryLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetLabTestVersionHistoryResponse, error) {
+) (*junctiongo.GetLabTestVersionHistoryResponse, error) {
 	response, err := c.WithRawResponse.GetVersionHistory(
 		ctx,
 		request,
@@ -202,9 +202,9 @@ func (c *Client) GetVersionHistory(
 
 func (c *Client) ListPromotions(
 	ctx context.Context,
-	request *v3.ListPromotionsLabTestsRequest,
+	request *junctiongo.ListPromotionsLabTestsRequest,
 	opts ...option.RequestOption,
-) ([]*v3.LabTestPromotion, error) {
+) ([]*junctiongo.LabTestPromotion, error) {
 	response, err := c.WithRawResponse.ListPromotions(
 		ctx,
 		request,
@@ -218,9 +218,9 @@ func (c *Client) ListPromotions(
 
 func (c *Client) ResolveOrgTemplateLabTest(
 	ctx context.Context,
-	request *v3.ResolveOrgTemplateLabTestLabTestsRequest,
+	request *junctiongo.ResolveOrgTemplateLabTestLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ResolveLabTestTemplateResponse, error) {
+) (*junctiongo.ResolveLabTestTemplateResponse, error) {
 	response, err := c.WithRawResponse.ResolveOrgTemplateLabTest(
 		ctx,
 		request,
@@ -234,9 +234,9 @@ func (c *Client) ResolveOrgTemplateLabTest(
 
 func (c *Client) EstimateOrderSetPricing(
 	ctx context.Context,
-	request *v3.EstimateOrderSetPricingBody,
+	request *junctiongo.EstimateOrderSetPricingBody,
 	opts ...option.RequestOption,
-) (*v3.EstimateOrderSetPricingResponse, error) {
+) (*junctiongo.EstimateOrderSetPricingResponse, error) {
 	response, err := c.WithRawResponse.EstimateOrderSetPricing(
 		ctx,
 		request,
@@ -251,9 +251,9 @@ func (c *Client) EstimateOrderSetPricing(
 // GET lab tests the team has access to as a paginated list.
 func (c *Client) GetPaginated(
 	ctx context.Context,
-	request *v3.GetPaginatedLabTestsRequest,
+	request *junctiongo.GetPaginatedLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.LabTestResourcesResponse, error) {
+) (*junctiongo.LabTestResourcesResponse, error) {
 	response, err := c.WithRawResponse.GetPaginated(
 		ctx,
 		request,
@@ -271,9 +271,9 @@ func (c *Client) GetPaginated(
 // account. Other labs may also generate and store a collection-instructions PDF.
 func (c *Client) GetLabTestCollectionInstructions(
 	ctx context.Context,
-	request *v3.GetLabTestCollectionInstructionsLabTestsRequest,
+	request *junctiongo.GetLabTestCollectionInstructionsLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetLabTestCollectionInstructionsResponse, error) {
+) (*junctiongo.GetLabTestCollectionInstructionsResponse, error) {
 	response, err := c.WithRawResponse.GetLabTestCollectionInstructions(
 		ctx,
 		request,
@@ -288,7 +288,7 @@ func (c *Client) GetLabTestCollectionInstructions(
 // GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
 func (c *Client) GetLabTestCollectionInstructionPdf(
 	ctx context.Context,
-	request *v3.GetLabTestCollectionInstructionPdfLabTestsRequest,
+	request *junctiongo.GetLabTestCollectionInstructionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetLabTestCollectionInstructionPdf(
@@ -305,9 +305,9 @@ func (c *Client) GetLabTestCollectionInstructionPdf(
 // Create a short-lived download URL for a lab test's collection instructions PDF.
 func (c *Client) CreateLabTestCollectionInstructionUrl(
 	ctx context.Context,
-	request *v3.CreateLabTestCollectionInstructionUrlLabTestsRequest,
+	request *junctiongo.CreateLabTestCollectionInstructionUrlLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateLabTestCollectionInstructionUrl(
 		ctx,
 		request,
@@ -321,9 +321,9 @@ func (c *Client) CreateLabTestCollectionInstructionUrl(
 
 func (c *Client) GetPromotionSource(
 	ctx context.Context,
-	request *v3.GetPromotionSourceLabTestsRequest,
+	request *junctiongo.GetPromotionSourceLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.LabTestPromotionSource, error) {
+) (*junctiongo.LabTestPromotionSource, error) {
 	response, err := c.WithRawResponse.GetPromotionSource(
 		ctx,
 		request,
@@ -338,9 +338,9 @@ func (c *Client) GetPromotionSource(
 // GET many orders with filters.
 func (c *Client) GetOrders(
 	ctx context.Context,
-	request *v3.GetOrdersLabTestsRequest,
+	request *junctiongo.GetOrdersLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetOrdersResponse, error) {
+) (*junctiongo.GetOrdersResponse, error) {
 	response, err := c.WithRawResponse.GetOrders(
 		ctx,
 		request,
@@ -356,9 +356,9 @@ func (c *Client) GetOrders(
 // for the given address and order.
 func (c *Client) GetPhlebotomyAppointmentAvailability(
 	ctx context.Context,
-	request *v3.GetPhlebotomyAppointmentAvailabilityLabTestsRequest,
+	request *junctiongo.GetPhlebotomyAppointmentAvailabilityLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.AppointmentAvailabilitySlots, error) {
+) (*junctiongo.AppointmentAvailabilitySlots, error) {
 	response, err := c.WithRawResponse.GetPhlebotomyAppointmentAvailability(
 		ctx,
 		request,
@@ -373,9 +373,9 @@ func (c *Client) GetPhlebotomyAppointmentAvailability(
 // Book an at-home phlebotomy appointment.
 func (c *Client) BookPhlebotomyAppointment(
 	ctx context.Context,
-	request *v3.BookPhlebotomyAppointmentLabTestsRequest,
+	request *junctiongo.BookPhlebotomyAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.BookPhlebotomyAppointment(
 		ctx,
 		request,
@@ -390,9 +390,9 @@ func (c *Client) BookPhlebotomyAppointment(
 // Request an at-home phlebotomy appointment.
 func (c *Client) RequestPhlebotomyAppointment(
 	ctx context.Context,
-	request *v3.RequestAppointmentRequest,
+	request *junctiongo.RequestAppointmentRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.RequestPhlebotomyAppointment(
 		ctx,
 		request,
@@ -407,9 +407,9 @@ func (c *Client) RequestPhlebotomyAppointment(
 // Reschedule a previously booked at-home phlebotomy appointment.
 func (c *Client) ReschedulePhlebotomyAppointment(
 	ctx context.Context,
-	request *v3.ReschedulePhlebotomyAppointmentLabTestsRequest,
+	request *junctiongo.ReschedulePhlebotomyAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.ReschedulePhlebotomyAppointment(
 		ctx,
 		request,
@@ -424,9 +424,9 @@ func (c *Client) ReschedulePhlebotomyAppointment(
 // Cancel a previously booked at-home phlebotomy appointment.
 func (c *Client) CancelPhlebotomyAppointment(
 	ctx context.Context,
-	request *v3.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest,
+	request *junctiongo.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.CancelPhlebotomyAppointment(
 		ctx,
 		request,
@@ -444,7 +444,7 @@ func (c *Client) CancelPhlebotomyAppointment(
 func (c *Client) GetPhlebotomyAppointmentCancellationReason(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) ([]*v3.ClientFacingAppointmentCancellationReason, error) {
+) ([]*junctiongo.ClientFacingAppointmentCancellationReason, error) {
 	response, err := c.WithRawResponse.GetPhlebotomyAppointmentCancellationReason(
 		ctx,
 		opts...,
@@ -458,9 +458,9 @@ func (c *Client) GetPhlebotomyAppointmentCancellationReason(
 // Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
 func (c *Client) GetPhlebotomyCancellationReasons(
 	ctx context.Context,
-	request *v3.GetPhlebotomyCancellationReasonsLabTestsRequest,
+	request *junctiongo.GetPhlebotomyCancellationReasonsLabTestsRequest,
 	opts ...option.RequestOption,
-) (v3.GetOrderPhlebotomyAppointmentCancellationReasonsResponse, error) {
+) (junctiongo.GetOrderPhlebotomyAppointmentCancellationReasonsResponse, error) {
 	response, err := c.WithRawResponse.GetPhlebotomyCancellationReasons(
 		ctx,
 		request,
@@ -475,9 +475,9 @@ func (c *Client) GetPhlebotomyCancellationReasons(
 // Get the appointment associated with an order.
 func (c *Client) GetPhlebotomyAppointment(
 	ctx context.Context,
-	request *v3.GetPhlebotomyAppointmentLabTestsRequest,
+	request *junctiongo.GetPhlebotomyAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.GetPhlebotomyAppointment(
 		ctx,
 		request,
@@ -496,9 +496,9 @@ func (c *Client) GetPhlebotomyAppointment(
 // * List of Lab locations in the area.
 func (c *Client) GetAreaInfo(
 	ctx context.Context,
-	request *v3.GetAreaInfoLabTestsRequest,
+	request *junctiongo.GetAreaInfoLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.AreaInfo, error) {
+) (*junctiongo.AreaInfo, error) {
 	response, err := c.WithRawResponse.GetAreaInfo(
 		ctx,
 		request,
@@ -512,9 +512,9 @@ func (c *Client) GetAreaInfo(
 
 func (c *Client) GetPscInfo(
 	ctx context.Context,
-	request *v3.GetPscInfoLabTestsRequest,
+	request *junctiongo.GetPscInfoLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.PscInfo, error) {
+) (*junctiongo.PscInfo, error) {
 	response, err := c.WithRawResponse.GetPscInfo(
 		ctx,
 		request,
@@ -528,9 +528,9 @@ func (c *Client) GetPscInfo(
 
 func (c *Client) GetOrderPscInfo(
 	ctx context.Context,
-	request *v3.GetOrderPscInfoLabTestsRequest,
+	request *junctiongo.GetOrderPscInfoLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.PscInfo, error) {
+) (*junctiongo.PscInfo, error) {
 	response, err := c.WithRawResponse.GetOrderPscInfo(
 		ctx,
 		request,
@@ -545,7 +545,7 @@ func (c *Client) GetOrderPscInfo(
 // This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 func (c *Client) GetResultPdf(
 	ctx context.Context,
-	request *v3.GetResultPdfLabTestsRequest,
+	request *junctiongo.GetResultPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetResultPdf(
@@ -562,9 +562,9 @@ func (c *Client) GetResultPdf(
 // Create a short-lived download URL for the order's result PDF.
 func (c *Client) CreateResultUrl(
 	ctx context.Context,
-	request *v3.CreateResultUrlLabTestsRequest,
+	request *junctiongo.CreateResultUrlLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateResultUrl(
 		ctx,
 		request,
@@ -580,9 +580,9 @@ func (c *Client) CreateResultUrl(
 // provider and sample dates.
 func (c *Client) GetResultMetadata(
 	ctx context.Context,
-	request *v3.GetResultMetadataLabTestsRequest,
+	request *junctiongo.GetResultMetadataLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.LabResultsMetadata, error) {
+) (*junctiongo.LabResultsMetadata, error) {
 	response, err := c.WithRawResponse.GetResultMetadata(
 		ctx,
 		request,
@@ -597,9 +597,9 @@ func (c *Client) GetResultMetadata(
 // Return both metadata and raw json test data
 func (c *Client) GetResultRaw(
 	ctx context.Context,
-	request *v3.GetResultRawLabTestsRequest,
+	request *junctiongo.GetResultRawLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.LabResultsRaw, error) {
+) (*junctiongo.LabResultsRaw, error) {
 	response, err := c.WithRawResponse.GetResultRaw(
 		ctx,
 		request,
@@ -617,9 +617,9 @@ func (c *Client) GetResultRaw(
 // structure. Lab times retain their source precision and have no inferred timezone.
 func (c *Client) GetClinicalReport(
 	ctx context.Context,
-	request *v3.GetClinicalReportLabTestsRequest,
+	request *junctiongo.GetClinicalReportLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetOrderClinicalReportResponse, error) {
+) (*junctiongo.GetOrderClinicalReportResponse, error) {
 	response, err := c.WithRawResponse.GetClinicalReport(
 		ctx,
 		request,
@@ -634,7 +634,7 @@ func (c *Client) GetClinicalReport(
 // This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 func (c *Client) GetLabelsPdf(
 	ctx context.Context,
-	request *v3.GetLabelsPdfLabTestsRequest,
+	request *junctiongo.GetLabelsPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetLabelsPdf(
@@ -651,9 +651,9 @@ func (c *Client) GetLabelsPdf(
 // Create a short-lived download URL for the order's printed labels PDF.
 func (c *Client) CreateOrderLabelsUrl(
 	ctx context.Context,
-	request *v3.CreateOrderLabelsUrlLabTestsRequest,
+	request *junctiongo.CreateOrderLabelsUrlLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateOrderLabelsUrl(
 		ctx,
 		request,
@@ -667,9 +667,9 @@ func (c *Client) CreateOrderLabelsUrl(
 
 func (c *Client) GetPscAppointmentAvailability(
 	ctx context.Context,
-	request *v3.GetPscAppointmentAvailabilityLabTestsRequest,
+	request *junctiongo.GetPscAppointmentAvailabilityLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.AppointmentAvailabilitySlots, error) {
+) (*junctiongo.AppointmentAvailabilitySlots, error) {
 	response, err := c.WithRawResponse.GetPscAppointmentAvailability(
 		ctx,
 		request,
@@ -683,9 +683,9 @@ func (c *Client) GetPscAppointmentAvailability(
 
 func (c *Client) BookPscAppointment(
 	ctx context.Context,
-	request *v3.BookPscAppointmentLabTestsRequest,
+	request *junctiongo.BookPscAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.BookPscAppointment(
 		ctx,
 		request,
@@ -699,9 +699,9 @@ func (c *Client) BookPscAppointment(
 
 func (c *Client) ReschedulePscAppointment(
 	ctx context.Context,
-	request *v3.ReschedulePscAppointmentLabTestsRequest,
+	request *junctiongo.ReschedulePscAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.ReschedulePscAppointment(
 		ctx,
 		request,
@@ -715,9 +715,9 @@ func (c *Client) ReschedulePscAppointment(
 
 func (c *Client) CancelPscAppointment(
 	ctx context.Context,
-	request *v3.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest,
+	request *junctiongo.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.CancelPscAppointment(
 		ctx,
 		request,
@@ -732,7 +732,7 @@ func (c *Client) CancelPscAppointment(
 func (c *Client) GetPscAppointmentCancellationReason(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) ([]*v3.ClientFacingAppointmentCancellationReason, error) {
+) ([]*junctiongo.ClientFacingAppointmentCancellationReason, error) {
 	response, err := c.WithRawResponse.GetPscAppointmentCancellationReason(
 		ctx,
 		opts...,
@@ -746,9 +746,9 @@ func (c *Client) GetPscAppointmentCancellationReason(
 // Get the appointment associated with an order.
 func (c *Client) GetPscAppointment(
 	ctx context.Context,
-	request *v3.GetPscAppointmentLabTestsRequest,
+	request *junctiongo.GetPscAppointmentLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingAppointment, error) {
+) (*junctiongo.ClientFacingAppointment, error) {
 	response, err := c.WithRawResponse.GetPscAppointment(
 		ctx,
 		request,
@@ -763,9 +763,9 @@ func (c *Client) GetPscAppointment(
 // Get current estimates and immutable ETA update history for an order.
 func (c *Client) GetOrderTracking(
 	ctx context.Context,
-	request *v3.GetOrderTrackingLabTestsRequest,
+	request *junctiongo.GetOrderTrackingLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.OrderTracking, error) {
+) (*junctiongo.OrderTracking, error) {
 	response, err := c.WithRawResponse.GetOrderTracking(
 		ctx,
 		request,
@@ -780,9 +780,9 @@ func (c *Client) GetOrderTracking(
 // List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
 func (c *Client) GetOrderCommunications(
 	ctx context.Context,
-	request *v3.GetOrderCommunicationsLabTestsRequest,
+	request *junctiongo.GetOrderCommunicationsLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetOrderCommunicationsResponse, error) {
+) (*junctiongo.GetOrderCommunicationsResponse, error) {
 	response, err := c.WithRawResponse.GetOrderCommunications(
 		ctx,
 		request,
@@ -797,7 +797,7 @@ func (c *Client) GetOrderCommunications(
 // GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 func (c *Client) GetOrderCollectionInstructionPdf(
 	ctx context.Context,
-	request *v3.GetOrderCollectionInstructionPdfLabTestsRequest,
+	request *junctiongo.GetOrderCollectionInstructionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetOrderCollectionInstructionPdf(
@@ -814,9 +814,9 @@ func (c *Client) GetOrderCollectionInstructionPdf(
 // Create a short-lived download URL for an order's collection instructions PDF.
 func (c *Client) CreateOrderCollectionInstructionUrl(
 	ctx context.Context,
-	request *v3.CreateOrderCollectionInstructionUrlLabTestsRequest,
+	request *junctiongo.CreateOrderCollectionInstructionUrlLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateOrderCollectionInstructionUrl(
 		ctx,
 		request,
@@ -831,7 +831,7 @@ func (c *Client) CreateOrderCollectionInstructionUrl(
 // GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 func (c *Client) GetOrderRequistionPdf(
 	ctx context.Context,
-	request *v3.GetOrderRequistionPdfLabTestsRequest,
+	request *junctiongo.GetOrderRequistionPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetOrderRequistionPdf(
@@ -848,9 +848,9 @@ func (c *Client) GetOrderRequistionPdf(
 // Create a short-lived download URL for an order's requisition PDF.
 func (c *Client) CreateOrderRequisitionUrl(
 	ctx context.Context,
-	request *v3.CreateOrderRequisitionUrlLabTestsRequest,
+	request *junctiongo.CreateOrderRequisitionUrlLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateOrderRequisitionUrl(
 		ctx,
 		request,
@@ -865,7 +865,7 @@ func (c *Client) CreateOrderRequisitionUrl(
 // GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 func (c *Client) GetOrderAbnPdf(
 	ctx context.Context,
-	request *v3.GetOrderAbnPdfLabTestsRequest,
+	request *junctiongo.GetOrderAbnPdfLabTestsRequest,
 	opts ...option.RequestOption,
 ) (io.Reader, error) {
 	response, err := c.WithRawResponse.GetOrderAbnPdf(
@@ -882,9 +882,9 @@ func (c *Client) GetOrderAbnPdf(
 // Create a short-lived download URL for an order's ABN PDF.
 func (c *Client) CreateOrderAbnUrl(
 	ctx context.Context,
-	request *v3.CreateOrderAbnUrlLabTestsRequest,
+	request *junctiongo.CreateOrderAbnUrlLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.CreateFileUrlResponse, error) {
+) (*junctiongo.CreateFileUrlResponse, error) {
 	response, err := c.WithRawResponse.CreateOrderAbnUrl(
 		ctx,
 		request,
@@ -899,9 +899,9 @@ func (c *Client) CreateOrderAbnUrl(
 // GET individual order by ID.
 func (c *Client) GetOrder(
 	ctx context.Context,
-	request *v3.GetOrderLabTestsRequest,
+	request *junctiongo.GetOrderLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingOrder, error) {
+) (*junctiongo.ClientFacingOrder, error) {
 	response, err := c.WithRawResponse.GetOrder(
 		ctx,
 		request,
@@ -926,9 +926,9 @@ func (c *Client) GetOrder(
 //   - `activate_by` is in the past.
 func (c *Client) UpdateOrder(
 	ctx context.Context,
-	request *v3.UpdateOrderBody,
+	request *junctiongo.UpdateOrderBody,
 	opts ...option.RequestOption,
-) (*v3.PostOrderResponse, error) {
+) (*junctiongo.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.UpdateOrder(
 		ctx,
 		request,
@@ -942,9 +942,9 @@ func (c *Client) UpdateOrder(
 
 func (c *Client) CreateOrder(
 	ctx context.Context,
-	request *v3.CreateOrderRequestCompatible,
+	request *junctiongo.CreateOrderRequestCompatible,
 	opts ...option.RequestOption,
-) (*v3.PostOrderResponse, error) {
+) (*junctiongo.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.CreateOrder(
 		ctx,
 		request,
@@ -958,9 +958,9 @@ func (c *Client) CreateOrder(
 
 func (c *Client) ImportOrder(
 	ctx context.Context,
-	request *v3.ImportOrderBody,
+	request *junctiongo.ImportOrderBody,
 	opts ...option.RequestOption,
-) (*v3.PostOrderResponse, error) {
+) (*junctiongo.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.ImportOrder(
 		ctx,
 		request,
@@ -975,9 +975,9 @@ func (c *Client) ImportOrder(
 // POST cancel order
 func (c *Client) CancelOrder(
 	ctx context.Context,
-	request *v3.CancelOrderLabTestsRequest,
+	request *junctiongo.CancelOrderLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.PostOrderResponse, error) {
+) (*junctiongo.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.CancelOrder(
 		ctx,
 		request,
@@ -992,7 +992,7 @@ func (c *Client) CancelOrder(
 // Get available test kits.
 func (c *Client) SimulateOrderProcess(
 	ctx context.Context,
-	request *v3.SimulateOrderProcessLabTestsRequest,
+	request *junctiongo.SimulateOrderProcessLabTestsRequest,
 	opts ...option.RequestOption,
 ) (any, error) {
 	response, err := c.WithRawResponse.SimulateOrderProcess(
@@ -1009,9 +1009,9 @@ func (c *Client) SimulateOrderProcess(
 // PATCH update on site collection order when draw is completed
 func (c *Client) UpdateOnSiteCollectionOrderDrawCompleted(
 	ctx context.Context,
-	request *v3.UpdateOnSiteCollectionOrderDrawCompletedLabTestsRequest,
+	request *junctiongo.UpdateOnSiteCollectionOrderDrawCompletedLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.PostOrderResponse, error) {
+) (*junctiongo.PostOrderResponse, error) {
 	response, err := c.WithRawResponse.UpdateOnSiteCollectionOrderDrawCompleted(
 		ctx,
 		request,
@@ -1025,9 +1025,9 @@ func (c *Client) UpdateOnSiteCollectionOrderDrawCompleted(
 
 func (c *Client) ListUnmatchedResultPhysicians(
 	ctx context.Context,
-	request *v3.ListUnmatchedResultPhysiciansLabTestsRequest,
+	request *junctiongo.ListUnmatchedResultPhysiciansLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ListUnmatchedResultPhysiciansResponse, error) {
+) (*junctiongo.ListUnmatchedResultPhysiciansResponse, error) {
 	response, err := c.WithRawResponse.ListUnmatchedResultPhysicians(
 		ctx,
 		request,
@@ -1042,7 +1042,7 @@ func (c *Client) ListUnmatchedResultPhysicians(
 func (c *Client) ListUnmatchedResultTestCases(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*v3.ListUnmatchedResultTestCasesResponse, error) {
+) (*junctiongo.ListUnmatchedResultTestCasesResponse, error) {
 	response, err := c.WithRawResponse.ListUnmatchedResultTestCases(
 		ctx,
 		opts...,
@@ -1055,9 +1055,9 @@ func (c *Client) ListUnmatchedResultTestCases(
 
 func (c *Client) CreateUnmatchedResultTest(
 	ctx context.Context,
-	request *v3.CreateUnmatchedResultTestBody,
+	request *junctiongo.CreateUnmatchedResultTestBody,
 	opts ...option.RequestOption,
-) (*v3.CreateUnmatchedResultTestResponse, error) {
+) (*junctiongo.CreateUnmatchedResultTestResponse, error) {
 	response, err := c.WithRawResponse.CreateUnmatchedResultTest(
 		ctx,
 		request,
@@ -1071,9 +1071,9 @@ func (c *Client) CreateUnmatchedResultTest(
 
 func (c *Client) GetUnmatchedResultTest(
 	ctx context.Context,
-	request *v3.GetUnmatchedResultTestLabTestsRequest,
+	request *junctiongo.GetUnmatchedResultTestLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.GetUnmatchedResultTestResponse, error) {
+) (*junctiongo.GetUnmatchedResultTestResponse, error) {
 	response, err := c.WithRawResponse.GetUnmatchedResultTest(
 		ctx,
 		request,
@@ -1087,9 +1087,9 @@ func (c *Client) GetUnmatchedResultTest(
 
 func (c *Client) ListUnmatchedResults(
 	ctx context.Context,
-	request *v3.ListUnmatchedResultsLabTestsRequest,
+	request *junctiongo.ListUnmatchedResultsLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ListUnmatchedResultResponse, error) {
+) (*junctiongo.ListUnmatchedResultResponse, error) {
 	response, err := c.WithRawResponse.ListUnmatchedResults(
 		ctx,
 		request,
@@ -1103,9 +1103,9 @@ func (c *Client) ListUnmatchedResults(
 
 func (c *Client) GetUnmatchedResult(
 	ctx context.Context,
-	request *v3.GetUnmatchedResultLabTestsRequest,
+	request *junctiongo.GetUnmatchedResultLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.UnmatchedResult, error) {
+) (*junctiongo.UnmatchedResult, error) {
 	response, err := c.WithRawResponse.GetUnmatchedResult(
 		ctx,
 		request,
@@ -1119,9 +1119,9 @@ func (c *Client) GetUnmatchedResult(
 
 func (c *Client) AcceptUnmatchedResult(
 	ctx context.Context,
-	request *v3.AcceptUnmatchedResultBody,
+	request *junctiongo.AcceptUnmatchedResultBody,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingOrder, error) {
+) (*junctiongo.ClientFacingOrder, error) {
 	response, err := c.WithRawResponse.AcceptUnmatchedResult(
 		ctx,
 		request,
@@ -1135,9 +1135,9 @@ func (c *Client) AcceptUnmatchedResult(
 
 func (c *Client) ResolveUnmatchedResult(
 	ctx context.Context,
-	request *v3.ResolveUnmatchedResultBody,
+	request *junctiongo.ResolveUnmatchedResultBody,
 	opts ...option.RequestOption,
-) (*v3.UnmatchedResult, error) {
+) (*junctiongo.UnmatchedResult, error) {
 	response, err := c.WithRawResponse.ResolveUnmatchedResult(
 		ctx,
 		request,
@@ -1151,9 +1151,9 @@ func (c *Client) ResolveUnmatchedResult(
 
 func (c *Client) ListUnmatchedResultUpdates(
 	ctx context.Context,
-	request *v3.ListUnmatchedResultUpdatesLabTestsRequest,
+	request *junctiongo.ListUnmatchedResultUpdatesLabTestsRequest,
 	opts ...option.RequestOption,
-) (*v3.ListUnmatchedResultUpdatesResponse, error) {
+) (*junctiongo.ListUnmatchedResultUpdatesResponse, error) {
 	response, err := c.WithRawResponse.ListUnmatchedResultUpdates(
 		ctx,
 		request,
@@ -1167,9 +1167,9 @@ func (c *Client) ListUnmatchedResultUpdates(
 
 func (c *Client) CreateUnmatchedResultUpdate(
 	ctx context.Context,
-	request *v3.CreateUnmatchedResultUpdateBody,
+	request *junctiongo.CreateUnmatchedResultUpdateBody,
 	opts ...option.RequestOption,
-) (*v3.UnmatchedResult, error) {
+) (*junctiongo.UnmatchedResult, error) {
 	response, err := c.WithRawResponse.CreateUnmatchedResultUpdate(
 		ctx,
 		request,
@@ -1183,9 +1183,9 @@ func (c *Client) CreateUnmatchedResultUpdate(
 
 func (c *Client) ValidateIcdCodes(
 	ctx context.Context,
-	request *v3.ValidateIcdCodesBody,
+	request *junctiongo.ValidateIcdCodesBody,
 	opts ...option.RequestOption,
-) (*v3.ValidateIcdCodesResponse, error) {
+) (*junctiongo.ValidateIcdCodesResponse, error) {
 	response, err := c.WithRawResponse.ValidateIcdCodes(
 		ctx,
 		request,

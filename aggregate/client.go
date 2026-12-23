@@ -5,10 +5,10 @@ package aggregate
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) QueryOne(
 	ctx context.Context,
-	request *v3.QueryBatch,
+	request *junctiongo.QueryBatch,
 	opts ...option.RequestOption,
-) (*v3.AggregationResponse, error) {
+) (*junctiongo.AggregationResponse, error) {
 	response, err := c.WithRawResponse.QueryOne(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) QueryOne(
 
 func (c *Client) GetResultTableForContinuousQuery(
 	ctx context.Context,
-	request *v3.GetResultTableForContinuousQueryAggregateRequest,
+	request *junctiongo.GetResultTableForContinuousQueryAggregateRequest,
 	opts ...option.RequestOption,
-) (*v3.AggregationResult, error) {
+) (*junctiongo.AggregationResult, error) {
 	response, err := c.WithRawResponse.GetResultTableForContinuousQuery(
 		ctx,
 		request,
@@ -68,9 +68,9 @@ func (c *Client) GetResultTableForContinuousQuery(
 
 func (c *Client) GetTaskHistoryForContinuousQuery(
 	ctx context.Context,
-	request *v3.GetTaskHistoryForContinuousQueryAggregateRequest,
+	request *junctiongo.GetTaskHistoryForContinuousQueryAggregateRequest,
 	opts ...option.RequestOption,
-) (*v3.ContinuousQueryTaskHistoryResponse, error) {
+) (*junctiongo.ContinuousQueryTaskHistoryResponse, error) {
 	response, err := c.WithRawResponse.GetTaskHistoryForContinuousQuery(
 		ctx,
 		request,

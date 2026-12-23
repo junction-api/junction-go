@@ -1,3 +1,16 @@
+## v4.0.0 - 2026-12-23
+### Breaking Changes
+* **Module path** — the SDK no longer uses the `/v3` versioned module path; update all imports from `github.com/junction-api/junction-go/v3` to `github.com/junction-api/junction-go` and update type references accordingly (e.g. `v3.BulkOpsResponse` → `junctiongo.BulkOpsResponse`).
+* **`checkout.Client` addendum methods** — `CreateAddendum`, `UpdateAddendum`, `SubmitAddendum`, and `ArchiveAddendum` have been removed; remove all call sites and references to these methods.
+* **Addendum request/response types** — `CreateCheckoutAddendumBody`, `UpdateCheckoutAddendumBody`, `SubmitAddendumCheckoutRequest`, and `ArchiveAddendumCheckoutRequest` have been removed; remove any usage of these types.
+### Added
+* **`CheckoutSession.LineItems`** — exposes the quote's line items in display order via `GetLineItems()` and `SetLineItems()`.
+* **`CheckoutSession.TaxAmountMinor`** — exposes the sales tax charged on top of line items in cents via `GetTaxAmountMinor()` and `SetTaxAmountMinor()`.
+* **`GetOrdersLabTestsRequest.SampleId`** — new optional `*string` field with `SetSampleId()` setter for filtering orders by exact, case-insensitive sample ID.
+* **`ClientFacingAppointment.RequiresBookedAddress`** — new optional `*bool` field with `GetRequiresBookedAddress()` / `SetRequiresBookedAddress()` accessors indicating whether the appointment requires a booked address.
+### Changed
+* **Module import alias** — all sub-packages now import root types via `junctiongo "github.com/junction-api/junction-go"` instead of `v3 "github.com/junction-api/junction-go/v3"`; no changes to exported signatures.
+
 ## v3.0.0 - 2026-12-18
 
 ### Added

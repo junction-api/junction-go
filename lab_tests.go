@@ -5,7 +5,7 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/junction-api/junction-go/v3/internal"
+	internal "github.com/junction-api/junction-go/v4/internal"
 	big "math/big"
 	time "time"
 )
@@ -1952,32 +1952,35 @@ func (g *GetOrderTrackingLabTestsRequest) SetOrderId(orderId string) {
 
 var (
 	getOrdersLabTestsRequestFieldSearchInput           = big.NewInt(1 << 0)
-	getOrdersLabTestsRequestFieldStartDate             = big.NewInt(1 << 1)
-	getOrdersLabTestsRequestFieldEndDate               = big.NewInt(1 << 2)
-	getOrdersLabTestsRequestFieldUpdatedStartDate      = big.NewInt(1 << 3)
-	getOrdersLabTestsRequestFieldUpdatedEndDate        = big.NewInt(1 << 4)
-	getOrdersLabTestsRequestFieldStatus                = big.NewInt(1 << 5)
-	getOrdersLabTestsRequestFieldOrderKey              = big.NewInt(1 << 6)
-	getOrdersLabTestsRequestFieldOrderDirection        = big.NewInt(1 << 7)
-	getOrdersLabTestsRequestFieldOrderType             = big.NewInt(1 << 8)
-	getOrdersLabTestsRequestFieldIsCritical            = big.NewInt(1 << 9)
-	getOrdersLabTestsRequestFieldInterpretation        = big.NewInt(1 << 10)
-	getOrdersLabTestsRequestFieldOrderActivationTypes  = big.NewInt(1 << 11)
-	getOrdersLabTestsRequestFieldUserId                = big.NewInt(1 << 12)
-	getOrdersLabTestsRequestFieldPatientName           = big.NewInt(1 << 13)
-	getOrdersLabTestsRequestFieldShippingRecipientName = big.NewInt(1 << 14)
-	getOrdersLabTestsRequestFieldOrderIds              = big.NewInt(1 << 15)
-	getOrdersLabTestsRequestFieldLabIds                = big.NewInt(1 << 16)
-	getOrdersLabTestsRequestFieldLabAccountId          = big.NewInt(1 << 17)
-	getOrdersLabTestsRequestFieldLabTestIds            = big.NewInt(1 << 18)
-	getOrdersLabTestsRequestFieldOrderTransactionId    = big.NewInt(1 << 19)
-	getOrdersLabTestsRequestFieldPage                  = big.NewInt(1 << 20)
-	getOrdersLabTestsRequestFieldSize                  = big.NewInt(1 << 21)
+	getOrdersLabTestsRequestFieldSampleId              = big.NewInt(1 << 1)
+	getOrdersLabTestsRequestFieldStartDate             = big.NewInt(1 << 2)
+	getOrdersLabTestsRequestFieldEndDate               = big.NewInt(1 << 3)
+	getOrdersLabTestsRequestFieldUpdatedStartDate      = big.NewInt(1 << 4)
+	getOrdersLabTestsRequestFieldUpdatedEndDate        = big.NewInt(1 << 5)
+	getOrdersLabTestsRequestFieldStatus                = big.NewInt(1 << 6)
+	getOrdersLabTestsRequestFieldOrderKey              = big.NewInt(1 << 7)
+	getOrdersLabTestsRequestFieldOrderDirection        = big.NewInt(1 << 8)
+	getOrdersLabTestsRequestFieldOrderType             = big.NewInt(1 << 9)
+	getOrdersLabTestsRequestFieldIsCritical            = big.NewInt(1 << 10)
+	getOrdersLabTestsRequestFieldInterpretation        = big.NewInt(1 << 11)
+	getOrdersLabTestsRequestFieldOrderActivationTypes  = big.NewInt(1 << 12)
+	getOrdersLabTestsRequestFieldUserId                = big.NewInt(1 << 13)
+	getOrdersLabTestsRequestFieldPatientName           = big.NewInt(1 << 14)
+	getOrdersLabTestsRequestFieldShippingRecipientName = big.NewInt(1 << 15)
+	getOrdersLabTestsRequestFieldOrderIds              = big.NewInt(1 << 16)
+	getOrdersLabTestsRequestFieldLabIds                = big.NewInt(1 << 17)
+	getOrdersLabTestsRequestFieldLabAccountId          = big.NewInt(1 << 18)
+	getOrdersLabTestsRequestFieldLabTestIds            = big.NewInt(1 << 19)
+	getOrdersLabTestsRequestFieldOrderTransactionId    = big.NewInt(1 << 20)
+	getOrdersLabTestsRequestFieldPage                  = big.NewInt(1 << 21)
+	getOrdersLabTestsRequestFieldSize                  = big.NewInt(1 << 22)
 )
 
 type GetOrdersLabTestsRequest struct {
-	// Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+	// Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
 	SearchInput *string `json:"-" url:"search_input,omitempty"`
+	// Exact, case-insensitive sample ID.
+	SampleId *string `json:"-" url:"sample_id,omitempty"`
 	// Date from in YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 00:00:00
 	StartDate *time.Time `json:"-" url:"start_date,omitempty"`
 	// Date to YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 23:59:59
@@ -2035,6 +2038,13 @@ func (g *GetOrdersLabTestsRequest) require(field *big.Int) {
 func (g *GetOrdersLabTestsRequest) SetSearchInput(searchInput *string) {
 	g.SearchInput = searchInput
 	g.require(getOrdersLabTestsRequestFieldSearchInput)
+}
+
+// SetSampleId sets the SampleId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOrdersLabTestsRequest) SetSampleId(sampleId *string) {
+	g.SampleId = sampleId
+	g.require(getOrdersLabTestsRequestFieldSampleId)
 }
 
 // SetStartDate sets the StartDate field and marks it as non-optional;
@@ -4570,26 +4580,27 @@ func (a *AreaInfo) String() string {
 }
 
 var (
-	clientFacingAppointmentFieldId                 = big.NewInt(1 << 0)
-	clientFacingAppointmentFieldUserId             = big.NewInt(1 << 1)
-	clientFacingAppointmentFieldOrderId            = big.NewInt(1 << 2)
-	clientFacingAppointmentFieldOrderTransactionId = big.NewInt(1 << 3)
-	clientFacingAppointmentFieldAddress            = big.NewInt(1 << 4)
-	clientFacingAppointmentFieldLocation           = big.NewInt(1 << 5)
-	clientFacingAppointmentFieldLocationName       = big.NewInt(1 << 6)
-	clientFacingAppointmentFieldStartAt            = big.NewInt(1 << 7)
-	clientFacingAppointmentFieldEndAt              = big.NewInt(1 << 8)
-	clientFacingAppointmentFieldIanaTimezone       = big.NewInt(1 << 9)
-	clientFacingAppointmentFieldType               = big.NewInt(1 << 10)
-	clientFacingAppointmentFieldProvider           = big.NewInt(1 << 11)
-	clientFacingAppointmentFieldStatus             = big.NewInt(1 << 12)
-	clientFacingAppointmentFieldProviderId         = big.NewInt(1 << 13)
-	clientFacingAppointmentFieldExternalId         = big.NewInt(1 << 14)
-	clientFacingAppointmentFieldCanReschedule      = big.NewInt(1 << 15)
-	clientFacingAppointmentFieldAppointmentNotes   = big.NewInt(1 << 16)
-	clientFacingAppointmentFieldEventStatus        = big.NewInt(1 << 17)
-	clientFacingAppointmentFieldEventData          = big.NewInt(1 << 18)
-	clientFacingAppointmentFieldEvents             = big.NewInt(1 << 19)
+	clientFacingAppointmentFieldId                    = big.NewInt(1 << 0)
+	clientFacingAppointmentFieldUserId                = big.NewInt(1 << 1)
+	clientFacingAppointmentFieldOrderId               = big.NewInt(1 << 2)
+	clientFacingAppointmentFieldOrderTransactionId    = big.NewInt(1 << 3)
+	clientFacingAppointmentFieldAddress               = big.NewInt(1 << 4)
+	clientFacingAppointmentFieldLocation              = big.NewInt(1 << 5)
+	clientFacingAppointmentFieldLocationName          = big.NewInt(1 << 6)
+	clientFacingAppointmentFieldStartAt               = big.NewInt(1 << 7)
+	clientFacingAppointmentFieldEndAt                 = big.NewInt(1 << 8)
+	clientFacingAppointmentFieldIanaTimezone          = big.NewInt(1 << 9)
+	clientFacingAppointmentFieldType                  = big.NewInt(1 << 10)
+	clientFacingAppointmentFieldProvider              = big.NewInt(1 << 11)
+	clientFacingAppointmentFieldStatus                = big.NewInt(1 << 12)
+	clientFacingAppointmentFieldProviderId            = big.NewInt(1 << 13)
+	clientFacingAppointmentFieldExternalId            = big.NewInt(1 << 14)
+	clientFacingAppointmentFieldCanReschedule         = big.NewInt(1 << 15)
+	clientFacingAppointmentFieldRequiresBookedAddress = big.NewInt(1 << 16)
+	clientFacingAppointmentFieldAppointmentNotes      = big.NewInt(1 << 17)
+	clientFacingAppointmentFieldEventStatus           = big.NewInt(1 << 18)
+	clientFacingAppointmentFieldEventData             = big.NewInt(1 << 19)
+	clientFacingAppointmentFieldEvents                = big.NewInt(1 << 20)
 )
 
 type ClientFacingAppointment struct {
@@ -4610,11 +4621,12 @@ type ClientFacingAppointment struct {
 	// ℹ️ This enum is non-exhaustive.
 	Provider AppointmentProvider `json:"provider" url:"provider"`
 	// ℹ️ This enum is non-exhaustive.
-	Status           AppointmentStatus `json:"status" url:"status"`
-	ProviderId       string            `json:"provider_id" url:"provider_id"`
-	ExternalId       *string           `json:"external_id,omitempty" url:"external_id,omitempty"`
-	CanReschedule    bool              `json:"can_reschedule" url:"can_reschedule"`
-	AppointmentNotes *string           `json:"appointment_notes,omitempty" url:"appointment_notes,omitempty"`
+	Status                AppointmentStatus `json:"status" url:"status"`
+	ProviderId            string            `json:"provider_id" url:"provider_id"`
+	ExternalId            *string           `json:"external_id,omitempty" url:"external_id,omitempty"`
+	CanReschedule         bool              `json:"can_reschedule" url:"can_reschedule"`
+	RequiresBookedAddress *bool             `json:"requires_booked_address,omitempty" url:"requires_booked_address,omitempty"`
+	AppointmentNotes      *string           `json:"appointment_notes,omitempty" url:"appointment_notes,omitempty"`
 	// ℹ️ This enum is non-exhaustive.
 	EventStatus AppointmentEventStatus          `json:"event_status" url:"event_status"`
 	EventData   map[string]any                  `json:"event_data,omitempty" url:"event_data,omitempty"`
@@ -4737,6 +4749,13 @@ func (c *ClientFacingAppointment) GetCanReschedule() bool {
 		return false
 	}
 	return c.CanReschedule
+}
+
+func (c *ClientFacingAppointment) GetRequiresBookedAddress() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.RequiresBookedAddress
 }
 
 func (c *ClientFacingAppointment) GetAppointmentNotes() *string {
@@ -4891,6 +4910,13 @@ func (c *ClientFacingAppointment) SetExternalId(externalId *string) {
 func (c *ClientFacingAppointment) SetCanReschedule(canReschedule bool) {
 	c.CanReschedule = canReschedule
 	c.require(clientFacingAppointmentFieldCanReschedule)
+}
+
+// SetRequiresBookedAddress sets the RequiresBookedAddress field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClientFacingAppointment) SetRequiresBookedAddress(requiresBookedAddress *bool) {
+	c.RequiresBookedAddress = requiresBookedAddress
+	c.require(clientFacingAppointmentFieldRequiresBookedAddress)
 }
 
 // SetAppointmentNotes sets the AppointmentNotes field and marks it as non-optional;

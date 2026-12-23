@@ -5,10 +5,10 @@ package link
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) ListBulkOps(
 	ctx context.Context,
-	request *v3.ListBulkOpsLinkRequest,
+	request *junctiongo.ListBulkOpsLinkRequest,
 	opts ...option.RequestOption,
-) (*v3.BulkOpsResponse, error) {
+) (*junctiongo.BulkOpsResponse, error) {
 	response, err := c.WithRawResponse.ListBulkOps(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) ListBulkOps(
 
 func (c *Client) BulkImport(
 	ctx context.Context,
-	request *v3.BulkImportConnectionsBody,
+	request *junctiongo.BulkImportConnectionsBody,
 	opts ...option.RequestOption,
-) (*v3.BulkImportConnectionsResponse, error) {
+) (*junctiongo.BulkImportConnectionsResponse, error) {
 	response, err := c.WithRawResponse.BulkImport(
 		ctx,
 		request,
@@ -68,7 +68,7 @@ func (c *Client) BulkImport(
 
 func (c *Client) BulkTriggerHistoricalPull(
 	ctx context.Context,
-	request *v3.BulkTriggerHistoricalPullBody,
+	request *junctiongo.BulkTriggerHistoricalPullBody,
 	opts ...option.RequestOption,
 ) (any, error) {
 	response, err := c.WithRawResponse.BulkTriggerHistoricalPull(
@@ -84,9 +84,9 @@ func (c *Client) BulkTriggerHistoricalPull(
 
 func (c *Client) BulkExport(
 	ctx context.Context,
-	request *v3.BulkExportConnectionsBody,
+	request *junctiongo.BulkExportConnectionsBody,
 	opts ...option.RequestOption,
-) (*v3.BulkExportConnectionsResponse, error) {
+) (*junctiongo.BulkExportConnectionsResponse, error) {
 	response, err := c.WithRawResponse.BulkExport(
 		ctx,
 		request,
@@ -100,7 +100,7 @@ func (c *Client) BulkExport(
 
 func (c *Client) BulkPause(
 	ctx context.Context,
-	request *v3.BulkPauseConnectionsBody,
+	request *junctiongo.BulkPauseConnectionsBody,
 	opts ...option.RequestOption,
 ) (any, error) {
 	response, err := c.WithRawResponse.BulkPause(
@@ -122,9 +122,9 @@ func (c *Client) BulkPause(
 // pass in your own custom redirect_url parameter.
 func (c *Client) Token(
 	ctx context.Context,
-	request *v3.LinkTokenExchange,
+	request *junctiongo.LinkTokenExchange,
 	opts ...option.RequestOption,
-) (*v3.LinkTokenExchangeResponse, error) {
+) (*junctiongo.LinkTokenExchangeResponse, error) {
 	response, err := c.WithRawResponse.Token(
 		ctx,
 		request,
@@ -139,9 +139,9 @@ func (c *Client) Token(
 // Generate a token to invite a user of Junction mobile app to your team
 func (c *Client) CodeCreate(
 	ctx context.Context,
-	request *v3.CodeCreateLinkRequest,
+	request *junctiongo.CodeCreateLinkRequest,
 	opts ...option.RequestOption,
-) (*v3.VitalTokenCreatedResponse, error) {
+) (*junctiongo.VitalTokenCreatedResponse, error) {
 	response, err := c.WithRawResponse.CodeCreate(
 		ctx,
 		request,
@@ -156,9 +156,9 @@ func (c *Client) CodeCreate(
 // This endpoint generates an OAuth link for oauth provider
 func (c *Client) GenerateOauthLink(
 	ctx context.Context,
-	request *v3.GenerateOauthLinkLinkRequest,
+	request *junctiongo.GenerateOauthLinkLinkRequest,
 	opts ...option.RequestOption,
-) (*v3.Source, error) {
+) (*junctiongo.Source, error) {
 	response, err := c.WithRawResponse.GenerateOauthLink(
 		ctx,
 		request,
@@ -173,9 +173,9 @@ func (c *Client) GenerateOauthLink(
 // This connects auth providers that are password based.
 func (c *Client) ConnectPasswordProvider(
 	ctx context.Context,
-	request *v3.IndividualProviderData,
+	request *junctiongo.IndividualProviderData,
 	opts ...option.RequestOption,
-) (*v3.ProviderLinkResponse, error) {
+) (*junctiongo.ProviderLinkResponse, error) {
 	response, err := c.WithRawResponse.ConnectPasswordProvider(
 		ctx,
 		request,
@@ -190,9 +190,9 @@ func (c *Client) ConnectPasswordProvider(
 // This connects auth providers that are password based.
 func (c *Client) CompletePasswordProviderMfa(
 	ctx context.Context,
-	request *v3.CompletePasswordProviderMfaBody,
+	request *junctiongo.CompletePasswordProviderMfaBody,
 	opts ...option.RequestOption,
-) (*v3.ProviderLinkResponse, error) {
+) (*junctiongo.ProviderLinkResponse, error) {
 	response, err := c.WithRawResponse.CompletePasswordProviderMfa(
 		ctx,
 		request,
@@ -207,7 +207,7 @@ func (c *Client) CompletePasswordProviderMfa(
 // This connects auth providers that are email based.
 func (c *Client) ConnectEmailAuthProvider(
 	ctx context.Context,
-	request *v3.EmailProviderAuthLink,
+	request *junctiongo.EmailProviderAuthLink,
 	opts ...option.RequestOption,
 ) (any, error) {
 	response, err := c.WithRawResponse.ConnectEmailAuthProvider(
@@ -224,9 +224,9 @@ func (c *Client) ConnectEmailAuthProvider(
 // GET List of all available providers given the generated link token.
 func (c *Client) GetAllProviders(
 	ctx context.Context,
-	request *v3.GetAllProvidersLinkRequest,
+	request *junctiongo.GetAllProvidersLinkRequest,
 	opts ...option.RequestOption,
-) ([]*v3.SourceLink, error) {
+) ([]*junctiongo.SourceLink, error) {
 	response, err := c.WithRawResponse.GetAllProviders(
 		ctx,
 		request,
@@ -241,9 +241,9 @@ func (c *Client) GetAllProviders(
 // POST Connect the given Junction user to a demo provider.
 func (c *Client) ConnectDemoProvider(
 	ctx context.Context,
-	request *v3.DemoConnectionCreationPayload,
+	request *junctiongo.DemoConnectionCreationPayload,
 	opts ...option.RequestOption,
-) (*v3.DemoConnectionStatus, error) {
+) (*junctiongo.DemoConnectionStatus, error) {
 	response, err := c.WithRawResponse.ConnectDemoProvider(
 		ctx,
 		request,

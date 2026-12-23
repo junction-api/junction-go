@@ -5,10 +5,10 @@ package providers
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get Provider list
 func (c *Client) GetAll(
 	ctx context.Context,
-	request *v3.GetAllProvidersRequest,
+	request *junctiongo.GetAllProvidersRequest,
 	opts ...option.RequestOption,
-) ([]*v3.ClientFacingProviderDetailed, error) {
+) ([]*junctiongo.ClientFacingProviderDetailed, error) {
 	response, err := c.WithRawResponse.GetAll(
 		ctx,
 		request,

@@ -7,10 +7,10 @@ import (
 	fmt "fmt"
 	http "net/http"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type RawClient struct {
@@ -35,9 +35,9 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 
 func (r *RawClient) ParserCreateJob(
 	ctx context.Context,
-	request *v3.CreateLabReportParserJobBody,
+	request *junctiongo.CreateLabReportParserJobBody,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ParsingJob], error) {
+) (*core.Response[*junctiongo.ParsingJob], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -68,7 +68,7 @@ func (r *RawClient) ParserCreateJob(
 	}
 	headers.Set("Content-Type", writer.ContentType())
 
-	var response *v3.ParsingJob
+	var response *junctiongo.ParsingJob
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -82,13 +82,13 @@ func (r *RawClient) ParserCreateJob(
 			Client:          options.HTTPClient,
 			Request:         writer.Buffer(),
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ParsingJob]{
+	return &core.Response[*junctiongo.ParsingJob]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -97,9 +97,9 @@ func (r *RawClient) ParserCreateJob(
 
 func (r *RawClient) ParserGetJob(
 	ctx context.Context,
-	request *v3.ParserGetJobLabReportRequest,
+	request *junctiongo.ParserGetJobLabReportRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*v3.ParsingJob], error) {
+) (*core.Response[*junctiongo.ParsingJob], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -114,7 +114,7 @@ func (r *RawClient) ParserGetJob(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *v3.ParsingJob
+	var response *junctiongo.ParsingJob
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -127,13 +127,13 @@ func (r *RawClient) ParserGetJob(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(v3.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(junctiongo.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*v3.ParsingJob]{
+	return &core.Response[*junctiongo.ParsingJob]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

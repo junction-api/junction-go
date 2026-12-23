@@ -5,10 +5,10 @@ package user
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -37,9 +37,9 @@ func NewClient(options *core.RequestOptions) *Client {
 // GET All users for team.
 func (c *Client) GetAll(
 	ctx context.Context,
-	request *v3.GetAllUserRequest,
+	request *junctiongo.GetAllUserRequest,
 	opts ...option.RequestOption,
-) (*v3.PaginatedUsersResponse, error) {
+) (*junctiongo.PaginatedUsersResponse, error) {
 	response, err := c.WithRawResponse.GetAll(
 		ctx,
 		request,
@@ -54,9 +54,9 @@ func (c *Client) GetAll(
 // POST Create a Junction user given a client_user_id and returns the user_id.
 func (c *Client) Create(
 	ctx context.Context,
-	request *v3.UserCreateBody,
+	request *junctiongo.UserCreateBody,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingUser, error) {
+) (*junctiongo.ClientFacingUser, error) {
 	response, err := c.WithRawResponse.Create(
 		ctx,
 		request,
@@ -72,7 +72,7 @@ func (c *Client) Create(
 func (c *Client) GetTeamMetrics(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*v3.MetricsResult, error) {
+) (*junctiongo.MetricsResult, error) {
 	response, err := c.WithRawResponse.GetTeamMetrics(
 		ctx,
 		opts...,
@@ -86,9 +86,9 @@ func (c *Client) GetTeamMetrics(
 // GET Users connected providers
 func (c *Client) GetConnectedProviders(
 	ctx context.Context,
-	request *v3.GetConnectedProvidersUserRequest,
+	request *junctiongo.GetConnectedProvidersUserRequest,
 	opts ...option.RequestOption,
-) (map[string][]*v3.ClientFacingProviderWithStatus, error) {
+) (map[string][]*junctiongo.ClientFacingProviderWithStatus, error) {
 	response, err := c.WithRawResponse.GetConnectedProviders(
 		ctx,
 		request,
@@ -102,9 +102,9 @@ func (c *Client) GetConnectedProviders(
 
 func (c *Client) GetLatestUserInfo(
 	ctx context.Context,
-	request *v3.GetLatestUserInfoUserRequest,
+	request *junctiongo.GetLatestUserInfoUserRequest,
 	opts ...option.RequestOption,
-) (*v3.UserInfo, error) {
+) (*junctiongo.UserInfo, error) {
 	response, err := c.WithRawResponse.GetLatestUserInfo(
 		ctx,
 		request,
@@ -118,9 +118,9 @@ func (c *Client) GetLatestUserInfo(
 
 func (c *Client) CreateInsurance(
 	ctx context.Context,
-	request *v3.CreateInsuranceRequest,
+	request *junctiongo.CreateInsuranceRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingInsurance, error) {
+) (*junctiongo.ClientFacingInsurance, error) {
 	response, err := c.WithRawResponse.CreateInsurance(
 		ctx,
 		request,
@@ -134,9 +134,9 @@ func (c *Client) CreateInsurance(
 
 func (c *Client) GetLatestInsurance(
 	ctx context.Context,
-	request *v3.GetLatestInsuranceUserRequest,
+	request *junctiongo.GetLatestInsuranceUserRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingInsurance, error) {
+) (*junctiongo.ClientFacingInsurance, error) {
 	response, err := c.WithRawResponse.GetLatestInsurance(
 		ctx,
 		request,
@@ -150,9 +150,9 @@ func (c *Client) GetLatestInsurance(
 
 func (c *Client) UpsertUserInfo(
 	ctx context.Context,
-	request *v3.UserInfoCreateRequest,
+	request *junctiongo.UserInfoCreateRequest,
 	opts ...option.RequestOption,
-) (*v3.UserInfo, error) {
+) (*junctiongo.UserInfo, error) {
 	response, err := c.WithRawResponse.UpsertUserInfo(
 		ctx,
 		request,
@@ -167,9 +167,9 @@ func (c *Client) UpsertUserInfo(
 // GET user_id from client_user_id.
 func (c *Client) GetByClientUserId(
 	ctx context.Context,
-	request *v3.GetByClientUserIdUserRequest,
+	request *junctiongo.GetByClientUserIdUserRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingUser, error) {
+) (*junctiongo.ClientFacingUser, error) {
 	response, err := c.WithRawResponse.GetByClientUserId(
 		ctx,
 		request,
@@ -183,9 +183,9 @@ func (c *Client) GetByClientUserId(
 
 func (c *Client) DeregisterProvider(
 	ctx context.Context,
-	request *v3.DeregisterProviderUserRequest,
+	request *junctiongo.DeregisterProviderUserRequest,
 	opts ...option.RequestOption,
-) (*v3.UserSuccessResponse, error) {
+) (*junctiongo.UserSuccessResponse, error) {
 	response, err := c.WithRawResponse.DeregisterProvider(
 		ctx,
 		request,
@@ -199,9 +199,9 @@ func (c *Client) DeregisterProvider(
 
 func (c *Client) Get(
 	ctx context.Context,
-	request *v3.GetUserRequest,
+	request *junctiongo.GetUserRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingUser, error) {
+) (*junctiongo.ClientFacingUser, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
@@ -215,9 +215,9 @@ func (c *Client) Get(
 
 func (c *Client) Delete(
 	ctx context.Context,
-	request *v3.DeleteUserRequest,
+	request *junctiongo.DeleteUserRequest,
 	opts ...option.RequestOption,
-) (*v3.UserSuccessResponse, error) {
+) (*junctiongo.UserSuccessResponse, error) {
 	response, err := c.WithRawResponse.Delete(
 		ctx,
 		request,
@@ -231,7 +231,7 @@ func (c *Client) Delete(
 
 func (c *Client) Patch(
 	ctx context.Context,
-	request *v3.UserPatchBody,
+	request *junctiongo.UserPatchBody,
 	opts ...option.RequestOption,
 ) error {
 	_, err := c.WithRawResponse.Patch(
@@ -247,9 +247,9 @@ func (c *Client) Patch(
 
 func (c *Client) UndoDelete(
 	ctx context.Context,
-	request *v3.UndoDeleteUserRequest,
+	request *junctiongo.UndoDeleteUserRequest,
 	opts ...option.RequestOption,
-) (*v3.UserSuccessResponse, error) {
+) (*junctiongo.UserSuccessResponse, error) {
 	response, err := c.WithRawResponse.UndoDelete(
 		ctx,
 		request,
@@ -264,9 +264,9 @@ func (c *Client) UndoDelete(
 // Trigger a manual refresh for a specific user
 func (c *Client) Refresh(
 	ctx context.Context,
-	request *v3.RefreshUserRequest,
+	request *junctiongo.RefreshUserRequest,
 	opts ...option.RequestOption,
-) (*v3.UserRefreshSuccessResponse, error) {
+) (*junctiongo.UserRefreshSuccessResponse, error) {
 	response, err := c.WithRawResponse.Refresh(
 		ctx,
 		request,
@@ -280,9 +280,9 @@ func (c *Client) Refresh(
 
 func (c *Client) GetDevices(
 	ctx context.Context,
-	request *v3.GetDevicesUserRequest,
+	request *junctiongo.GetDevicesUserRequest,
 	opts ...option.RequestOption,
-) ([]*v3.ClientFacingDevice, error) {
+) ([]*junctiongo.ClientFacingDevice, error) {
 	response, err := c.WithRawResponse.GetDevices(
 		ctx,
 		request,
@@ -296,9 +296,9 @@ func (c *Client) GetDevices(
 
 func (c *Client) GetDevice(
 	ctx context.Context,
-	request *v3.GetDeviceUserRequest,
+	request *junctiongo.GetDeviceUserRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingDevice, error) {
+) (*junctiongo.ClientFacingDevice, error) {
 	response, err := c.WithRawResponse.GetDevice(
 		ctx,
 		request,
@@ -312,9 +312,9 @@ func (c *Client) GetDevice(
 
 func (c *Client) GetUserSignInToken(
 	ctx context.Context,
-	request *v3.GetUserSignInTokenUserRequest,
+	request *junctiongo.GetUserSignInTokenUserRequest,
 	opts ...option.RequestOption,
-) (*v3.UserSignInTokenResponse, error) {
+) (*junctiongo.UserSignInTokenResponse, error) {
 	response, err := c.WithRawResponse.GetUserSignInToken(
 		ctx,
 		request,
@@ -328,9 +328,9 @@ func (c *Client) GetUserSignInToken(
 
 func (c *Client) CreatePortalUrl(
 	ctx context.Context,
-	request *v3.CreateUserPortalUrlBody,
+	request *junctiongo.CreateUserPortalUrlBody,
 	opts ...option.RequestOption,
-) (*v3.CreateUserPortalUrlResponse, error) {
+) (*junctiongo.CreateUserPortalUrlResponse, error) {
 	response, err := c.WithRawResponse.CreatePortalUrl(
 		ctx,
 		request,

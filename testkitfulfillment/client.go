@@ -5,10 +5,10 @@ package testkitfulfillment
 import (
 	context "context"
 
-	v3 "github.com/junction-api/junction-go/v3"
-	core "github.com/junction-api/junction-go/v3/core"
-	internal "github.com/junction-api/junction-go/v3/internal"
-	option "github.com/junction-api/junction-go/v3/option"
+	junctiongo "github.com/junction-api/junction-go/v4"
+	core "github.com/junction-api/junction-go/v4/core"
+	internal "github.com/junction-api/junction-go/v4/internal"
+	option "github.com/junction-api/junction-go/v4/option"
 )
 
 type Client struct {
@@ -36,9 +36,9 @@ func NewClient(options *core.RequestOptions) *Client {
 
 func (c *Client) Cancel(
 	ctx context.Context,
-	request *v3.CancelTestkitFulfillmentRequest,
+	request *junctiongo.CancelTestkitFulfillmentRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingTestkitFulfillment, error) {
+) (*junctiongo.ClientFacingTestkitFulfillment, error) {
 	response, err := c.WithRawResponse.Cancel(
 		ctx,
 		request,
@@ -52,9 +52,9 @@ func (c *Client) Cancel(
 
 func (c *Client) GetMany(
 	ctx context.Context,
-	request *v3.GetManyTestkitFulfillmentRequest,
+	request *junctiongo.GetManyTestkitFulfillmentRequest,
 	opts ...option.RequestOption,
-) (*v3.ListTestkitFulfillmentsResponse, error) {
+) (*junctiongo.ListTestkitFulfillmentsResponse, error) {
 	response, err := c.WithRawResponse.GetMany(
 		ctx,
 		request,
@@ -68,9 +68,9 @@ func (c *Client) GetMany(
 
 func (c *Client) Create(
 	ctx context.Context,
-	request *v3.CreateTestkitFulfillmentBody,
+	request *junctiongo.CreateTestkitFulfillmentBody,
 	opts ...option.RequestOption,
-) (*v3.CreateTestkitFulfillmentResponse, error) {
+) (*junctiongo.CreateTestkitFulfillmentResponse, error) {
 	response, err := c.WithRawResponse.Create(
 		ctx,
 		request,
@@ -84,9 +84,9 @@ func (c *Client) Create(
 
 func (c *Client) GetOrders(
 	ctx context.Context,
-	request *v3.GetOrdersTestkitFulfillmentRequest,
+	request *junctiongo.GetOrdersTestkitFulfillmentRequest,
 	opts ...option.RequestOption,
-) (*v3.ListTestkitFulfillmentOrdersResponse, error) {
+) (*junctiongo.ListTestkitFulfillmentOrdersResponse, error) {
 	response, err := c.WithRawResponse.GetOrders(
 		ctx,
 		request,
@@ -100,9 +100,9 @@ func (c *Client) GetOrders(
 
 func (c *Client) Get(
 	ctx context.Context,
-	request *v3.GetTestkitFulfillmentRequest,
+	request *junctiongo.GetTestkitFulfillmentRequest,
 	opts ...option.RequestOption,
-) (*v3.ClientFacingTestkitFulfillment, error) {
+) (*junctiongo.ClientFacingTestkitFulfillment, error) {
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		request,
